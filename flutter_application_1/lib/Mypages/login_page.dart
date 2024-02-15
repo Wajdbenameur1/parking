@@ -1,37 +1,74 @@
 // ignore_for_file: use_key_in_widget_constructors, prefer_const_constructors, prefer_const_literals_to_create_immutables
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/components/my_button.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
 
 class LoginPage extends StatelessWidget {
-  const LoginPage({Key? key});
+  LoginPage({super.key});
+  final emailController = TextEditingController();
+  final passwaordController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor:Color.fromRGBO(30, 53, 47, 1) ,
-      body: SafeArea(child: Column(
-      children: [
-        SizedBox(height:90,),
-        Center(
-          child: 
-          Text('Log in',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 25,
-            fontWeight: FontWeight.bold,
-            
-          ),
-          ),
+      backgroundColor: Color.fromRGBO(30, 53, 47, 1),
+      body: SafeArea(
+        child: Column(
+          children: [
+            SizedBox(
+              height: 50,
+            ),
+            //text login
+            Center(
+              child: Text(
+                'Log in',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            SizedBox(
+              height: 90,
+            ),
+            //Email
+            MyTextField(
+              controller: emailController,
+              hintText: 'Email adresse or phone number', 
+              obscureText: false,),
+            SizedBox(
+              height: 30,
+            ),
+            // password
+            MyTextField(
+              controller: passwaordController,
+              hintText: 'Password', 
+              obscureText: true,
+            ),
+            SizedBox(height:30,),
+            // forrgot password
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 25.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text('Forgot Password?',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height:30,),
+            //log in button
+            MyButton(),
+          ],
         ),
-        SizedBox(height: 50,),
-        MyTextField(),
-        SizedBox(height: 30,),
-        MyTextField(),
-      ],
-      
-      ),
       ),
     );
-    }
+  }
 }
