@@ -5,7 +5,11 @@ class SquareTile extends StatelessWidget {
   const SquareTile({super.key, required this.imagePath});
   @override
   Widget build(BuildContext context) {
-    return Container(child: Image.asset(
+    return Container(
+      decoration: BoxDecoration(border: Border.all(color: Color.fromRGBO(30, 53, 47, 1),
+      ),
+      ),
+      child: Image.asset(
       imagePath,
       height: 40,),
     );

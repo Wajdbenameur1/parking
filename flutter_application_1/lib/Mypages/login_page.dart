@@ -1,6 +1,7 @@
 // ignore_for_file: use_key_in_widget_constructors, prefer_const_constructors, prefer_const_literals_to_create_immutables
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/Mypages/signup_page.dart';
 import 'package:flutter_application_1/components/my_button.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
 import 'package:flutter_application_1/components/square_tile.dart';
@@ -101,13 +102,45 @@ class LoginPage extends StatelessWidget {
                 
 
               ),
-              //Facebook Button
-              SquareTile(imagePath:'lib/images/facebook.png'),
-              //Google Button
-              SquareTile(imagePath:'lib/images/google.png'),
+              SizedBox(height: 40,),
+            // social media button
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  SquareTile(imagePath:'lib/images/facebook.png'),
+                  SizedBox(width: 30,),
+                  SquareTile(imagePath:'lib/images/google.png'),
+                  SizedBox(width: 30,),
+                  SquareTile(imagePath:'lib/images/instagram.png'),
+                ],
+              ),
+              SizedBox(height: 20,),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text("You don't have an account?",
+                  style:TextStyle(
+                    color:Colors.white,
+                      fontSize: 17,
+                  ),
+                  ),
+                  GestureDetector(
+                    onTap:(){
+                      Navigator.push(context, MaterialPageRoute(builder: (context)=>SignUpPage()),
+                      );
+
+                    },
+                  child:Text(' Sign Up',
+                  style:TextStyle(
+                    color:Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
               
-              //Instagram Button
-              SquareTile(imagePath:'lib/images/instagram.png'),
+                  ),
+                  ),
+                  ),
+                ],
+              ),
               
           ],
         ),
