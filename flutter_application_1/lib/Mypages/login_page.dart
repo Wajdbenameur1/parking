@@ -3,11 +3,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/components/my_button.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
+import 'package:flutter_application_1/components/square_tile.dart';
 
 class LoginPage extends StatelessWidget {
   LoginPage({super.key});
   final emailController = TextEditingController();
   final passwaordController = TextEditingController();
+  void logUserIn(){
+
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,8 +51,8 @@ class LoginPage extends StatelessWidget {
               hintText: 'Password', 
               obscureText: true,
             ),
-            SizedBox(height:30,),
-            // forrgot password
+            SizedBox(height:16,),
+            // forgot password
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 25.0),
               child: Row(
@@ -63,9 +67,48 @@ class LoginPage extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(height:30,),
+            SizedBox(height:40,),
             //log in button
-            MyButton(),
+            MyButton(
+              onTop: logUserIn,
+            ),
+            SizedBox(height: 25,),
+          //ligne
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal:25.0),
+                child: Row(
+                  children: [
+                    Expanded(child:
+                    Divider(
+                      thickness:1.3,
+                      color: Colors.white,
+                    ),
+                    ),
+                    Text('   OR   ',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.white,
+                    ),
+                    ),
+                    Expanded(child:
+                    Divider(
+                      thickness:1.3,
+                      color: Colors.white,
+                    ),
+                    ),
+                  ],
+                ),
+                
+
+              ),
+              //Facebook Button
+              SquareTile(imagePath:'lib/images/facebook.png'),
+              //Google Button
+              SquareTile(imagePath:'lib/images/google.png'),
+              
+              //Instagram Button
+              SquareTile(imagePath:'lib/images/instagram.png'),
+              
           ],
         ),
       ),
