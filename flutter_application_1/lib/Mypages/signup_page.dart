@@ -7,9 +7,6 @@ import 'package:flutter_application_1/components/square_tile.dart';
 class SignUp extends StatelessWidget {
   SignUp({Key? key}) : super(key: key);
 
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
-
   void logUserIn() {
     // Implement your login logic here
   }
@@ -41,20 +38,17 @@ class SignUp extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children:[
                     const SizedBox(height: 70),
-                MyTextField(
-                  controller: emailController,
+                const MyTextField(
                   hintText: 'Email address or phone number',
                   obscureText: false,
                 ),
                   const SizedBox(height: 30),
-                MyTextField(
-                  controller: passwordController,
+                const MyTextField(
                   hintText: 'Password',
                   obscureText: false,
                 ),
                   const SizedBox(height: 30),
-                MyTextField(
-                  controller: passwordController,
+                const MyTextField(
                   hintText: 'Re-Password',
                   obscureText: false,
                 ),
@@ -113,7 +107,7 @@ class SignUp extends StatelessWidget {
               onPressed: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => LoginPage()),
+                    MaterialPageRoute(builder: (context) => const LoginPage()),
                   );
                 },
                 child:const Text(

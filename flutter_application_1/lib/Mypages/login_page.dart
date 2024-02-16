@@ -7,9 +7,8 @@ import 'package:flutter_application_1/components/my_textfield.dart';
 import 'package:flutter_application_1/components/square_tile.dart';
 
 class LoginPage extends StatelessWidget {
-  LoginPage({super.key});
-  final emailController = TextEditingController();
-  final passwaordController = TextEditingController();
+  const LoginPage({super.key});
+
   void logUserIn(){
 
   }
@@ -41,7 +40,7 @@ class LoginPage extends StatelessWidget {
               ),
               //Email
               MyTextField(
-                controller: emailController,
+                
                 hintText: 'Email adresse or phone number', 
                 obscureText: false,),
               SizedBox(
@@ -49,7 +48,6 @@ class LoginPage extends StatelessWidget {
               ),
               // password
               MyTextField(
-                controller: passwaordController,
                 hintText: 'Password', 
                 obscureText: true,
               ),
