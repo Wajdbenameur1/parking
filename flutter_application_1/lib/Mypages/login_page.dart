@@ -72,6 +72,7 @@ class LoginPage extends StatelessWidget {
             //log in button
             MyButton(
               onTop: logUserIn,
+              text:'Log In'
             ),
             SizedBox(height: 25,),
           //ligne
@@ -126,7 +127,7 @@ class LoginPage extends StatelessWidget {
                   ),
                   GestureDetector(
                     onTap:(){
-                      Navigator.push(context, MaterialPageRoute(builder: (context)=>SignUpPage()),
+                      Navigator.push(context, MaterialPageRoute(builder: (context)=>SignUp()),
                       );
 
                     },
