@@ -19,131 +19,133 @@ class LoginPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Color.fromRGBO(30, 53, 47, 1),
       body: SafeArea(
-        child: Column(
-          children: [
-            SizedBox(
-              height: 50,
-            ),
-            //text login
-            Center(
-              child: Text(
-                'Log in',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                ),
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              SizedBox(
+                height: 50,
               ),
-            ),
-            SizedBox(
-              height: 90,
-            ),
-            //Email
-            MyTextField(
-              controller: emailController,
-              hintText: 'Email adresse or phone number', 
-              obscureText: false,),
-            SizedBox(
-              height: 30,
-            ),
-            // password
-            MyTextField(
-              controller: passwaordController,
-              hintText: 'Password', 
-              obscureText: true,
-            ),
-            SizedBox(height:16,),
-            // forgot password
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 25.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text('Forgot Password?',
+              //text login
+              Center(
+                child: Text(
+                  'Log in',
                   style: TextStyle(
                     color: Colors.white,
+                    fontSize: 30,
                     fontWeight: FontWeight.bold,
                   ),
-                  ),
-                ],
+                ),
               ),
-            ),
-            SizedBox(height:40,),
-            //log in button
-            MyButton(
-              onTop: logUserIn,
-              text:'Log In'
-            ),
-            SizedBox(height: 25,),
-          //ligne
+              SizedBox(
+                height: 90,
+              ),
+              //Email
+              MyTextField(
+                controller: emailController,
+                hintText: 'Email adresse or phone number', 
+                obscureText: false,),
+              SizedBox(
+                height: 30,
+              ),
+              // password
+              MyTextField(
+                controller: passwaordController,
+                hintText: 'Password', 
+                obscureText: true,
+              ),
+              SizedBox(height:16,),
+              // forgot password
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal:25.0),
+                padding: const EdgeInsets.symmetric(horizontal: 25.0),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Expanded(child:
-                    Divider(
-                      thickness:1.3,
-                      color: Colors.white,
-                    ),
-                    ),
-                    Text('   OR   ',
+                    Text('Forgot Password?',
                     style: TextStyle(
-                      fontSize: 12,
                       color: Colors.white,
+                      fontWeight: FontWeight.bold,
                     ),
                     ),
-                    Expanded(child:
-                    Divider(
-                      thickness:1.3,
-                      color: Colors.white,
+                  ],
+                ),
+              ),
+              SizedBox(height:40,),
+              //log in button
+              MyButton(
+                onTop: logUserIn,
+                text:'Log In'
+              ),
+              SizedBox(height: 25,),
+            //ligne
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal:25.0),
+                  child: Row(
+                    children: [
+                      Expanded(child:
+                      Divider(
+                        thickness:1.3,
+                        color: Colors.white,
+                      ),
+                      ),
+                      Text('   OR   ',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.white,
+                      ),
+                      ),
+                      Expanded(child:
+                      Divider(
+                        thickness:1.3,
+                        color: Colors.white,
+                      ),
+                      ),
+                    ],
+                  ),
+                  
+          
+                ),
+                SizedBox(height: 40,),
+              // social media button
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const [
+                    SquareTile(imagePath:'lib/images/facebook.png'),
+                    SizedBox(width: 30,),
+                    SquareTile(imagePath:'lib/images/google.png'),
+                    SizedBox(width: 30,),
+                    SquareTile(imagePath:'lib/images/instagram.png'),
+                  ],
+                ),
+                SizedBox(height: 20,),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text("You don't have an account?",
+                    style:TextStyle(
+                      color:Colors.white,
+                        fontSize: 17,
+                    ),
+                    ),
+                    GestureDetector(
+                      onTap:(){
+                        Navigator.push(context, MaterialPageRoute(builder: (context)=>SignUp()),
+                        );
+          
+                      },
+                    child:Text(' Sign Up',
+                    style:TextStyle(
+                      color:Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 17,
+                
+                    ),
                     ),
                     ),
                   ],
                 ),
                 
-
-              ),
-              SizedBox(height: 40,),
-            // social media button
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  SquareTile(imagePath:'lib/images/facebook.png'),
-                  SizedBox(width: 30,),
-                  SquareTile(imagePath:'lib/images/google.png'),
-                  SizedBox(width: 30,),
-                  SquareTile(imagePath:'lib/images/instagram.png'),
-                ],
-              ),
-              SizedBox(height: 20,),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text("You don't have an account?",
-                  style:TextStyle(
-                    color:Colors.white,
-                      fontSize: 17,
-                  ),
-                  ),
-                  GestureDetector(
-                    onTap:(){
-                      Navigator.push(context, MaterialPageRoute(builder: (context)=>SignUp()),
-                      );
-
-                    },
-                  child:Text(' Sign Up',
-                  style:TextStyle(
-                    color:Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 17,
-              
-                  ),
-                  ),
-                  ),
-                ],
-              ),
-              
-          ],
+            ],
+          ),
         ),
       ),
     );
