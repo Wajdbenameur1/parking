@@ -1,6 +1,5 @@
-// ignore_for_file: use_key_in_widget_constructors, prefer_const_constructors, prefer_const_literals_to_create_immutables
-
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/Mypages/signup_page.dart';
 import 'package:flutter_application_1/components/my_button.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
 import 'package:flutter_application_1/components/square_tile.dart';
@@ -8,23 +7,24 @@ import 'package:flutter_application_1/components/square_tile.dart';
 class LoginPage extends StatelessWidget {
   LoginPage({super.key});
   final emailController = TextEditingController();
-  final passwaordController = TextEditingController();
-  void logUserIn(){
+  final passwordController = TextEditingController();
 
+  void logUserIn() {
+    // Implement your login logic here
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color.fromRGBO(30, 53, 47, 1),
+      backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(
+             const SizedBox(
               height: 50,
             ),
-            //text login
-            Center(
+            // Text login
+            const Center(
               child: Text(
                 'Log in',
                 style: TextStyle(
@@ -34,81 +34,92 @@ class LoginPage extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(
+            const SizedBox(
               height: 90,
             ),
-            //Email
+            // Email
             MyTextField(
               controller: emailController,
-              hintText: 'Email adresse or phone number', 
-              obscureText: false,),
-            SizedBox(
+              hintText: 'Email address or phone number',
+              obscureText: false,
+            ),
+            const SizedBox(
               height: 30,
             ),
-            // password
+            // Password
             MyTextField(
-              controller: passwaordController,
-              hintText: 'Password', 
+              controller: passwordController,
+              hintText: 'Password',
               obscureText: true,
             ),
-            SizedBox(height:16,),
-            // forgot password
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 25.0),
+            const SizedBox(height: 16,),
+            // Forgot password
+            const Padding(
+              padding:  EdgeInsets.symmetric(horizontal: 25.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Text('Forgot Password?',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  Text(
+                    'Forgot Password?',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
             ),
-            SizedBox(height:40,),
-            //log in button
+            const SizedBox(height: 40,),
+            // Log in button
             MyButton(
               onTop: logUserIn,
+              text:'Log In'
             ),
-            SizedBox(height: 25,),
-          //ligne
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal:25.0),
-                child: Row(
-                  children: [
-                    Expanded(child:
-                    Divider(
-                      thickness:1.3,
+            const SizedBox(height: 25,),
+            // Line
+            const Padding(
+              padding:  EdgeInsets.symmetric(horizontal: 25.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Divider(
+                      thickness: 1.3,
                       color: Colors.white,
                     ),
-                    ),
-                    Text('   OR   ',
+                  ),
+                  Text(
+                    '   OR   ',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.white,
                     ),
-                    ),
-                    Expanded(child:
-                    Divider(
-                      thickness:1.3,
+                  ),
+                  Expanded(
+                    child: Divider(
+                      thickness: 1.3,
                       color: Colors.white,
                     ),
-                    ),
-                  ],
-                ),
-                
-
+                  ),
+                ],
               ),
-              //Facebook Button
-              SquareTile(imagePath:'lib/images/facebook.png'),
-              //Google Button
-              SquareTile(imagePath:'lib/images/google.png'),
-              
-              //Instagram Button
-              SquareTile(imagePath:'lib/images/instagram.png'),
-              
+            ),
+            // Facebook Button
+            const SquareTile(imagePath: 'lib/images/facebook.png'),
+            // Google Button
+            const SquareTile(imagePath: 'lib/images/google.png'),
+            // Instagram Button
+            const SquareTile(imagePath: 'lib/images/instagram.png'),
+            const SizedBox(height: 25,),
+            // Sign Up Button
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => SignUp()),
+                );
+              },
+              child:  const Text('Sign Up'),
+            ),
           ],
         ),
       ),
