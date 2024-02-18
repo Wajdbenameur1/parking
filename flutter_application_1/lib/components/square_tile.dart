@@ -6,7 +6,7 @@ class SquareTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(border: Border.all(color: Color.fromRGBO(30, 53, 47, 1),
+      decoration: BoxDecoration(border: Border.all(color: const Color.fromRGBO(30, 53, 47, 1),
       ),
       ),
       child: Image.asset(

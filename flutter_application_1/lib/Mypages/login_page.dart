@@ -7,8 +7,9 @@ import 'package:flutter_application_1/components/my_textfield.dart';
 import 'package:flutter_application_1/components/square_tile.dart';
 
 class LoginPage extends StatelessWidget {
-  const LoginPage({super.key});
-
+  LoginPage({super.key});
+  final emailController = TextEditingController();
+  final passwaordController = TextEditingController();
   void logUserIn(){
 
   }
@@ -18,7 +19,7 @@ class LoginPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Color.fromRGBO(30, 53, 47, 1),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child:SingleChildScrollView(
           child: Column(
             children: [
               SizedBox(
@@ -40,16 +41,27 @@ class LoginPage extends StatelessWidget {
               ),
               //Email
               MyTextField(
-                
+                controller: emailController,
                 hintText: 'Email adresse or phone number', 
-                obscureText: false,),
+                obscureText: false, validator: (value) { 
+                  if (value!.isEmpty) {
+                          return 'Please Re-enter your password';
+                        }
+                        return null;
+                 },),
               SizedBox(
                 height: 30,
               ),
               // password
               MyTextField(
+                controller: passwaordController,
                 hintText: 'Password', 
-                obscureText: true,
+                obscureText: true, validator: (value) { 
+                  if (value!.isEmpty) {
+                          return 'Please Re-enter your password';
+                        }
+                        return null;
+                 },
               ),
               SizedBox(height:16,),
               // forgot password
@@ -70,8 +82,14 @@ class LoginPage extends StatelessWidget {
               SizedBox(height:40,),
               //log in button
               MyButton(
-                onTop: logUserIn,
-                text:'Log In'
+                onPressed: () {
+                          Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => LoginPage()
+                          ),
+                          );
+                },
+                text:'Log In',
               ),
               SizedBox(height: 25,),
             //ligne
@@ -127,7 +145,7 @@ class LoginPage extends StatelessWidget {
                     GestureDetector(
                       onTap:(){
                         Navigator.push(context, MaterialPageRoute(builder: (context)=>SignUp()),
-                        );
+                    );
           
                       },
                     child:Text(' Sign Up',
