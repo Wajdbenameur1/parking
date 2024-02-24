@@ -22,5 +22,13 @@ userSchema.pre('save',async function(){
   user.password= hashpass;
 
 });
+userSchema.methods.comparePassword= async function(userPassword){
+  try {
+    const isMatch= await bcrypt.campare(userPassword,this.password,salt);
+    
+  } catch (error) {
+    
+  }
+}
 const UserModel=db.model('user',userSchema);
 module.exports = UserModel;

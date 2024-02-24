@@ -7,7 +7,6 @@ import 'package:flutter_application_1/Mypages/login_page.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
 import 'package:flutter_application_1/components/square_tile.dart';
 import 'package:http/http.dart' as http;
-import 'config.dart';
 
 class SignUp extends StatefulWidget {
   const SignUp({Key? key}) : super(key: key);
@@ -27,7 +26,7 @@ class _SignUpState extends State<SignUp> {
       "password": _passwordController.text,
     };
     var response = await http.post(
-      Uri.parse('http://192.168.137.28:3000/registration'),
+      Uri.parse('http://192.168.100.12:3000/registration'),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode(regBody),
     );
