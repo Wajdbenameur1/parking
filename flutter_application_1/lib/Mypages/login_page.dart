@@ -19,8 +19,8 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final emailController = TextEditingController();
-  final passwaordController = TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController passwaordController = TextEditingController();
   late SharedPreferences prefs;
   @override
   void initState() {
@@ -40,7 +40,7 @@ class _LoginPageState extends State<LoginPage> {
     var response = await http.post(
       Uri.parse('http://192.168.100.12:3000/login'),
       headers: {"Content-Type": "application/json"},
-      body: jsonEncode(reqBody),
+      body: jsonEncode(reqBody)
     );
     var jsonResponse = jsonDecode(response.body);
     if (jsonResponse['status']) {

@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
-const connection = mongoose.createConnection('mongodb://127.0.0.1:27017/signUp').on('open',()=>{
-  console.log("MongoDb conncted");
+const connection = mongoose.createConnection('mongodb+srv://wajf:azertyuiop@cluster0.gbgnpur.mongodb.net/signUp').on('open',()=>{
+  console.log("MongoDb connected");
 }).on('error',()=>{
   console.log("MongoDb connection error");
 });
