@@ -20,13 +20,14 @@ class _SignUpState extends State<SignUp> {
   late TextEditingController _emailController;
   late TextEditingController _passwordController;
   late TextEditingController _rePasswordController;
+
   void registerUser() async {
     var regBody = {
       "email": _emailController.text,
       "password": _passwordController.text,
     };
     var response = await http.post(
-      Uri.parse('http://192.168.100.12:3000/registration'),
+      Uri.parse('http://192.168.1.7:3000/registration'),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode(regBody),
     );
@@ -53,182 +54,184 @@ class _SignUpState extends State<SignUp> {
     return Scaffold(
       backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Center(
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.all(10),
-                    child: Text(
-                      'Sign up',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 40,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  Column(
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            double width = constraints.maxWidth;
+            double height = constraints.maxHeight;
+
+            return SingleChildScrollView(
+              child: Center(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      const SizedBox(height: 70),
-                      MyTextField(
-                          controller: _emailController,
-                          hintText: 'Email address or phone number',
-                          obscureText: false,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your email our phone number';
-                            }
-                            return null;
-                          }),
-                      const SizedBox(height: 30),
-                      MyTextField(
-                        controller: _passwordController,
-                        hintText: 'Password',
-                        obscureText: false,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your password';
-                          }
-                          if (value.length < 8) {
-                            return 'Password must be at least 8 characters long';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 30),
-                      MyTextField(
-                        controller: _rePasswordController,
-                        hintText: 'Re-Password',
-                        obscureText: false,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please Re-enter your password';
-                          }
-                          if (value != _passwordController.text) {
-                            return 'Passwords do not match';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 30),
-                      ElevatedButton(
-                        onPressed: () {
-                          if (_formKey.currentState!.validate()) {
-                            // Perform sign up logic here
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => LoginPage(),
-                              ),
-                            );
-                            registerUser();
-                          }
-                        },
-                        style: ButtonStyle(
-                          backgroundColor: MaterialStateProperty.all<Color>(
-                            const Color.fromRGBO(255, 205, 41, 1),
-                          ),
-                          minimumSize: MaterialStateProperty.all<Size>(
-                            const Size(350, 70), // Taille du bouton
-                          ),
-                          shape:
-                              MaterialStateProperty.all<RoundedRectangleBorder>(
-                            RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(0), // Rayon des coins
-                            ),
-                          ),
-                        ),
-                        child: const Text(
-                          'Sign Up',
+                      Padding(
+                        padding: EdgeInsets.all(width * 0.05),
+                        child: Text(
+                          'Sign up',
                           style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 24,
+                            color: Colors.white,
+                            fontSize: width * 0.1,
                             fontWeight: FontWeight.bold,
-                            //ignore: invalid_constant_value
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 30),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 25.0),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Divider(
-                            thickness: 1.5,
-                            color: Colors.white,
-                          ),
-                        ),
-                        Text(
-                          '   OR   ',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.white,
-                          ),
-                        ),
-                        Expanded(
-                          child: Divider(
-                            thickness: 1.5,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 30),
-                  const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.0),
-                      child: Row(
+                      Column(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          SquareTile(imagePath: 'lib/images/facebook.png'),
-                          SquareTile(imagePath: 'lib/images/google.png'),
-                          SquareTile(imagePath: 'lib/images/instagram.png'),
-                        ],
-                      )),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text(
-                        'Already have an acount?',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => LoginPage()),
-                          );
-                        },
-                        child: const Text(
-                          'Log In',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                          SizedBox(height: height * 0.1),
+                          MyTextField(
+                            controller: _emailController,
+                            hintText: 'Email address or phone number',
+                            obscureText: false,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter your email or phone number';
+                              }
+                              return null;
+                            },
                           ),
+                          SizedBox(height: height * 0.05),
+                          MyTextField(
+                            controller: _passwordController,
+                            hintText: 'Password',
+                            obscureText: true,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter your password';
+                              }
+                              if (value.length < 8) {
+                                return 'Password must be at least 8 characters long';
+                              }
+                              return null;
+                            },
+                          ),
+                          SizedBox(height: height * 0.05),
+                          MyTextField(
+                            controller: _rePasswordController,
+                            hintText: 'Re-Password',
+                            obscureText: true,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please Re-enter your password';
+                              }
+                              if (value != _passwordController.text) {
+                                return 'Passwords do not match';
+                              }
+                              return null;
+                            },
+                          ),
+                          SizedBox(height: height * 0.05),
+                          ElevatedButton(
+                            onPressed: () {
+                              if (_formKey.currentState!.validate()) {
+                                // Perform sign up logic here
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => LoginPage(),
+                                  ),
+                                );
+                                registerUser();
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
+                              minimumSize: Size(width * 0.9, height * 0.08),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(0),
+                              ),
+                            ),
+                            child: Text(
+                              'Sign Up',
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontSize: width * 0.05,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: height * 0.05),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: width * 0.1),
+                        child: Row(
+                          children: [
+                            const Expanded(
+                              child: Divider(
+                                thickness: 1.5,
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              '   OR   ',
+                              style: TextStyle(
+                                fontSize: width * 0.04,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const Expanded(
+                              child: Divider(
+                                thickness: 1.5,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
                         ),
+                      ),
+                      SizedBox(height: height * 0.05),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            SquareTile(imagePath: 'lib/images/facebook.png'),
+                            SquareTile(imagePath: 'lib/images/google.png'),
+                            SquareTile(imagePath: 'lib/images/instagram.png'),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: height * 0.02),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Already have an account?',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: width * 0.035,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => LoginPage(),
+                                ),
+                              );
+                            },
+                            child: Text(
+                              'Log In',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: width * 0.035,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

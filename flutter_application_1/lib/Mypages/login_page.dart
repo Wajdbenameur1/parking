@@ -12,7 +12,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginPage extends StatefulWidget {
   @override
-
   // ignore: library_private_types_in_public_api
   _LoginPageState createState() => _LoginPageState();
 }
@@ -22,6 +21,7 @@ class _LoginPageState extends State<LoginPage> {
   TextEditingController emailController = TextEditingController();
   TextEditingController passwaordController = TextEditingController();
   late SharedPreferences prefs;
+
   @override
   void initState() {
     super.initState();
@@ -38,37 +38,38 @@ class _LoginPageState extends State<LoginPage> {
       "password": passwaordController.text,
     };
     var response = await http.post(
-      Uri.parse('http://192.168.100.12:3000/login'),
+      Uri.parse('http://192.168.1.7:3000/login'),
       headers: {"Content-Type": "application/json"},
-      body: jsonEncode(reqBody)
+      body: jsonEncode(reqBody),
     );
     var jsonResponse = jsonDecode(response.body);
     if (jsonResponse['status']) {
       var myToken = jsonResponse['token'];
       prefs.setString("token", myToken);
-        // ignore: use_build_context_synchronously
-        Navigator.push(context,MaterialPageRoute(builder: (context) => Homepage(token:myToken)));
-    } 
-    else {
+      // ignore: use_build_context_synchronously
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => HomePage(token: myToken),
+        ),
+      );
+    } else {
       // ignore: avoid_print
-      print('Somthing went wrong');
+      print('Something went wrong');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color.fromRGBO(30, 53, 47, 1),
+      backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
       body: SafeArea(
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
             child: Column(
               children: [
-                SizedBox(
-                  height: 50,
-                ),
-                //text login
+                SizedBox(height: MediaQuery.of(context).size.height * 0.08),
                 Center(
                   child: Text(
                     'Log in',
@@ -79,40 +80,31 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                 ),
-                SizedBox(
-                  height: 90,
-                ),
-                //Email
+                SizedBox(height: MediaQuery.of(context).size.height * 0.09),
                 MyTextField(
                   controller: emailController,
-                  hintText: 'Email adresse or phone number',
+                  hintText: 'Email address or phone number',
                   obscureText: false,
                   validator: (value) {
                     if (value!.isEmpty) {
-                      return 'Please Enter Your Email adresse';
+                      return 'Please enter Your Email address';
                     }
                     return null;
                   },
                 ),
-                SizedBox(
-                  height: 30,
-                ),
-                // password
+                SizedBox(height: MediaQuery.of(context).size.height * 0.04),
                 MyTextField(
                   controller: passwaordController,
                   hintText: 'Password',
                   obscureText: true,
                   validator: (value) {
                     if (value!.isEmpty) {
-                      return 'Please Enter your password';
+                      return 'Please enter your password';
                     }
                     return null;
                   },
                 ),
-                SizedBox(
-                  height: 16,
-                ),
-                // forgot password
+                SizedBox(height: MediaQuery.of(context).size.height * 0.025),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 25.0),
                   child: Row(
@@ -128,14 +120,10 @@ class _LoginPageState extends State<LoginPage> {
                     ],
                   ),
                 ),
-                SizedBox(
-                  height: 40,
-                ),
-                //log in button
+                SizedBox(height: MediaQuery.of(context).size.height * 0.05),
                 ElevatedButton(
                   onPressed: () {
                     if (_formKey.currentState!.validate()) {
-                      // Perform sign up logic her
                       loginUser();
                     }
                   },
@@ -144,12 +132,14 @@ class _LoginPageState extends State<LoginPage> {
                       const Color.fromRGBO(255, 205, 41, 1),
                     ),
                     minimumSize: MaterialStateProperty.all<Size>(
-                      const Size(350, 70), // Taille du bouton
+                      Size(
+                        MediaQuery.of(context).size.width * 0.9,
+                        MediaQuery.of(context).size.height * 0.075,
+                      ),
                     ),
                     shape: MaterialStateProperty.all<RoundedRectangleBorder>(
                       RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(0), // Rayon des coins
+                        borderRadius: BorderRadius.circular(0),
                       ),
                     ),
                   ),
@@ -159,14 +149,10 @@ class _LoginPageState extends State<LoginPage> {
                       color: Colors.black,
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      //ignore: invalid_constant_value
                     ),
                   ),
                 ),
-                SizedBox(
-                  height: 25,
-                ),
-                //ligne
+                SizedBox(height: MediaQuery.of(context).size.height * 0.025),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 25.0),
                   child: Row(
@@ -193,27 +179,18 @@ class _LoginPageState extends State<LoginPage> {
                     ],
                   ),
                 ),
-                SizedBox(
-                  height: 40,
-                ),
-                // social media button
+                SizedBox(height: MediaQuery.of(context).size.height * 0.04),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: const [
                     SquareTile(imagePath: 'lib/images/facebook.png'),
-                    SizedBox(
-                      width: 30,
-                    ),
+                    SizedBox(width: 30),
                     SquareTile(imagePath: 'lib/images/google.png'),
-                    SizedBox(
-                      width: 30,
-                    ),
+                    SizedBox(width: 30),
                     SquareTile(imagePath: 'lib/images/instagram.png'),
                   ],
                 ),
-                SizedBox(
-                  height: 20,
-                ),
+                SizedBox(height: MediaQuery.of(context).size.height * 0.02),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

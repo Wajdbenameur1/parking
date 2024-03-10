@@ -1,7 +1,6 @@
-// ignore_for_file: prefer_const_constructors
-
 import 'package:flutter/material.dart';
-import 'Mypages/welcome_page.dart';
+
+import 'package:flutter_application_1/Mypages/welcome_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -9,13 +8,15 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: WelcomePage(),
-    );
+    return const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: WelcomePage(),
+        
+          
+        );
   }
 }

@@ -45,6 +45,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.18.1
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -70,7 +73,22 @@ flutter:
   - lib/images/facebook.png
   - lib/images/google.png
   - lib/images/instagram.png
-
+  - lib/images/ticket.png
+  - lib/images/configuration.png
+  - lib/images/location.png
+  - lib/images/money.png
+  - lib/images/track.png
+  - lib/images/edit.png
+  - lib/images/analyze.png
+  - lib/images/bell.png
+  - lib/images/gear.png
+  - lib/images/moon.png
+  - lib/images/question.png
+  - lib/images/review.png
+  - lib/images/secure.png
+  - lib/images/world.png
+  - lib/images/on.png
+  - lib/images/car.png
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 
