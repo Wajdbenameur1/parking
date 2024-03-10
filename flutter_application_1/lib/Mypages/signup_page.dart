@@ -1,51 +1,52 @@
-// ignore_for_file: unrelated_type_equality_checks, unused_local_variable
+// ignore_for_file: unused_field, unused_local_variable, library_private_types_in_public_api, avoid_print, unused_element, use_build_context_synchronously
 
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/login_page.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
-import 'package:flutter_application_1/components/square_tile.dart';
 import 'package:http/http.dart' as http;
 
 class SignUp extends StatefulWidget {
   const SignUp({Key? key}) : super(key: key);
+
   @override
-  // ignore: library_private_types_in_public_api
   _SignUpState createState() => _SignUpState();
 }
 
 class _SignUpState extends State<SignUp> {
   final _formKey = GlobalKey<FormState>();
+  late TextEditingController _usernameController;
   late TextEditingController _emailController;
   late TextEditingController _passwordController;
   late TextEditingController _rePasswordController;
-  void registerUser() async {
-    var regBody = {
-      "email": _emailController.text,
-      "password": _passwordController.text,
-    };
-    var response = await http.post(
-      Uri.parse('http://192.168.100.12:3000/registration'),
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode(regBody),
-    );
-  }
 
   @override
   void initState() {
     super.initState();
+    _usernameController = TextEditingController();
     _emailController = TextEditingController();
     _passwordController = TextEditingController();
     _rePasswordController = TextEditingController();
   }
 
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    _rePasswordController.dispose();
-    super.dispose();
+  void registerUser() async {
+    var regBody = {
+      "username":_usernameController.text,
+      "email": _emailController.text,
+      "password": _passwordController.text,
+    };
+    try {
+      var response = await http.post(
+        Uri.parse('http://192.168.8.103:3000/registration'),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(regBody),
+      );
+      // Handle success response
+    } catch (error) {
+      // Handle error
+      print("Error: $error");
+    }
   }
 
   @override
@@ -77,15 +78,28 @@ class _SignUpState extends State<SignUp> {
                     children: [
                       const SizedBox(height: 70),
                       MyTextField(
-                          controller: _emailController,
-                          hintText: 'Email address or phone number',
-                          obscureText: false,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your email our phone number';
-                            }
-                            return null;
-                          }),
+                        controller: _usernameController,
+                        hintText: 'Username',
+                        obscureText: false,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your username';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 30),
+                      MyTextField(
+                        controller: _emailController,
+                        hintText: 'Email address or phone number',
+                        obscureText: false,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your email address or your phone number';
+                          }
+                          return null;
+                        },
+                      ),
                       const SizedBox(height: 30),
                       MyTextField(
                         controller: _passwordController,
@@ -135,13 +149,12 @@ class _SignUpState extends State<SignUp> {
                             const Color.fromRGBO(255, 205, 41, 1),
                           ),
                           minimumSize: MaterialStateProperty.all<Size>(
-                            const Size(350, 70), // Taille du bouton
+                            const Size(350, 70),
                           ),
                           shape:
                               MaterialStateProperty.all<RoundedRectangleBorder>(
                             RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(0), // Rayon des coins
+                              borderRadius: BorderRadius.circular(0),
                             ),
                           ),
                         ),
@@ -151,7 +164,6 @@ class _SignUpState extends State<SignUp> {
                             color: Colors.black,
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            //ignore: invalid_constant_value
                           ),
                         ),
                       ),
@@ -184,34 +196,25 @@ class _SignUpState extends State<SignUp> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 30),
-                  const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          SquareTile(imagePath: 'lib/images/facebook.png'),
-                          SquareTile(imagePath: 'lib/images/google.png'),
-                          SquareTile(imagePath: 'lib/images/instagram.png'),
-                        ],
-                      )),
                   const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Text(
-                        'Already have an acount?',
+                        'Already have an account?',
                         style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold),
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       TextButton(
                         onPressed: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => LoginPage()),
+                              builder: (context) => LoginPage(),
+                            ),
                           );
                         },
                         child: const Text(
