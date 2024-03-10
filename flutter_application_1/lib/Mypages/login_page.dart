@@ -40,7 +40,7 @@ class _LoginPageState extends State<LoginPage> {
       final AccessToken accessToken = result.accessToken!;
       final userData = await FacebookAuth.instance.getUserData();
       var response = await http.get(
-        Uri.parse('http://192.168.8.103:3000/user/${userData['email']}'),
+        Uri.parse('http://192.168.1.7:3000/user/${userData['email']}'),
       );
       if (response.statusCode == 200) {
         var jsonResponse = jsonDecode(response.body);
