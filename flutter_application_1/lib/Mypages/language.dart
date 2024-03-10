@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/contactService.dart';
+import 'package:flutter_application_1/Mypages/contactservice.dart';
 
 import 'package:flutter_application_1/Mypages/notification.dart';
 import 'package:flutter_application_1/Mypages/privacy_policy.dart';
 import 'package:flutter_application_1/Mypages/question.dart';
 import 'package:flutter_application_1/Mypages/review.dart';
 
-import 'package:flutter_application_1/components/searchField.dart';
+import 'package:flutter_application_1/components/searchfield.dart';
 
 class LanguagePage extends StatefulWidget {
   const LanguagePage({

@@ -9,7 +9,7 @@ import 'package:flutter_application_1/Mypages/question.dart';
 import 'package:flutter_application_1/Mypages/review.dart';
 import 'package:flutter_application_1/Mypages/terms.dart';
 import 'package:flutter_application_1/Mypages/ticket_page.dart';
-import 'package:flutter_application_1/components/searchField.dart';
+import 'package:flutter_application_1/components/searchfield.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 
 class ConfigurationPage extends StatefulWidget {
@@ -31,7 +31,8 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
     super.initState();
     Map<String, dynamic> jwtDecodedToken = JwtDecoder.decode(widget.token);
 
-    email = jwtDecodedToken['email'];
+    email = jwtDecodedToken['email'] ?? 'default@email.com';
+
   }
 
   @override

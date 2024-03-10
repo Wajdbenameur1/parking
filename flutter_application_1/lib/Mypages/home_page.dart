@@ -5,9 +5,9 @@ import 'package:flutter_application_1/Mypages/account_page.dart';
 import 'package:flutter_application_1/Mypages/configuration.dart';
 import 'package:flutter_application_1/Mypages/navigation.dart';
 import 'package:flutter_application_1/Mypages/ticket_page.dart';
-import 'package:flutter_application_1/components/LatestPlaces.dart';
-import 'package:flutter_application_1/components/nearYou.dart';
-import 'package:flutter_application_1/components/searchField.dart';
+import 'package:flutter_application_1/components/latestplaces.dart';
+import 'package:flutter_application_1/components/nearyou.dart';
+import 'package:flutter_application_1/components/searchfield.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 
 class HomePage extends StatefulWidget {
