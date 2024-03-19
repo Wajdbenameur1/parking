@@ -1,10 +1,16 @@
-import 'package:flutter/material.dart';
+// ignore_for_file: unused_import
 
+import 'package:flutter/material.dart';
+import 'package:flutter_application_1/Mypages/account_page.dart';
 import 'package:flutter_application_1/Mypages/welcome_page.dart';
+import 'package:provider/provider.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MyApp());
+  runApp(
+     const MyApp(),
+ );
+
 }
 
 class MyApp extends StatelessWidget {

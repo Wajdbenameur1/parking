@@ -31,24 +31,18 @@ class UserService{
   static async generateToken(tokenData,secretkey,jwt_expire){
   return jwt.sign(tokenData,secretkey,{expiresIn:jwt_expire});
   }
-  static async registerUserViaFacebook(id, displayName, provider) {
+  static async findUserById(userId) {
     try {
-      // Check if the user already exists in the database
-      const existingUser = await UserModel.findOne({ accountId: id, provider: 'facebook' });
-      if (existingUser) {
-        console.log('Facebook User already exists in the database..');
-        return existingUser;
-      }
-      const newUser = new UserModel({
-        accountId: id,
-        name: displayName,
-        provider: provider
-      });
-      return await newUser.save();
+      return await UserModel.findById(userId);
     } catch (error) {
       throw error;
     }
   }
+  
+  
+   
+  
+   
   // user.controller.js
 
 // Importer le service utilisateur

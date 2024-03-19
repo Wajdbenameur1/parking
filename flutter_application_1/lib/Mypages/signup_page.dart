@@ -1,7 +1,7 @@
 // ignore_for_file: unused_field, unused_local_variable, library_private_types_in_public_api, avoid_print, unused_element, use_build_context_synchronously
 
 import 'dart:convert';
-
+import 'package:flutter_application_1/Mypages/config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/login_page.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
@@ -38,7 +38,7 @@ class _SignUpState extends State<SignUp> {
     };
     try {
       var response = await http.post(
-        Uri.parse('http://192.168.8.103:3000/registration'),
+        Uri.parse(localhost +'registration'),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode(regBody),
       );

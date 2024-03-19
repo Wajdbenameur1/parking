@@ -1,22 +1,40 @@
-const router = require('express').Router();
+const express = require('express');
+const router = express.Router(); // Utilisez router pour définir les routes
 const UserController = require("../controller/user.controller");
-const passport = require('passport');
+const service=require("../services/user.services");
+const jwt = require('jsonwebtoken');
+
+const authMiddleware = (req, res, next) => {
+  const token = req.headers.authorization;
+
+  if (!token) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = decoded;
+    next();
+  } catch (error) {
+    return res.status(401).json({ message: "Invalid token" });
+  }
+};
+
+
 
 router.post('/registration', UserController.register);
 router.post('/login', UserController.login);
 
-// Route pour l'authentification Facebook
-router.get('/facebook', passport.authenticate('facebook', { scope: 'email' }));
 
-// Callback de l'authentification Facebook
-router.get('/facebook/callback', 
-  passport.authenticate('facebook', { failureRedirect: '/auth/facebook/error' }),
-  (req, res) => {
-    // Rediriger vers une page de succès après l'inscription via Facebook
-    res.redirect('/auth/facebook/success');
-  }
+router.post('/reset-password', UserController.resetPassword);
+router.get('/info', authMiddleware, UserController.getUserInfo);
 
-);
-router.post('/reset-password',UserController.resetPassword);
 
+
+
+
+
+
+
+// Exportez router pour l'utiliser dans votre fichier principal
 module.exports = router;

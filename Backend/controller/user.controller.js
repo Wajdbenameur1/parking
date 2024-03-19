@@ -1,6 +1,9 @@
 const UserService = require("../services/user.services");
 const bcrypt = require('bcrypt');
-const UserModel = require('../model/user.model'); // Assurez-vous que le chemin est correct
+const UserModel = require('../model/user.model');
+const config = require('../config/config');
+
+
 exports.register = async(req,res,next)=>{
   try{
     const{username,email,password} = req.body;
@@ -11,24 +14,6 @@ exports.register = async(req,res,next)=>{
     throw error
   }
 }
-
-exports.registerViaFacebook = async (req, res, next) => {
-  try {
-    const { id, displayName, provider } = req.user;
-    const existingUser = await User.findOne({ accountId: id, provider: 'facebook' });
-    if (existingUser) {
-      console.log('Facebook User already exists in the database..');
-      return res.redirect('/auth/facebook/success');
-    }
-    const newUser = new User({ accountId: id, name: displayName, provider: provider });
-    await newUser.save();
-    res.redirect('/auth/facebook/success');
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Internal server error" });
-  }
-};
-
 exports.login = async(req,res,next)=>{
   try{
     const{email,password} = req.body;
@@ -42,7 +27,12 @@ exports.login = async(req,res,next)=>{
       return res.status(401).json({ message: "Email or password is incorrect" });
     }
     let tokenData= {_id:user._id};
-    const token= await UserService.generateToken(tokenData,"secretkey",'1h');
+    const userData = {
+      _id: user._id,
+      username: user.username,
+      email: user.email
+    };
+    const token= await UserService.generateToken(tokenData,config.secretKey,'1000000000000000h');
     res.status(200).json({status:true,token:token})
   }catch(error){
     console.error(error);
@@ -80,4 +70,22 @@ exports.resetPassword = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
+exports.getUserInfo = async (req, res, next) => {
+  try {
+    const userId = req.user._id; // Récupérer l'ID de l'utilisateur à partir du token JWT
+    const user = await UserService.findUserById(userId); // Utiliser le service pour rechercher l'utilisateur par ID
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Retourner les données de l'utilisateur
+    res.status(200).json({ username: user.username, email: user.email });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+
 
