@@ -70,22 +70,7 @@ exports.resetPassword = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
-exports.getUserInfo = async (req, res, next) => {
-  try {
-    const userId = req.user._id; // Récupérer l'ID de l'utilisateur à partir du token JWT
-    const user = await UserService.findUserById(userId); // Utiliser le service pour rechercher l'utilisateur par ID
 
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    // Retourner les données de l'utilisateur
-    res.status(200).json({ username: user.username, email: user.email });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Internal server error" });
-  }
-};
 
 
 

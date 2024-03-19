@@ -1,6 +1,5 @@
-// ignore_for_file: avoid_print, sized_box_for_whitespace, prefer_interpolation_to_compose_strings
+// ignore_for_file: avoid_print, sized_box_for_whitespace, prefer_interpolation_to_compose_strings, prefer_const_constructors
 
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/addvehicule.dart';
@@ -14,7 +13,9 @@ import 'package:path/path.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class MyAccountPage extends StatefulWidget {
-  const MyAccountPage({Key? key}) : super(key: key);
+  final String email;
+
+  const MyAccountPage({Key? key, required this.email}) : super(key: key);
 
   @override
   State<MyAccountPage> createState() => _MyAccountPageState();
@@ -23,44 +24,13 @@ class MyAccountPage extends StatefulWidget {
 class _MyAccountPageState extends State<MyAccountPage> {
   File? _image;
   final picker = ImagePicker();
-  String username = '';
-  String email ='';
+  String _email='';
+
 
   @override
   void initState() {
     super.initState();
-    _loadProfilePhoto();
-    
-  }
-  Future<void> _loadUserData() async {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? token = prefs.getString("token");
-    try {
-      // Faites une requête HTTP pour récupérer les données de l'utilisateur
-      
-      final response = await http.get(Uri.parse(localhost + '/info'), headers: {
-        HttpHeaders.authorizationHeader:
-            'Bearer $token', // Ajoutez votre token JWT ici
-      });
-
-      // Vérifiez si la requête a réussi (code de statut 200)
-      if (response.statusCode == 200) {
-        // Analysez la réponse JSON
-        final data = jsonDecode(response.body);
-
-        // Mettez à jour les variables username et email avec les données reçues
-        setState(() {
-          username = data['username'];
-          email = data['email'];
-        });
-      } else {
-        // Affichez un message d'erreur si la requête a échoué
-        print('Failed to load user data: ${response.statusCode}');
-      }
-    } catch (e) {
-      // Affichez un message d'erreur si une exception s'est produite
-      print('Error loading user data: $e');
-    }
+    _email = widget.email;
   }
 
   Future getImage() async {
@@ -82,16 +52,6 @@ class _MyAccountPageState extends State<MyAccountPage> {
     print('Saved profile photo path: $photoPath');
   }
 
-  Future<void> _loadProfilePhoto() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? photoPath = prefs.getString('profilePhotoPath');
-    if (photoPath != null) {
-      setState(() {
-        _image = File(photoPath);
-        print('Loaded profile photo path: $photoPath');
-      });
-    }
-  }
 
   Future<void> _uploadProfilePhoto() async {
     if (_image == null) return;
@@ -192,7 +152,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
               height: 17,
             ),
             Text(
-              'Username: $username',
+              'Username: ',
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 17,
@@ -231,7 +191,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                             width: 10,
                           ),
                           Text(
-                            'Email: $email',
+                            'Email:$_email',
                             style: const TextStyle(
                               fontSize: 17.0,
                               color: Colors.white,
@@ -244,7 +204,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                 ),
               ],
             ),
-            // ignore: prefer_const_constructors
+            
             SizedBox(
               height: 20,
             ),

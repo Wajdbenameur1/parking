@@ -123,7 +123,6 @@ class _LoginPageState extends State<LoginPage> {
       if (jsonResponse['status'] != null && jsonResponse['status']) {
         var myToken = jsonResponse['token'];
         prefs.setString("token", myToken);
-
         Navigator.push(context,
             MaterialPageRoute(builder: (context) => HomePage(token: myToken)));
       } else {
@@ -165,6 +164,11 @@ class _LoginPageState extends State<LoginPage> {
       );
     }
   }
+  Future<void> _saveUserEmail(String email) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString('userEmail', email);
+  }
+
 
   @override
   Widget build(BuildContext context) {

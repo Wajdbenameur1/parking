@@ -1,4 +1,4 @@
-// ignore_for_file: unnecessary_null_comparison, avoid_print
+// ignore_for_file: unnecessary_null_comparison
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/account_page.dart';
@@ -23,8 +23,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late String email;
-
+  String email = "";
   @override
   void initState() {
     super.initState();
@@ -66,7 +65,8 @@ class _HomePageState extends State<HomePage> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => MyAccountPage(),
+                                builder: (context) =>
+                                    MyAccountPage(email: email),
                               ),
                             );
                           },
