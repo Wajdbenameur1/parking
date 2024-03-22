@@ -1,5 +1,7 @@
 const UserModel= require('../model/user.model');
 const jwt= require('jsonwebtoken');
+const fs = require('fs');
+const path = require('path');
 class UserService{
   static async findUserByEmail(email) {
     try {
@@ -39,6 +41,14 @@ class UserService{
     }
   }
   
+
+  // UserService.js
+}
+
+  
+
+
+  
   
    
   
@@ -51,6 +61,6 @@ class UserService{
 
 
   
-}
+
 
 module.exports = UserService;

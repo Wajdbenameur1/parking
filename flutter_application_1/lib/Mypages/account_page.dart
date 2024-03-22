@@ -1,5 +1,6 @@
 // ignore_for_file: avoid_print, sized_box_for_whitespace, prefer_interpolation_to_compose_strings, prefer_const_constructors
 
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/addvehicule.dart';
@@ -12,10 +13,13 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+// ignore: must_be_immutable
 class MyAccountPage extends StatefulWidget {
   final String email;
+  final String username;
 
-  const MyAccountPage({Key? key, required this.email}) : super(key: key);
+  MyAccountPage({Key? key, required this.email, required this.username})
+      : super(key: key);
 
   @override
   State<MyAccountPage> createState() => _MyAccountPageState();
@@ -24,14 +28,42 @@ class MyAccountPage extends StatefulWidget {
 class _MyAccountPageState extends State<MyAccountPage> {
   File? _image;
   final picker = ImagePicker();
-  String _email='';
-
+  String? email;
+  String? username;
 
   @override
   void initState() {
     super.initState();
-    _email = widget.email;
+    email = widget.email;
+    username = widget.username;
   }
+
+  Future<void> _deleteAccount() async {
+  try {
+    if (email != null) {
+      var response = await http.delete(
+        Uri.parse(localhost+'delete_account'),
+        headers: <String, String>{
+          'Content-Type': 'application/json; charset=UTF-8',
+        },
+        body: jsonEncode(<String, String>{
+          'email': email!,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        print('Account deleted successfully');
+        // Vous pouvez ajouter d'autres actions ici, comme naviguer vers une page de confirmation.
+      } else {
+        print('Failed to delete account');
+      }
+    } else {
+      print('Email is null');
+    }
+  } catch (e) {
+    print('Error deleting account: $e');
+  }
+}
 
   Future getImage() async {
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
@@ -52,14 +84,13 @@ class _MyAccountPageState extends State<MyAccountPage> {
     print('Saved profile photo path: $photoPath');
   }
 
-
   Future<void> _uploadProfilePhoto() async {
     if (_image == null) return;
 
     try {
       var request = http.MultipartRequest(
         'POST',
-        Uri.parse(localhost + 'profile-photo'),
+        Uri.parse(localhost + 'upload'),
       );
       request.files.add(await http.MultipartFile.fromPath(
         'profilePhoto',
@@ -113,7 +144,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const EditAccountPage(),
+                  builder: (context) => EditAccountPage(email: email ?? ""),
                 ),
               );
             },
@@ -152,10 +183,10 @@ class _MyAccountPageState extends State<MyAccountPage> {
               height: 17,
             ),
             Text(
-              'Username: ',
+              '$username',
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 17,
+                fontSize: 19,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -191,7 +222,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                             width: 10,
                           ),
                           Text(
-                            'Email:$_email',
+                            '$email',
                             style: const TextStyle(
                               fontSize: 17.0,
                               color: Colors.white,
@@ -204,7 +235,6 @@ class _MyAccountPageState extends State<MyAccountPage> {
                 ),
               ],
             ),
-            
             SizedBox(
               height: 20,
             ),
@@ -240,11 +270,9 @@ class _MyAccountPageState extends State<MyAccountPage> {
                 ),
               ],
             ),
-
             const SizedBox(
               height: 20,
             ),
-
             Row(
               children: [
                 const SizedBox(
@@ -326,7 +354,6 @@ class _MyAccountPageState extends State<MyAccountPage> {
             const SizedBox(
               height: 20,
             ),
-
             Row(
               children: [
                 const SizedBox(
@@ -373,7 +400,6 @@ class _MyAccountPageState extends State<MyAccountPage> {
             const SizedBox(
               height: 20,
             ),
-
             Row(
               children: [
                 const SizedBox(
@@ -381,12 +407,8 @@ class _MyAccountPageState extends State<MyAccountPage> {
                 ),
                 ElevatedButton.icon(
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const paymentMethod(),
-                      ),
-                    );
+                    _deleteAccount();
+                    Navigator.push(context,MaterialPageRoute(builder: (context) => LoginPage(),),);
                   },
                   //
                   // ignore: sort_child_properties_last
@@ -441,7 +463,6 @@ class _MyAccountPageState extends State<MyAccountPage> {
             const SizedBox(
               height: 10,
             ),
-
             Row(
               children: [
                 const SizedBox(

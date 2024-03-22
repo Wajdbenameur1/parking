@@ -38,7 +38,7 @@ class _SignUpState extends State<SignUp> {
     };
     try {
       var response = await http.post(
-        Uri.parse(localhost +'registration'),
+        Uri.parse('${localhost}registration'),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode(regBody),
       );

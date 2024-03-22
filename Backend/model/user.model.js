@@ -10,6 +10,7 @@ const userSchema = new Schema({
   },
   email: {
     type: String,
+    unique:true,
     lowercase: true,
     required: true,
   },
@@ -17,10 +18,15 @@ const userSchema = new Schema({
     type: String,
     required: true,
   },
-  
-
-
-});
+  numtel:{
+    type:Number,
+    default:""  
+  },
+  profilePhoto:{
+    type:String,
+    default:""
+  },
+},{timestamps:true});
 
 userSchema.pre('save', async function(next) {
   try {
@@ -45,5 +51,24 @@ userSchema.methods.comparePassword = async function(userPassword) {
   }
 }
 
+userSchema.methods.updateUser = async function(newData) {
+  try {
+    // Mettre à jour les champs modifiables uniquement
+    if (newData.username) this.username = newData.username;
+    if (newData.email) this.email = newData.email;
+    if (newData.password) {
+      const salt = await bcrypt.genSalt(10);
+      const hashpass = await bcrypt.hash(newData.password, salt);
+      this.password = hashpass;
+    }
+    if (newData.numtel) this.numtel = newData.numtel;
+
+    // Enregistrer les modifications dans la base de données
+    await this.save();
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
 const UserModel = db.model('user', userSchema);
 module.exports = UserModel;

@@ -13,6 +13,7 @@ class addVehicule extends StatefulWidget {
 // ignore: camel_case_types
 class _addVehiculePageState extends State<addVehicule> {
   late String email;
+  late String username;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -246,6 +247,7 @@ class _addVehiculePageState extends State<addVehicule> {
                         MaterialPageRoute(
                           builder: (context) => MyAccountPage(
                             email: email,
+                            username: username,
                           ),
                         ),
                       );

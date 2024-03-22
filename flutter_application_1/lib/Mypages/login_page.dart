@@ -8,7 +8,6 @@ import 'package:flutter_application_1/Mypages/home_page.dart';
 import 'package:flutter_application_1/Mypages/signup_page.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
 import 'package:flutter_application_1/components/square_tile.dart';
-import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,7 +24,7 @@ class _LoginPageState extends State<LoginPage> {
   TextEditingController passwordController = TextEditingController();
   late SharedPreferences prefs;
   // ignore: unused_field
-  bool _checking = true;
+  
 
   @override
   void initState() {
@@ -36,77 +35,6 @@ class _LoginPageState extends State<LoginPage> {
   void initSharedPref() async {
     prefs = await SharedPreferences.getInstance();
   }
-
-  void _login() async {
-    final LoginResult result =
-        await FacebookAuth.instance.login(permissions: ['email']);
-    if (result.status == LoginStatus.success) {
-      final AccessToken accessToken = result.accessToken!;
-      final userData = await FacebookAuth.instance.getUserData();
-      // Vérifiez si l'utilisateur est déjà enregistré
-      var response = await http.get(
-        Uri.parse('http://192.168.8.102:3000/user/${userData['email']}'),
-      );
-      if (response.statusCode == 200) {
-        var jsonResponse = jsonDecode(response.body);
-        var myToken = jsonResponse['token'];
-        prefs.setString("token", myToken);
-        Navigator.push(context,
-            MaterialPageRoute(builder: (context) => HomePage(token: myToken)));
-      } else if (response.statusCode == 404) {
-        // L'utilisateur n'est pas enregistré, enregistrez-le
-        register(userData);
-      } else {
-        // Gérez d'autres cas d'erreur
-      }
-    } else {
-      // ignore: avoid_print
-      print(result.status);
-      // ignore: avoid_print
-      print(result.message);
-    }
-    setState(() {
-      _checking = false;
-    });
-  }
-
-  // ignore: unused_element
-  void _logOut() async {
-    await FacebookAuth.instance.logOut();
-    setState(() {});
-  }
-
-  void register(Map<String, dynamic> userData) async {
-    var regBody = {
-      "email": userData['email'],
-    };
-    try {
-      var response = await http.post(
-        Uri.parse('http:192.168.8.102:3000/registration/facebook'),
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode(regBody),
-      );
-      // Gérez la réponse réussie
-      if (response.statusCode == 200) {
-        var jsonResponse = jsonDecode(response.body);
-        var myToken = jsonResponse['token'];
-        // Redirigez l'utilisateur vers la page de connexion
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => HomePage(token: myToken),
-          ),
-        );
-      } else {
-        // Gérez l'échec de l'enregistrement
-      }
-    } catch (error) {
-      // Gérez l'erreur
-      // ignore: avoid_print
-      print("Error: $error");
-    }
-  }
-
   void loginUser() async {
     var reqBody = {
       "email": emailController.text,
@@ -120,6 +48,7 @@ class _LoginPageState extends State<LoginPage> {
     if (response.body != null) {
       // Vérifie si la réponse n'est pas null
       var jsonResponse = jsonDecode(response.body);
+       
       if (jsonResponse['status'] != null && jsonResponse['status']) {
         var myToken = jsonResponse['token'];
         prefs.setString("token", myToken);
@@ -164,12 +93,6 @@ class _LoginPageState extends State<LoginPage> {
       );
     }
   }
-  Future<void> _saveUserEmail(String email) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setString('userEmail', email);
-  }
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -327,7 +250,7 @@ class _LoginPageState extends State<LoginPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       ElevatedButton(
-                        onPressed: _login,
+                        onPressed:(){},
                         child: const SquareTile(
                           imagePath: 'lib/images/facebook.png',
                         ),

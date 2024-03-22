@@ -1,4 +1,4 @@
-// ignore_for_file: unnecessary_null_comparison
+// ignore_for_file: unnecessary_null_comparison, avoid_print
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/account_page.dart';
@@ -23,7 +23,8 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  String email = "";
+  late String email;
+  late String username;
   @override
   void initState() {
     super.initState();
@@ -31,6 +32,7 @@ class _HomePageState extends State<HomePage> {
       Map<String, dynamic>? jwtDecodedToken = JwtDecoder.decode(widget.token);
       if (jwtDecodedToken != null && jwtDecodedToken.containsKey('email')) {
         email = jwtDecodedToken['email'];
+        username = jwtDecodedToken['username'];
       } else {
         // Gérer le cas où l'email n'est pas présent dans le token ou le token n'est pas décodé avec succès
         print('Email not found in token');
@@ -58,6 +60,7 @@ class _HomePageState extends State<HomePage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 25),
+                      
                       Align(
                         alignment: Alignment.topRight,
                         child: GestureDetector(
@@ -66,7 +69,7 @@ class _HomePageState extends State<HomePage> {
                               context,
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    MyAccountPage(email: email),
+                                    MyAccountPage(email: email,username:username),
                               ),
                             );
                           },

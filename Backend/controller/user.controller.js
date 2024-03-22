@@ -1,7 +1,11 @@
+const formidable = require('formidable');
+const fs = require('fs');
 const UserService = require("../services/user.services");
 const bcrypt = require('bcrypt');
 const UserModel = require('../model/user.model');
+const path = require('path');
 const config = require('../config/config');
+const jwt = require('jsonwebtoken');
 
 
 exports.register = async(req,res,next)=>{
@@ -26,13 +30,8 @@ exports.login = async(req,res,next)=>{
     if(!isMatch){
       return res.status(401).json({ message: "Email or password is incorrect" });
     }
-    let tokenData= {_id:user._id};
-    const userData = {
-      _id: user._id,
-      username: user.username,
-      email: user.email
-    };
-    const token= await UserService.generateToken(tokenData,config.secretKey,'1000000000000000h');
+    let tokenData= {_id: user._id,email: user.email,username:user.username};
+    const token= await UserService.generateToken(tokenData,"secretKey",'1h');
     res.status(200).json({status:true,token:token})
   }catch(error){
     console.error(error);
@@ -70,6 +69,60 @@ exports.resetPassword = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
+exports.updateUser = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+
+    // Vérifier si l'utilisateur existe
+    const user = await UserModel.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Extraire les nouvelles données à partir du corps de la requête
+    const { username, newEmail, newPassword, numtel } = req.body;
+
+    // Créer un objet contenant les données à mettre à jour
+    const newData = {};
+    if (username) newData.username = username;
+    if (newEmail) newData.email = newEmail;
+    if (newPassword) newData.password = newPassword;
+    if (numtel) newData.numtel = numtel;
+
+    // Mettre à jour les informations utilisateur
+    const success = await user.updateUser(newData);
+
+    if (success) {
+      res.status(200).json({ status: true, message: "User information updated successfully" });
+    } else {
+      res.status(500).json({ message: "Failed to update user information" });
+    }
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error" });
+    
+  }
+};
+exports.deleteAccount = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    // Vérifier si l'utilisateur existe
+    const user = await UserModel.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Supprimer l'utilisateur de la base de données
+    await UserModel.deleteOne({ email });
+
+    res.status(200).json({ status: true, message: "User account deleted successfully" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 
 
 
