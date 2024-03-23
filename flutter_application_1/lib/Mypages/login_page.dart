@@ -45,7 +45,7 @@ class _LoginPageState extends State<LoginPage> {
     final userData = await FacebookAuth.instance.getUserData();
     // Vérifiez si l'utilisateur est déjà enregistré
     var response = await http.get(
-       Uri.parse('http://192.168.8.103:3000/user/${userData['email']}'),
+       Uri.parse('http://192.168.1.7:3000/user/${userData['email']}'),
     );
     if (response.statusCode == 200) {
       var jsonResponse = jsonDecode(response.body);
@@ -82,7 +82,7 @@ class _LoginPageState extends State<LoginPage> {
     };
     try {
     var response = await http.post(
-      Uri.parse('http:192.168.137.218:3000/registration/facebook'),
+      Uri.parse('http:192.168.1.7:3000/registration/facebook'),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode(regBody),
     );
@@ -115,7 +115,7 @@ class _LoginPageState extends State<LoginPage> {
       "password": passwordController.text,
     };
     var response = await http.post(
-      Uri.parse('http://192.168.8.103:3000/login'),
+      Uri.parse('http://192.168.1.7:3000/login'),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode(reqBody)
     );

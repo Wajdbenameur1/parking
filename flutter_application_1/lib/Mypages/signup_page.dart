@@ -38,7 +38,7 @@ class _SignUpState extends State<SignUp> {
     };
     try {
       var response = await http.post(
-        Uri.parse('http://192.168.8.103:3000/registration'),
+        Uri.parse('http://192.168.1.7:3000/registration'),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode(regBody),
       );
@@ -140,7 +140,7 @@ class _SignUpState extends State<SignUp> {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      primary: const Color.fromRGBO(255, 205, 41, 1),
+                      backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
                       minimumSize: const Size(350, 50),
                     ),
                     child: const Text(

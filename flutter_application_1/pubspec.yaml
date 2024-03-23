@@ -41,6 +41,7 @@ dependencies:
   http: ^1.2.0
   logger: ^2.0.2+1
   flutter_facebook_auth: ^6.1.1
+  flutter_osm_plugin: ^0.70.4
 
   
 
@@ -92,6 +93,10 @@ flutter:
   - lib/images/world.png
   - lib/images/on.png
   - lib/images/car.png
+  - lib/images/parking.jpg
+  - lib/images/current_location.png
+  - lib/images/parkinglocation.png
+  - lib/images/userlocation.png
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 
