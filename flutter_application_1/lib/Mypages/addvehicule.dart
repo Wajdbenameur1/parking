@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/account_page.dart';
+import 'package:flutter_application_1/components/VehiculeType.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
 
-// ignore: camel_case_types
-class addVehicule extends StatefulWidget {
-  const addVehicule({Key? key}) : super(key: key);
+class AddVehicle extends StatefulWidget {
+  const AddVehicle({Key? key}) : super(key: key);
 
   @override
-  State<addVehicule> createState() => _addVehiculePageState();
+  State<AddVehicle> createState() => _AddVehiclePageState();
 }
 
-// ignore: camel_case_types
-class _addVehiculePageState extends State<addVehicule> {
+class _AddVehiclePageState extends State<AddVehicle> {
   late String email;
   late String username;
+  String selectedVehicleType = '';
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -102,98 +103,41 @@ class _addVehiculePageState extends State<addVehicule> {
                     const SizedBox(
                       width: 20,
                     ),
-                    Stack(
-                      children: [
-                        Container(
-                          width: 170.0,
-                          height: 170.0,
-                          decoration: BoxDecoration(
-                            color: const Color.fromRGBO(51, 81, 69, 1),
-                            borderRadius: BorderRadius.circular(10.0),
-                            image: const DecorationImage(
-                              image: AssetImage('lib/images/karehba.png'),
-                            ),
-                          ),
-                        ),
-                        const Positioned(
-                          top:
-                              130, // Ajustez ces valeurs pour déplacer le texte
-                          left:
-                              70, // Ajustez ces valeurs pour déplacer le texte
-                          child: Text(
-                            'Car',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
+                    VehicleTypeContainer(
+                      typeName: 'Car',
+                      imagePath: 'lib/images/karehba.png',
+                      isSelected: selectedVehicleType == 'Car',
+                      onTap: () {
+                        setState(() {
+                          selectedVehicleType = 'Car';
+                        });
+                      },
                     ),
                     const SizedBox(
                       width: 10,
                     ),
-                    Stack(
-                      children: [
-                        Container(
-                          width: 170.0,
-                          height: 170.0,
-                          decoration: BoxDecoration(
-                            color: const Color.fromRGBO(51, 81, 69, 1),
-                            borderRadius: BorderRadius.circular(10.0),
-                            image: const DecorationImage(
-                              image: AssetImage('lib/images/kamyoun.png'),
-                            ),
-                          ),
-                        ),
-                        const Positioned(
-                          top:
-                              130, // Ajustez ces valeurs pour déplacer le texte
-                          left:
-                              70, // Ajustez ces valeurs pour déplacer le texte
-                          child: Text(
-                            'Truck',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
+                    VehicleTypeContainer(
+                      typeName: 'Truck',
+                      imagePath: 'lib/images/kamyoun.png',
+                      isSelected: selectedVehicleType == 'Truck',
+                      onTap: () {
+                        setState(() {
+                          selectedVehicleType = 'Truck';
+                        });
+                      },
                     ),
                     const SizedBox(
                       width: 10,
                     ),
-                    Stack(
-                      children: [
-                        Container(
-                          width: 170.0,
-                          height: 170.0,
-                          decoration: BoxDecoration(
-                            color: const Color.fromRGBO(51, 81, 69, 1),
-                            borderRadius: BorderRadius.circular(10.0),
-                            image: const DecorationImage(
-                              image: AssetImage('lib/images/moto.png'),
-                            ),
-                          ),
-                        ),
-                        const Positioned(
-                          top:
-                              130, // Ajustez ces valeurs pour déplacer le texte
-                          left:
-                              40, // Ajustez ces valeurs pour déplacer le texte
-                          child: Text(
-                            'Motorcycle',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
+                    VehicleTypeContainer(
+                      typeName: 'Motorcycle',
+                      imagePath: 'lib/images/moto.png',
+                      isSelected: selectedVehicleType == 'Motorcycle',
+                      onTap: () {
+                        setState(() {
+                          selectedVehicleType = 'Motorcycle';
+                        });
+                      },
                     ),
                     const SizedBox(
                       width: 20,
@@ -227,7 +171,7 @@ class _addVehiculePageState extends State<addVehicule> {
                 obscureText: true,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter your email adress ';
+                    return 'Please enter your email address ';
                   }
                   return null;
                 },
@@ -266,7 +210,6 @@ class _addVehiculePageState extends State<addVehicule> {
                   ),
                   ElevatedButton(
                     onPressed: () {},
-                    // ignore: sort_child_properties_last
                     child: const Text(
                       'Add',
                       style: TextStyle(

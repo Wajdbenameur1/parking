@@ -286,7 +286,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const addVehicule(),
+                          builder: (context) => const AddVehicle(),
                         ),
                       );
                     },
