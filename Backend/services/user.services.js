@@ -40,10 +40,27 @@ class UserService{
       throw error;
     }
   }
+  static async addVehicle(userId, type, num) {
+    try {
+      const user = await UserModel.findById(userId);
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      user.vehicles.push({ type, num });
+      await user.save();
+
+      return { message: 'Vehicle added successfully' };
+    } catch (error) {
+      throw error;
+    }
+  }
+}
+
   
 
   // UserService.js
-}
+
 
   
 

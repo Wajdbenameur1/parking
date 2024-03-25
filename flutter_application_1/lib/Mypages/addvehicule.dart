@@ -1,10 +1,17 @@
+// ignore_for_file: use_build_context_synchronously, avoid_print
+
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/account_page.dart';
+import 'package:flutter_application_1/Mypages/config.dart';
 import 'package:flutter_application_1/components/VehiculeType.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
+import 'package:http/http.dart' as http;
 
 class AddVehicle extends StatefulWidget {
-  const AddVehicle({Key? key}) : super(key: key);
+  final String userId;
+  AddVehicle({Key? key, required this.userId}) : super(key: key);
 
   @override
   State<AddVehicle> createState() => _AddVehiclePageState();
@@ -13,7 +20,68 @@ class AddVehicle extends StatefulWidget {
 class _AddVehiclePageState extends State<AddVehicle> {
   late String email;
   late String username;
-  String selectedVehicleType = '';
+  String? userId;
+  late TextEditingController vehicleNumberPlateController;
+  late String selectedVehicleType;
+  @override
+  void initState() {
+    super.initState();
+    selectedVehicleType = ''; // Initial value for vehicle type
+    vehicleNumberPlateController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    vehicleNumberPlateController.dispose();
+    super.dispose();
+  }
+
+  Future<void> addVehicle() async {
+    userId = widget.userId;
+    // Vérifier si userId est null
+    if (userId == null) {
+      print('User ID is null');
+      return; // Arrêter l'exécution de la méthode addVehicle
+    }
+
+    // Si userId n'est pas null, continuer avec le reste du code
+    String vehicleType = selectedVehicleType;
+    String vehicleNumberPlate = vehicleNumberPlateController.text;
+
+    var vehicle = {
+      "userId":userId,
+      "type":vehicleType,
+      "num":vehicleNumberPlate,
+    };
+    var response = await http.post(
+        Uri.parse('${localhost}add-vehicle'),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(vehicle),
+      );
+
+    if (response.statusCode == 200) {
+      // Afficher un message de succès à l'utilisateur
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Vehicle added successfully'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } else {
+      print('Failed to add vehicle: ${response.body}');
+      print(userId);
+      print(vehicleType);
+      print(vehicleNumberPlate);
+
+      // Afficher un message d'erreur à l'utilisateur
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to add vehicle'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -168,10 +236,11 @@ class _AddVehiclePageState extends State<AddVehicle> {
               ),
               MyTextField(
                 hintText: 'Enter Vehicle Plate Number',
-                obscureText: true,
+                obscureText: false,
+                controller: vehicleNumberPlateController,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter your email address ';
+                    return 'Please Vehicle PlateNumber ';
                   }
                   return null;
                 },
@@ -192,6 +261,7 @@ class _AddVehiclePageState extends State<AddVehicle> {
                           builder: (context) => MyAccountPage(
                             email: email,
                             username: username,
+                            userId: userId ?? "",
                           ),
                         ),
                       );
@@ -209,7 +279,7 @@ class _AddVehiclePageState extends State<AddVehicle> {
                     width: 130,
                   ),
                   ElevatedButton(
-                    onPressed: () {},
+                    onPressed: addVehicle,
                     child: const Text(
                       'Add',
                       style: TextStyle(

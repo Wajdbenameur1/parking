@@ -3,6 +3,17 @@ const bcrypt = require("bcrypt");
 const db = require('../config/db');
 const { Schema } = mongoose;
 
+const vehicleSchema = new Schema({
+  type: {
+    type: String,
+    
+  },
+  num: {
+    type: String,
+    
+  }
+});
+
 const userSchema = new Schema({
   username:{
     type:String,
@@ -26,6 +37,7 @@ const userSchema = new Schema({
     type:String,
     default:""
   },
+  vehicles:[vehicleSchema]
 },{timestamps:true});
 
 userSchema.pre('save', async function(next) {
@@ -70,5 +82,6 @@ userSchema.methods.updateUser = async function(newData) {
     return false;
   }
 }
+
 const UserModel = db.model('user', userSchema);
 module.exports = UserModel;

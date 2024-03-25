@@ -17,8 +17,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 class MyAccountPage extends StatefulWidget {
   final String email;
   final String username;
+  final String userId;
 
-  MyAccountPage({Key? key, required this.email, required this.username})
+  MyAccountPage(
+      {Key? key,
+      required this.email,
+      required this.username,
+      required this.userId})
       : super(key: key);
 
   @override
@@ -30,40 +35,42 @@ class _MyAccountPageState extends State<MyAccountPage> {
   final picker = ImagePicker();
   String? email;
   String? username;
+  String? userId;
 
   @override
   void initState() {
     super.initState();
     email = widget.email;
     username = widget.username;
+    userId = widget.userId;
   }
 
   Future<void> _deleteAccount() async {
-  try {
-    if (email != null) {
-      var response = await http.delete(
-        Uri.parse(localhost+'delete_account'),
-        headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-        },
-        body: jsonEncode(<String, String>{
-          'email': email!,
-        }),
-      );
+    try {
+      if (email != null) {
+        var response = await http.delete(
+          Uri.parse(localhost + 'delete_account'),
+          headers: <String, String>{
+            'Content-Type': 'application/json; charset=UTF-8',
+          },
+          body: jsonEncode(<String, String>{
+            'email': email!,
+          }),
+        );
 
-      if (response.statusCode == 200) {
-        print('Account deleted successfully');
-        // Vous pouvez ajouter d'autres actions ici, comme naviguer vers une page de confirmation.
+        if (response.statusCode == 200) {
+          print('Account deleted successfully');
+          // Vous pouvez ajouter d'autres actions ici, comme naviguer vers une page de confirmation.
+        } else {
+          print('Failed to delete account');
+        }
       } else {
-        print('Failed to delete account');
+        print('Email is null');
       }
-    } else {
-      print('Email is null');
+    } catch (e) {
+      print('Error deleting account: $e');
     }
-  } catch (e) {
-    print('Error deleting account: $e');
   }
-}
 
   Future getImage() async {
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
@@ -144,7 +151,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => EditAccountPage(email: email ?? ""),
+                  builder: (context) => EditAccountPage(email: email ?? "",userId: userId??""),
                 ),
               );
             },
@@ -286,7 +293,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const AddVehicle(),
+                          builder: (context) => AddVehicle(userId:userId??""),
                         ),
                       );
                     },
@@ -408,7 +415,12 @@ class _MyAccountPageState extends State<MyAccountPage> {
                 ElevatedButton.icon(
                   onPressed: () {
                     _deleteAccount();
-                    Navigator.push(context,MaterialPageRoute(builder: (context) => LoginPage(),),);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => LoginPage(),
+                      ),
+                    );
                   },
                   //
                   // ignore: sort_child_properties_last

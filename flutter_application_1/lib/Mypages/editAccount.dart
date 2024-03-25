@@ -9,8 +9,10 @@ import 'package:flutter_application_1/components/my_textfield.dart';
 
 class EditAccountPage extends StatefulWidget {
   final String email;
+  final String userId;
 
-  const EditAccountPage({Key? key, required this.email}) : super(key: key);
+  const EditAccountPage({Key? key, required this.email, required this.userId})
+      : super(key: key);
 
   @override
   State<EditAccountPage> createState() => _EditAccountPageState();
@@ -23,34 +25,41 @@ class _EditAccountPageState extends State<EditAccountPage> {
   final TextEditingController phoneNumberController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  
+  late String userId= widget.userId;
 
   Future<void> updateUserInformation() async {
     if (_formKey.currentState!.validate()) {
-    var usernewinfo = {
-      'email':widget.email,
-      'username': firstNameController.text + lastNameController.text,
-      'numtel': phoneNumberController.text,
-      'newEmail': emailController.text,
-      'newPassword': passwordController.text,
-    };
-    var response = await http.put(
-      Uri.parse('${localhost}update'),
-      body: jsonEncode(usernewinfo),
-      headers: {
-        'Content-Type': 'application/json',
-        // Ajouter d'autres en-têtes si nécessaire (par exemple, token d'authentification)
-      },
-    );
+      var usernewinfo = {
+        'email': widget.email,
+        'username': firstNameController.text + lastNameController.text,
+        'numtel': phoneNumberController.text,
+        'newEmail': emailController.text,
+        'newPassword': passwordController.text,
+      };
+      var response = await http.put(
+        Uri.parse('${localhost}update'),
+        body: jsonEncode(usernewinfo),
+        headers: {
+          'Content-Type': 'application/json',
+          // Ajouter d'autres en-têtes si nécessaire (par exemple, token d'authentification)
+        },
+      );
 
-    // Traiter la réponse du serveur
-    if (response.statusCode == 200) {
-      print("update avec succes");
-      Navigator.push(context,
-            MaterialPageRoute(builder: (context) => MyAccountPage(email:emailController.text, username: firstNameController.text+lastNameController.text,)));
-    } else {
-      print("erreur");
-    }
+      // Traiter la réponse du serveur
+      if (response.statusCode == 200) {
+        print("update avec succes");
+        Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => MyAccountPage(
+                      email: emailController.text,
+                      username:
+                      firstNameController.text + lastNameController.text,
+                      userId: userId,
+                    )));
+      } else {
+        print("erreur");
+      }
     }
   }
 
@@ -248,7 +257,7 @@ class _EditAccountPageState extends State<EditAccountPage> {
                     ),
                     ElevatedButton(
                       onPressed: updateUserInformation,
-                      
+
                       // ignore: sort_child_properties_last
                       child: const Text(
                         'Save Changes',

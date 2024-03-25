@@ -1,5 +1,3 @@
-const formidable = require('formidable');
-const fs = require('fs');
 const UserService = require("../services/user.services");
 const bcrypt = require('bcrypt');
 const UserModel = require('../model/user.model');
@@ -7,20 +5,20 @@ const path = require('path');
 const config = require('../config/config');
 const jwt = require('jsonwebtoken');
 
-
 exports.register = async(req,res,next)=>{
   try{
-    const{username,email,password} = req.body;
+    const {username,email,password} = req.body;
     const successRes = await UserService.registerUser(username,email,password);
     res.json({status:true,success:"User Registered Successfully"});
-
-  }catch(error){
-    throw error
+  } catch(error){
+    console.error(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }
+
 exports.login = async(req,res,next)=>{
   try{
-    const{email,password} = req.body;
+    const {email,password} = req.body;
     const user = await UserService.checkuser(email);
     console.log("............user..........",user);
     if(!user){
@@ -30,14 +28,15 @@ exports.login = async(req,res,next)=>{
     if(!isMatch){
       return res.status(401).json({ message: "Email or password is incorrect" });
     }
-    let tokenData= {_id: user._id,email: user.email,username:user.username};
-    const token= await UserService.generateToken(tokenData,"secretKey",'1h');
-    res.status(200).json({status:true,token:token})
-  }catch(error){
+    let tokenData = { _id: user._id, email: user.email, username: user.username };
+    const token = await UserService.generateToken(tokenData, "secretKey", '1h');
+    res.status(200).json({ status: true, token: token });
+  } catch(error){
     console.error(error);
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
 exports.resetPassword = async (req, res) => {
   try {
     const { email, newPassword } = req.body;
@@ -69,6 +68,7 @@ exports.resetPassword = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
 exports.updateUser = async (req, res, next) => {
   try {
     const { email } = req.body;
@@ -100,9 +100,9 @@ exports.updateUser = async (req, res, next) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Internal server error" });
-    
   }
 };
+
 exports.deleteAccount = async (req, res) => {
   try {
     const { email } = req.body;
@@ -123,7 +123,15 @@ exports.deleteAccount = async (req, res) => {
   }
 };
 
-
-
-
-
+exports.addVehicle = async (req, res) => {
+  try {
+    const { userId, type, num } = req.body;
+    console.log("Request body:", req.body);
+    const result = await UserService.addVehicle(userId, type, num);
+    console.log("Add vehicle result:", result);
+    res.status(201).json(result);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};

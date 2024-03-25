@@ -15,6 +15,7 @@ router.post('/login', UserController.login);
 router.post('/reset-password', UserController.resetPassword);
 router.put('/update', UserController.updateUser);
 router.delete('/delete_account', UserController.deleteAccount);
+router.post('/add-vehicle', UserController.addVehicle);
 
 
 
