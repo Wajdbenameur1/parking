@@ -11,21 +11,31 @@ import 'package:http/http.dart' as http;
 
 class AddVehicle extends StatefulWidget {
   final String userId;
-  AddVehicle({Key? key, required this.userId}) : super(key: key);
+  final String email;
+  final String username;
+
+  AddVehicle(
+      {Key? key,
+      required this.userId,
+      required this.email,
+      required this.username})
+      : super(key: key);
 
   @override
   State<AddVehicle> createState() => _AddVehiclePageState();
 }
 
 class _AddVehiclePageState extends State<AddVehicle> {
-  late String email;
-  late String username;
+  String? email;
+  String? username;
   String? userId;
   late TextEditingController vehicleNumberPlateController;
   late String selectedVehicleType;
   @override
   void initState() {
     super.initState();
+    username = widget.username;
+    email = widget.email;
     selectedVehicleType = ''; // Initial value for vehicle type
     vehicleNumberPlateController = TextEditingController();
   }
@@ -49,38 +59,49 @@ class _AddVehiclePageState extends State<AddVehicle> {
     String vehicleNumberPlate = vehicleNumberPlateController.text;
 
     var vehicle = {
-      "userId":userId,
-      "type":vehicleType,
-      "num":vehicleNumberPlate,
+      "userId": userId,
+      "type": vehicleType,
+      "num": vehicleNumberPlate,
     };
     var response = await http.post(
-        Uri.parse('${localhost}add-vehicle'),
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode(vehicle),
-      );
+      Uri.parse('${localhost}add-vehicle'),
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode(vehicle),
+    );
+    print('Response status code: ${response.statusCode}');
+  print('Response body: ${response.body}');
+    if (response.statusCode == 201) {
+  // Afficher un message de succès à l'utilisateur
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Vehicle added successfully'),
+      backgroundColor: Colors.green,
+    ),
+  );
+  Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => MyAccountPage(
+                      email: email??"",
+                      username:username??"",
+                      userId: userId??"",
+                    )));
 
-    if (response.statusCode == 200) {
-      // Afficher un message de succès à l'utilisateur
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Vehicle added successfully'),
-          backgroundColor: Colors.green,
-        ),
-      );
-    } else {
-      print('Failed to add vehicle: ${response.body}');
-      print(userId);
-      print(vehicleType);
-      print(vehicleNumberPlate);
+} else {
+  print('Failed to add vehicle: ${response.body}');
+  print(userId);
+  print(vehicleType);
+  print(vehicleNumberPlate);
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Failed to add vehicle'),
+      backgroundColor: Colors.red,
+    ),
+  );
+}
 
-      // Afficher un message d'erreur à l'utilisateur
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to add vehicle'),
-          backgroundColor: Colors.red,
-        ),
-      );
-    }
+
+    
   }
 
   @override
@@ -259,8 +280,8 @@ class _AddVehiclePageState extends State<AddVehicle> {
                         context,
                         MaterialPageRoute(
                           builder: (context) => MyAccountPage(
-                            email: email,
-                            username: username,
+                            email: email ?? "",
+                            username: username ?? "",
                             userId: userId ?? "",
                           ),
                         ),

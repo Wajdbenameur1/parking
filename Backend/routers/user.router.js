@@ -3,21 +3,21 @@ const router = express.Router(); // Utilisez router pour définir les routes
 const UserController = require("../controller/user.controller");
 const service=require("../services/user.services");
 
-
-
-
-
-
 router.post('/registration', UserController.register);
 router.post('/login', UserController.login);
-
-
 router.post('/reset-password', UserController.resetPassword);
 router.put('/update', UserController.updateUser);
 router.delete('/delete_account', UserController.deleteAccount);
 router.post('/add-vehicle', UserController.addVehicle);
 
-
+router.get('/get-vehicle', (req, res) => {
+  const { userId } = req.query; // Utilisez req.query pour récupérer l'ID de l'utilisateur
+  UserController.getUserVehicles(req, res, userId);
+});
+router.delete('/delete-vehicle', (req, res) => {
+  const { userId, num } = req.query; // Récupérer userId et num des paramètres de l'URL
+  UserController.deleteVehicle(req, res, userId, num); // Appeler la fonction de contrôleur avec les paramètres
+});
 
 
 
