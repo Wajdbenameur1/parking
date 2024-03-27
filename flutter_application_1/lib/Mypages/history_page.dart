@@ -17,7 +17,8 @@ class _MyHistoryPageState extends State<MyHistoryPage> {
     super.initState();
     Map<String, dynamic> jwtDecodedToken = JwtDecoder.decode(widget.token);
     
-    email = jwtDecodedToken['email'];
+    email = jwtDecodedToken['email'] ?? 'default@email.com';
+
   }
   @override
   Widget build(BuildContext context) {

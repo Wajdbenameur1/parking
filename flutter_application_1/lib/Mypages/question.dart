@@ -1,3 +1,5 @@
+// ignore_for_file: sort_child_properties_last
+
 import 'package:flutter/material.dart';
 
 class QuestionPage extends StatefulWidget {
@@ -63,8 +65,8 @@ class _QuestionPageState extends State<QuestionPage> {
                   ),
                 ),
               ),
-              children: <Widget>[
-                const Padding(
+              children: const <Widget>[
+                Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.0),
                   child: Text(
                     'To reserve a place, you can follow these steps...',

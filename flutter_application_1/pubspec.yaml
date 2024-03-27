@@ -41,6 +41,11 @@ dependencies:
   http: ^1.2.0
   logger: ^2.0.2+1
   flutter_facebook_auth: ^6.1.1
+  image_picker: ^1.0.7
+  path: ^1.8.3
+  provider: ^6.1.2
+  permission_handler: ^11.3.0
+  mongo_dart: ^0.10.0
   flutter_osm_plugin: ^0.70.4
 
   
@@ -60,10 +65,6 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^2.0.0
 
-# For information on the generic Dart part of this file, see the
-# following page: https://dart.dev/tools/pub/pubspec
-
-# The following section is specific to Flutter packages.
 flutter:
 
   # The following line ensures that the Material Icons font is
@@ -93,10 +94,9 @@ flutter:
   - lib/images/world.png
   - lib/images/on.png
   - lib/images/car.png
-  - lib/images/parking.jpg
-  - lib/images/current_location.png
-  - lib/images/parkinglocation.png
-  - lib/images/userlocation.png
+  - lib/images/karehba.png
+  - lib/images/kamyoun.png
+  - lib/images/moto.png
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 

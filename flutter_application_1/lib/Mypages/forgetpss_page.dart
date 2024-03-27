@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/Mypages/config.dart';
 import 'package:flutter_application_1/Mypages/login_page.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
 import 'package:http/http.dart' as http;
@@ -30,7 +31,7 @@ class _forgotPasswordpageState extends State<Forgetpss> {
 
     try {
       final response = await http.post(
-        Uri.parse('http://192.168.1.7:3000/reset-password'),
+        Uri.parse('${localhost}reset-password'),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode(data),
       );
@@ -66,6 +67,8 @@ class _forgotPasswordpageState extends State<Forgetpss> {
  @override
  Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color.fromRGBO(51, 81, 69, 1),),
       backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
       body: SafeArea(
         child: Form(

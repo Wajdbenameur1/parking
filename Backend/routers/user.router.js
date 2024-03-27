@@ -1,22 +1,31 @@
-const router = require('express').Router();
+const express = require('express');
+const router = express.Router(); // Utilisez router pour définir les routes
 const UserController = require("../controller/user.controller");
-const passport = require('passport');
+const service=require("../services/user.services");
 
 router.post('/registration', UserController.register);
 router.post('/login', UserController.login);
+router.post('/reset-password', UserController.resetPassword);
+router.put('/update', UserController.updateUser);
+router.delete('/delete_account', UserController.deleteAccount);
+router.post('/add-vehicle', UserController.addVehicle);
 
-// Route pour l'authentification Facebook
-router.get('/facebook', passport.authenticate('facebook', { scope: 'email' }));
+router.get('/get-vehicle', (req, res) => {
+  const { userId } = req.query; // Utilisez req.query pour récupérer l'ID de l'utilisateur
+  UserController.getUserVehicles(req, res, userId);
+});
+router.delete('/delete-vehicle', (req, res) => {
+  const { userId, num } = req.query; // Récupérer userId et num des paramètres de l'URL
+  UserController.deleteVehicle(req, res, userId, num); // Appeler la fonction de contrôleur avec les paramètres
+});
 
-// Callback de l'authentification Facebook
-router.get('/facebook/callback', 
-  passport.authenticate('facebook', { failureRedirect: '/auth/facebook/error' }),
-  (req, res) => {
-    // Rediriger vers une page de succès après l'inscription via Facebook
-    res.redirect('/auth/facebook/success');
-  }
 
-);
-router.post('/reset-password',UserController.resetPassword);
 
+
+
+
+
+
+
+// Exportez router pour l'utiliser dans votre fichier principal
 module.exports = router;

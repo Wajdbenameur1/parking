@@ -3,5 +3,6 @@ const bodyParser= require('body-parser')
 const userRoute=require('./routers/user.router');
 const app = express();
 app.use(bodyParser.json());
+
 app.use('/',userRoute);
 module.exports = app;

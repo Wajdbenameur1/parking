@@ -1,5 +1,7 @@
 const UserModel= require('../model/user.model');
 const jwt= require('jsonwebtoken');
+const fs = require('fs');
+const path = require('path');
 class UserService{
   static async findUserByEmail(email) {
     try {
@@ -31,24 +33,43 @@ class UserService{
   static async generateToken(tokenData,secretkey,jwt_expire){
   return jwt.sign(tokenData,secretkey,{expiresIn:jwt_expire});
   }
-  static async registerUserViaFacebook(id, displayName, provider) {
+  static async findUserById(userId) {
     try {
-      // Check if the user already exists in the database
-      const existingUser = await UserModel.findOne({ accountId: id, provider: 'facebook' });
-      if (existingUser) {
-        console.log('Facebook User already exists in the database..');
-        return existingUser;
-      }
-      const newUser = new UserModel({
-        accountId: id,
-        name: displayName,
-        provider: provider
-      });
-      return await newUser.save();
+      return await UserModel.findById(userId);
     } catch (error) {
       throw error;
     }
   }
+  static async addVehicle(userId, type, num) {
+    try {
+      const user = await UserModel.findById(userId);
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      user.vehicles.push({ type, num });
+      await user.save();
+
+      return { message: 'Vehicle added successfully' };
+    } catch (error) {
+      throw error;
+    }
+  }
+}
+
+  
+
+  // UserService.js
+
+
+  
+
+
+  
+  
+   
+  
+   
   // user.controller.js
 
 // Importer le service utilisateur
@@ -57,6 +78,6 @@ class UserService{
 
 
   
-}
+
 
 module.exports = UserService;

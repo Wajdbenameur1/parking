@@ -23,7 +23,8 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late String email;
-
+  late String username;
+  late String userId;
   @override
   void initState() {
     super.initState();
@@ -31,6 +32,10 @@ class _HomePageState extends State<HomePage> {
       Map<String, dynamic>? jwtDecodedToken = JwtDecoder.decode(widget.token);
       if (jwtDecodedToken != null && jwtDecodedToken.containsKey('email')) {
         email = jwtDecodedToken['email'];
+        username = jwtDecodedToken['username'];
+        userId = jwtDecodedToken['_id'];
+        print(userId);
+        print('Type of _id from token: ${userId.runtimeType}'); // Vérifiez le type de _id
       } else {
         // Gérer le cas où l'email n'est pas présent dans le token ou le token n'est pas décodé avec succès
         print('Email not found in token');
@@ -65,7 +70,10 @@ class _HomePageState extends State<HomePage> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const MyAccountPage(),
+                                builder: (context) => MyAccountPage(
+                                    email: email,
+                                    username: username,
+                                    userId: userId),
                               ),
                             );
                           },
