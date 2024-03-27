@@ -97,6 +97,9 @@ flutter:
   - lib/images/karehba.png
   - lib/images/kamyoun.png
   - lib/images/moto.png
+  - lib/images/parking.jpg
+  - lib/images/userlocation.png
+  - lib/images/parkinglocation.png
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 

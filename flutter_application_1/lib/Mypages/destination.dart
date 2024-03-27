@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_print
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/description.dart';
 import 'package:flutter_application_1/Mypages/search_page.dart';
@@ -184,7 +186,6 @@ class _DestinationPageState extends State<DestinationPage> with OSMMixinObserver
   }
 
   void addMarker() async {
-    // ignore: avoid_print
     print("Adding marker...");
     await controller.setMarkerOfStaticPoint(
       id: "park",
@@ -214,7 +215,6 @@ class _DestinationPageState extends State<DestinationPage> with OSMMixinObserver
       [GeoPoint(latitude: 23.02726396414328, longitude: 72.5851928489523)], // Tunisia coordinates
       "user",
     );
-    // ignore: avoid_print
     print("Marker added.");
     
   }

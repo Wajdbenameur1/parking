@@ -7,7 +7,7 @@ import 'dart:convert';
 
 class VehicleList extends StatefulWidget {
   final String userId;
-  VehicleList({Key? key, required this.userId}) : super(key: key);
+  const VehicleList({Key? key, required this.userId}) : super(key: key);
 
   @override
   State<VehicleList> createState() => _VehicleListPageState();
@@ -118,7 +118,7 @@ class _VehicleListPageState extends State<VehicleList> {
                   color: Colors.black.withOpacity(0.2),
                   spreadRadius: 1,
                   blurRadius: 3,
-                  offset: Offset(0, 2),
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
