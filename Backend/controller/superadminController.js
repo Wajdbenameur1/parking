@@ -1,7 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const SuperAdminModel = require('../model/superadmin');
-
+const config = require('../config/config');
 const ObjectId = require('mongoose').Types.ObjectId;
 
 // Superadmin Login
@@ -29,9 +29,12 @@ exports.loginsa = async (req, res) => {
         if (!isPasswordMatch) {
             return res.status(401).json({ error: "Incorrect email, password, or user type" });
         }
+      // Assuming config.jwtSecret is your JWT secret key
+const secretKey = config.secretKey;
+const expiresIn = '1h'; // Token expiration time
+const token = jwt.sign({ _id: user._id, email: user.email }, secretKey, { expiresIn });
+res.status(200).json({ status: true, token: token });
 
-        // If everything is correct, send success response
-        res.status(200).json({ message: "Login successful" });
     } catch (error) {
         console.error("Error during login:", error);
         res.status(500).json({ error: "Internal server error" });

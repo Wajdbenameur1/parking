@@ -5,17 +5,19 @@ const supervisorController = require('../controller/supervisorController');
 
 // Admin routes
 router.post('/admin/login', adminController.logina);
-
-// Define other admin routes as needed
+router.get('/admin/list', adminController.list); // Changed to GET
+router.delete('/admin/delete/:id', adminController.delete); // Changed to DELETE and added parameter
 
 // Superadmin routes
 router.post('/superadmin/login', superAdminController.loginsa);
-
-// Define other superadmin routes as needed
+router.get('/superadmin/list', superAdminController.listSuperadmins); // Changed to GET
+router.get('/superadmin/get/:id', superAdminController.getSuperadminById); // Changed to GET and added parameter
+router.delete('/superadmin/delete/:id', superAdminController.deleteSuperadminById); // Changed to DELETE and added parameter
 
 // Supervisor routes
 router.post('/supervisor/login', supervisorController.logins);
-
-// Define other supervisor routes as needed
+router.get('/supervisor/list', supervisorController.listSupervisors); // Changed to GET
+router.get('/supervisor/get/:id', supervisorController.getSupervisorById); // Changed to GET and added parameter
+router.delete('/supervisor/delete/:id', supervisorController.deleteSupervisorById); // Changed to DELETE and added parameter
 
 module.exports = router;

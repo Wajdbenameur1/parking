@@ -42,6 +42,6 @@ superAdminSchema.methods.comparePassword = async function(candidatePassword) {
   }
 };
 
-const sAdminModel = db.model('sadmin', superAdminSchema, 'sadmin');
+const sAdminModel = db.model('Superadmin', superAdminSchema, 'sadmin');
 
 module.exports = sAdminModel;
