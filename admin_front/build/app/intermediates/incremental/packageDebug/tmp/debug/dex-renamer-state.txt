@@ -1,4 +1,0 @@
-#Wed Mar 27 21:36:54 WAT 2024
-base.0=C\:\\Users\\User\\Documents\\GitHub\\parking\\admin_front\\build\\app\\intermediates\\dex\\debug\\mergeDexDebug\\classes.dex
-path.0=classes.dex
-renamed.0=classes.dex

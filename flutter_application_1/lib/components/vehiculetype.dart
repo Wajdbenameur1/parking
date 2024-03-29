@@ -23,7 +23,7 @@ class VehicleTypeContainer extends StatelessWidget {
             width: 170.0,
             height: 170.0,
             decoration: BoxDecoration(
-              color: isSelected ? Color.fromARGB(255, 196, 187, 105) : const Color.fromRGBO(51, 81, 69, 1),
+              color: isSelected ? const Color.fromARGB(255, 196, 187, 105) : const Color.fromRGBO(51, 81, 69, 1),
               borderRadius: BorderRadius.circular(10.0),
               image: DecorationImage(
                 image: AssetImage(imagePath),

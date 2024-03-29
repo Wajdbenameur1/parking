@@ -1,6 +1,9 @@
 
+// ignore_for_file: use_build_context_synchronously
+
 import 'dart:convert';
 import 'package:admiin/components/mytextfield_page.dart';
+import 'package:admiin/config.dart';
 import 'package:admiin/forgetpss.dart';
 import 'package:admiin/home_page.dart';
 import 'package:http/http.dart' as http;
@@ -42,13 +45,13 @@ class _LoginPageState extends State<LoginPage> {
     String loginRoute;
   switch (selectedUserType) {
     case 'Superadmin':
-      loginRoute = 'http://192.168.1.9:3000/admins/superadmin/login';
+      loginRoute = '${localhost}admins/superadmin/login';
       break;
     case 'Supervisor':
-      loginRoute = 'http://192.168.1.9:3000/admins/supervisor/login';
+      loginRoute = '${localhost}admins/supervisor/login';
       break;
     case 'Admin':
-      loginRoute = 'http://192.168.1.9:3000/admins/admin/login';
+      loginRoute ='${localhost}admins/admin/login';
       break;
     default:
       // Handle invalid user type
@@ -65,11 +68,11 @@ class _LoginPageState extends State<LoginPage> {
     if (jsonResponse['status'] != null && jsonResponse['status']) { // Vérifie si la clé 'status' existe et a une valeur booléenne true
       var myToken = jsonResponse['token'];
       prefs.setString("token", myToken);
-      // ignore: use_build_context_synchronously
+      
       Navigator.push(context,MaterialPageRoute(builder: (context) => const HomePage()));
     } else {
       showDialog(
-        // ignore: use_build_context_synchronously
+
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
@@ -89,7 +92,7 @@ class _LoginPageState extends State<LoginPage> {
     }
   } else {
     showDialog(
-      // ignore: use_build_context_synchronously
+      
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(

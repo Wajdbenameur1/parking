@@ -396,7 +396,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const PaymentMethod(),
+                            builder: (context) => const paymentMethod(),
                           ),
                         );
                       },
