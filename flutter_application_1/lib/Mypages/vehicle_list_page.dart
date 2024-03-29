@@ -7,7 +7,7 @@ import 'dart:convert';
 
 class VehicleList extends StatefulWidget {
   final String userId;
-  VehicleList({Key? key, required this.userId}) : super(key: key);
+  const VehicleList({Key? key, required this.userId}) : super(key: key);
 
   @override
   State<VehicleList> createState() => _VehicleListPageState();

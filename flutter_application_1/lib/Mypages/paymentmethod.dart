@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 
+<<<<<<< HEAD
 
 class paymentMethod extends StatefulWidget {
   const paymentMethod({Key? key}) : super(key: key);
+=======
+class PaymentMethod extends StatefulWidget {
+  const PaymentMethod({Key? key}) : super(key: key);
+>>>>>>> 2012cb073d50ca87d0d3daf6de1328b0cda0162c
 
   @override
-  State<paymentMethod> createState() => _paymentMethodPageState();
+  State<PaymentMethod> createState() => _PaymentMethodPageState();
 }
 
 // ignore: camel_case_types
-class _paymentMethodPageState extends State<paymentMethod> {
+class _PaymentMethodPageState extends State<PaymentMethod> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(

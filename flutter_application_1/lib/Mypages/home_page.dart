@@ -1,5 +1,4 @@
 // ignore_for_file: unnecessary_null_comparison, avoid_print
-
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/account_page.dart';
 import 'package:flutter_application_1/Mypages/configuration.dart';
@@ -260,7 +259,7 @@ class _HomePageState extends State<HomePage> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const NavigationPage(),
+                    builder: (context) =>  NavigationPage(token: token,),
                   ),
                 );
               },

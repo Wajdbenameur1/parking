@@ -46,7 +46,11 @@ dependencies:
   provider: ^6.1.2
   permission_handler: ^11.3.0
   mongo_dart: ^0.10.0
+<<<<<<< HEAD
   
+=======
+  flutter_osm_plugin: ^0.70.4
+>>>>>>> 2012cb073d50ca87d0d3daf6de1328b0cda0162c
 
   
 
@@ -65,10 +69,6 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^2.0.0
 
-# For information on the generic Dart part of this file, see the
-# following page: https://dart.dev/tools/pub/pubspec
-
-# The following section is specific to Flutter packages.
 flutter:
 
   # The following line ensures that the Material Icons font is
@@ -101,6 +101,9 @@ flutter:
   - lib/images/karehba.png
   - lib/images/kamyoun.png
   - lib/images/moto.png
+  - lib/images/parking.jpg
+  - lib/images/userlocation.png
+  - lib/images/parkinglocation.png
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 

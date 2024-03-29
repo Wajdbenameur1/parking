@@ -14,7 +14,7 @@ class AddVehicle extends StatefulWidget {
   final String email;
   final String username;
 
-  AddVehicle(
+  const AddVehicle(
       {Key? key,
       required this.userId,
       required this.email,
@@ -301,19 +301,19 @@ class _AddVehiclePageState extends State<AddVehicle> {
                   ),
                   ElevatedButton(
                     onPressed: addVehicle,
-                    child: const Text(
-                      'Add',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                      ),
-                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
                       minimumSize: const Size(150, 40),
+                    ),
+                    child: const Text(
+                      'Add',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                      ),
                     ),
                   ),
                 ],

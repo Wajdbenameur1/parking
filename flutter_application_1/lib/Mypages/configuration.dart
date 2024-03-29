@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter_application_1/Mypages/home_page.dart';
 import 'package:flutter_application_1/Mypages/language.dart';
 import 'package:flutter_application_1/Mypages/navigation.dart';
@@ -274,7 +273,7 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const NavigationPage(),
+                      builder: (context) => NavigationPage(token: token,),
                     ),
                   );
                 },

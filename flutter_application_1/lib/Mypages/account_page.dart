@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/addvehicule.dart';
 import 'package:flutter_application_1/Mypages/config.dart';
-import 'package:flutter_application_1/Mypages/editaccount.dart';
+import 'package:flutter_application_1/Mypages/edit_account.dart';
 import 'package:flutter_application_1/Mypages/login_page.dart';
 import 'package:flutter_application_1/Mypages/paymentmethod.dart';
 import 'package:flutter_application_1/Mypages/vehicle_list_page.dart';
@@ -20,7 +20,7 @@ class MyAccountPage extends StatefulWidget {
   final String username;
   final String userId;
 
-  MyAccountPage(
+  const MyAccountPage(
       {Key? key,
       required this.email,
       required this.username,
@@ -396,7 +396,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const paymentMethod(),
+                            builder: (context) => const PaymentMethod(),
                           ),
                         );
                       },
