@@ -1,4 +1,6 @@
 
+// ignore_for_file: avoid_print, use_build_context_synchronously
+
 import 'dart:convert';
 import 'package:flutter_application_1/Mypages/account_page.dart';
 import 'package:flutter_application_1/Mypages/config.dart';

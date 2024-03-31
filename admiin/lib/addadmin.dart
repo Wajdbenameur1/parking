@@ -13,7 +13,7 @@ class _AddAdminState extends State<AddAdmin> {
     return  Scaffold(
       backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
       body: SafeArea(
-        child:Column(
+        child:const Column(
           
         ),
 

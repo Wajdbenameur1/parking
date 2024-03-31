@@ -172,6 +172,9 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 //Email
                 MyTextField(
+                  keyboardType: TextInputType.emailAddress,
+                  height: 20,
+                  width: 400,
                   controller: emailController,
                   hintText: 'Email adresse or phone number',
                   obscureText: false,
@@ -187,6 +190,9 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 // password
                 MyTextField(
+                  keyboardType: TextInputType.text,
+                  height: 20,
+                  width:400,
                   controller: passwordController,
                   hintText: 'Password',
                   obscureText: true,
