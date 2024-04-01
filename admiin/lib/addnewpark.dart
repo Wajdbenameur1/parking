@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:admiin/components/mytextfield_page.dart';
+import 'package:admiin/config.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
@@ -35,8 +36,40 @@ class _AddNewParkState extends State<AddNewPark> {
       });
     }
   }
+  Future<String?> _uploadImage(File imageFile) async {
+    try {
+      // Créer une requête HTTP multipart pour envoyer l'image
+      var request = http.MultipartRequest('POST', Uri.parse('${localhost}parking/uploadImage'));
+      request.files.add(http.MultipartFile('image', imageFile.readAsBytes().asStream(), imageFile.lengthSync(), filename: imageFile.path.split('/').last));
+
+      // Envoyer la requête et récupérer la réponse
+      var response = await request.send();
+
+      // Lire la réponse JSON
+      var responseData = await response.stream.bytesToString();
+
+      // Extraire l'URL de l'image à partir de la réponse JSON
+      var imageUrl = jsonDecode(responseData)['imageUrl'];
+
+      return imageUrl;
+    } catch (error) {
+      print('Error uploading image: $error');
+      return null;
+    }
+  }
   Future<void> _addParking() async {
-    // Vérifier si le formulaire est valide
+    String? imageUrl;
+    if (selectedImage != null) {
+      imageUrl = await _uploadImage(selectedImage!);
+      if (imageUrl == null) {
+        // Gérer l'erreur si l'upload de l'image échoue
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to upload image')),
+        );
+        return;
+      }
+    }
+    
     if (_formKey.currentState!.validate()) {
       // Créer un objet contenant les données du formulaire
       final data = {
@@ -45,6 +78,8 @@ class _AddNewParkState extends State<AddNewPark> {
         'places': int.parse(placesController.text),
         'price': double.parse(pricesController.text),
         'description': descriptionController.text,
+        'imageUrl': imageUrl,
+
         // Ajouter l'URL de l'image si nécessaire
       };
 
@@ -54,7 +89,7 @@ class _AddNewParkState extends State<AddNewPark> {
       try {
         // Envoyer la requête HTTP POST au serveur
         final response = await http.post(
-          Uri.parse('http://your-server-url/api/addParking'),
+          Uri.parse('${localhost}parking/addParking'),
           headers: <String, String>{
             'Content-Type': 'application/json; charset=UTF-8',
           },

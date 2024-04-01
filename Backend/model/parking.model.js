@@ -1,14 +1,32 @@
 const mongoose = require('mongoose');
+const db = require('../config/db');
+const Schema = mongoose.Schema;
 
-const parkingSchema = new mongoose.Schema({
-  name: String,
-  address: String,
-  places: Number,
-  price: Number,
+const parkingSchema = new Schema({
+  name: {
+    type: String,
+    required: true
+  },
+  address: {
+    type: String,
+    required: true
+  },
+  places: {
+    type: Number,
+    required: true,
+    min: 0
+  },
+  price: {
+    type: Number,
+    required: true,
+    min: 0
+  },
   description: String,
   imageUrl: String
 });
 
-const Parking = mongoose.model('Parking', parkingSchema);
+
+
+const Parking = db.model('Parking', parkingSchema);
 
 module.exports = Parking;
