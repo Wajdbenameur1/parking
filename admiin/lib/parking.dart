@@ -1,0 +1,406 @@
+// ignore_for_file: avoid_print, use_build_context_synchronously
+
+import 'dart:convert';
+import 'package:admiin/config.dart';
+import 'package:admiin/home_page.dart';
+import 'package:admiin/modifyparking.dart';
+import 'package:http/http.dart' as http;
+import 'package:flutter/material.dart';
+import 'package:admiin/addnewpark.dart';
+import 'package:admiin/admin.dart';
+import 'package:admiin/supervisor.dart';
+import 'package:admiin/dashboard.dart';
+import 'package:admiin/login_page.dart';
+
+class AddParking extends StatefulWidget {
+  const AddParking({super.key});
+
+  @override
+  State<AddParking> createState() => _AddParkingState();
+}
+
+class _AddParkingState extends State<AddParking> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  String searchQuery = '';
+  List<Parking> _parkings = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchParkings();
+  }
+
+  Future<void> _fetchParkings() async {
+    // Remplacez ceci par l'URL de votre API
+    try {
+      final response = await http.get(
+        Uri.parse('${localhost}parking/getparkings'),
+        headers: {"Content-Type": "application/json"},
+      );
+      if (response.statusCode == 200) {
+        final List<dynamic> responseData = json.decode(response.body);
+        setState(() {
+          _parkings =
+              responseData.map((data) => Parking.fromJson(data)).toList();
+        });
+      } else {
+        print('Failed to fetch parkings: ${response.statusCode}');
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Failed to fetch parkings')));
+      }
+    } catch (error) {
+      print('Error fetching parkings: $error');
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('An error occurred while fetching parkings')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: _scaffoldKey,
+      backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
+      body: SafeArea(
+        child: Column(
+          children: [
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    _scaffoldKey.currentState!.openDrawer(); // Ouvre le Drawer
+                  },
+                  child: Container(
+                    width: 80,
+                    height: 80,
+                    decoration: const BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage('lib/images/bar.png'),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: TextField(
+                onChanged: (value) {
+                  setState(() {
+                    searchQuery = value;
+                  });
+                },
+                decoration: InputDecoration(
+                  hintText: 'Search',
+                  hintStyle: const TextStyle(color: Colors.grey),
+                  prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10.0),
+                    borderSide: BorderSide.none,
+                  ),
+                  filled: true,
+                  fillColor: const Color.fromRGBO(51, 81, 69, 1),
+                  contentPadding:
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  isCollapsed:
+                      true, // Makes the TextField height match the contentPadding
+                ),
+              ),
+            ),
+            const SizedBox(height: 30),
+            Row(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: DataTable(
+                      // ignore: deprecated_member_use
+                      dataRowHeight: 40, // Ajuster la hauteur des lignes
+                      columnSpacing: 20,
+                      columns: const <DataColumn>[
+                        DataColumn(
+                          label: Text(
+                            'Park',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Total \n Places',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Occupied \n Places',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Reserved\n Places',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            '',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            '',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                      rows: _parkings
+                          .map(
+                            (parking) => DataRow(
+                              cells: <DataCell>[
+                                DataCell(Text(parking.name,
+                                style: const TextStyle(color: Colors.white,
+                                fontSize: 11),)),
+                                DataCell(Text(parking.places.toString(),  style: const TextStyle(color: Colors.white,fontSize: 11))),
+                                const DataCell(Text('')),
+                                const DataCell(Text('')),
+                                DataCell(
+                                  GestureDetector(
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              const ModifyParking(),
+                                        ),
+                                      );
+                                    },
+                                    child: const Text('Modify',
+                                    style: TextStyle(color: Color.fromRGBO(255, 205, 41, 1),
+                                    fontWeight: FontWeight.bold,
+                                    ),
+                                    ),
+                                  ),
+                                ),
+                                const DataCell(Text('Delete')),
+                              ],
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Positioned(
+              bottom: 20,
+              right: 20,
+              child: Align(
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AddNewPark(),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
+                    minimumSize: const Size(150, 50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(10), // Rayon du bouton
+                    ),
+                  ),
+                  child: const Text(
+                    'Add Parking',
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      drawer: Drawer(
+        backgroundColor: const Color.fromRGBO(25, 57, 45, 1),
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            const DrawerHeader(
+              decoration: BoxDecoration(
+                color: Color.fromRGBO(51, 81, 69, 1),
+              ),
+              child: Text(''),
+            ),
+            const SizedBox(height: 20),
+            ListTile(
+              leading: Image.asset(
+                'lib/images/home.png',
+                width: 30,
+              ),
+              title: const Text(
+                'Home',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const HomePage()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Image.asset(
+                'lib/images/parkingicon.png',
+                width: 30,
+              ),
+              title: const Text(
+                'Add Parking',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const AddParking()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Image.asset(
+                'lib/images/setting.png',
+                width: 30,
+              ),
+              title: const Text(
+                'Add Admin',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const AddAdmin()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Image.asset(
+                'lib/images/super.png',
+                width: 30,
+              ),
+              title: const Text(
+                'Add Supervisor',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SupervisorPage()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Image.asset(
+                'lib/images/menu.png',
+                width: 25,
+              ),
+              title: const Text(
+                'Dashboard',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const Dashboard()),
+                );
+              },
+            ),
+            const SizedBox(height: 300),
+            ListTile(
+              leading: Image.asset(
+                'lib/images/logout.png',
+                width: 25,
+              ),
+              title: const Text(
+                'Logout',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const LoginPage()),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class Parking {
+  final String name;
+  final int places;
+
+  Parking({
+    required this.name,
+    required this.places,
+  });
+
+  factory Parking.fromJson(Map<String, dynamic> json) {
+    return Parking(
+      name: json['name'] as String,
+      places: json['places'] as int,
+    );
+  }
+}

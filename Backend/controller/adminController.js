@@ -1,6 +1,7 @@
 
 const jwt = require('jsonwebtoken');
 const Admin = require('../model/admin');
+const config = require('../config/config');
 const ObjectId = require('mongoose').Types.ObjectId;
 
 // Login Admin
@@ -24,9 +25,10 @@ exports.logina = async (req, res, next) => {
             return res.status(422).send({ error: "Invalid email or password" });
         }
 
-        localStorage.setItem('am', 'yes');
-        const token = jwt.sign({ userId: user._id }, jwtkey);
-        res.status(200).send({ user, token });
+        const secretKey = config.secretKey;
+        const expiresIn = '1h'; // Token expiration time
+        const token = jwt.sign({ _id: user._id, email: user.email }, secretKey, { expiresIn });
+        res.status(200).json({ status: true, token: token });
     } catch (error) {
           console.error("Error during login:", error);
           res.status(500).json({ error: "Internal server error" });
@@ -36,24 +38,55 @@ exports.logina = async (req, res, next) => {
 
 //Liste des Admins
 exports.list = async (req, res) => {
-  Admin.find({})
-      .exec(function(err, lisP) {
-          if (err) {
-              console.log("err");
-          } else {
-              res.json(lisP);
-          }
-      });
+  try {
+    const admins = await Admin.find({}).exec();
+    res.json(admins);
+  } catch (error) {
+    console.error("Error while fetching admins:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
 };
+
 //Supprimer Admin
 exports.delete = async (req, res) => {
-  if (!ObjectId.isValid(req.params.id))
+  try {
+    if (!ObjectId.isValid(req.params.id))
       return res.status(400).send(`No record with given id : ${req.params.id}`);
 
-  Admin.findByIdAndRemove(req.params.id, (err, doc) => {
-      if (!err) { res.send(doc); } else { console.log('Error in Employee Delete :' + JSON.stringify(err, undefined, 2)); }
-  });
+    const deletedAdmin = await Admin.findOneAndDelete({ _id: req.params.id });
+    if (!deletedAdmin) {
+      return res.status(404).send(`Admin not found with ID: ${req.params.id}`);
+    }
+    res.json(deletedAdmin);
+  } catch (error) {
+    console.error("Error while deleting admin:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
 };
 
+
+// Add Admin
+exports.add = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+        return res.status(422).send({ error: "Must provide email and password" });
+    }
+
+    const admin = new Admin({
+      email,
+      password,
+      session: 'Admin' // Set the session to 'Admin' by default
+    });
+
+    await admin.save();
+
+    res.status(201).send(admin);
+  } catch (error) {
+    console.error("Error while adding admin:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
 
 

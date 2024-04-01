@@ -1,6 +1,7 @@
 
 import 'dart:convert';
-import 'package:admiin/components/mytextfield_page.dart';
+import 'package:admiin/components/mytext.dart';
+
 import 'package:admiin/forgetpss.dart';
 import 'package:admiin/home_page.dart';
 import 'package:http/http.dart' as http;
@@ -168,7 +169,7 @@ class _LoginPageState extends State<LoginPage> {
                   height: 40,
                 ),
                 //Email
-                MyTextField(
+                MyText(
                   controller: emailController,
                   hintText: 'Email adresse or phone number',
                   obscureText: false,
@@ -183,7 +184,7 @@ class _LoginPageState extends State<LoginPage> {
                   height: 30,
                 ),
                 // password
-                MyTextField(
+                MyText(
                   controller: passwordController,
                   hintText: 'Password',
                   obscureText: true,
