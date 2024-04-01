@@ -24,5 +24,8 @@ router.post('/uploadImage', upload.single('image'), parkingController.uploadImag
 // Ajouter la route pour ajouter un parking avec l'image
 router.post('/addParking', upload.single('image'), parkingController.addParking);
 router.get('/getparkings', parkingController.getParkings);
+router.delete('/:id',parkingController.deleteParking);
+router.get('/:id', parkingController.getParkingById);
+router.put('/:id', parkingController.updateParking);
 
 module.exports = router;

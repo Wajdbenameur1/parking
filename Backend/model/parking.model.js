@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const db = require('../config/db');
+const { Double } = require('mongodb');
 const Schema = mongoose.Schema;
 
 const parkingSchema = new Schema({

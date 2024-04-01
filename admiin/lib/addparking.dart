@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_print, use_build_context_synchronously
+
 import 'dart:convert';
 import 'package:admiin/config.dart';
 import 'package:admiin/modifyparking.dart';
@@ -27,6 +29,30 @@ class _AddParkingState extends State<AddParking> {
     _fetchParkings();
   }
 
+  Future<void> deleteParking(Parking parking) async {
+  try {
+     print('Deleting parking with ID: ${parking.id}');
+    final response = await http.delete(
+      Uri.parse('${localhost}parking/${parking.id}'), // Remplacez localhost et le chemin avec votre API
+      headers: {"Content-Type": "application/json"},
+    );
+    if (response.statusCode == 200) {
+      // Suppression réussie
+      setState(() {
+        _parkings.remove(parking); // Mettre à jour la liste des parkings dans l'état local
+      });
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Parking supprimé avec succès')));
+    } else {
+      print('Failed to delete parking: ${response.statusCode}');
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to delete parking')));
+    }
+  } catch (error) {
+    print('Error deleting parking: $error');
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('An error occurred while deleting parking')));
+  }
+}
+
+
   Future<void> _fetchParkings() async {
     // Remplacez ceci par l'URL de votre API
     try {
@@ -40,6 +66,7 @@ class _AddParkingState extends State<AddParking> {
           _parkings =
               responseData.map((data) => Parking.fromJson(data)).toList();
         });
+        print('Response data: $responseData');
       } else {
         print('Failed to fetch parkings: ${response.statusCode}');
         ScaffoldMessenger.of(context).showSnackBar(
@@ -175,10 +202,14 @@ class _AddParkingState extends State<AddParking> {
                           .map(
                             (parking) => DataRow(
                               cells: <DataCell>[
-                                DataCell(Text(parking.name,
-                                style: const TextStyle(color: Colors.white,
-                                fontSize: 11),)),
-                                DataCell(Text(parking.places.toString(),  style: const TextStyle(color: Colors.white,fontSize: 11))),
+                                DataCell(Text(
+                                  parking.name,
+                                  style: const TextStyle(
+                                      color: Colors.white, fontSize: 11),
+                                )),
+                                DataCell(Text(parking.places.toString(),
+                                    style: const TextStyle(
+                                        color: Colors.white, fontSize: 11))),
                                 DataCell(Text('')),
                                 DataCell(Text('')),
                                 DataCell(
@@ -187,19 +218,51 @@ class _AddParkingState extends State<AddParking> {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) =>
-                                              ModifyParking(),
+                                          builder: (context) => ModifyParking(parkingId: parking.id,),
                                         ),
                                       );
                                     },
-                                    child: const Text('Modify',
-                                    style: TextStyle(color: Color.fromRGBO(255, 205, 41, 1),
-                                    fontWeight: FontWeight.bold,
-                                    ),
+                                    child: const Text(
+                                      'Modify',
+                                      style: TextStyle(
+                                        color: Color.fromRGBO(255, 205, 41, 1),
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ),
-                                DataCell(Text('Delete')),
+                                DataCell(
+                                  GestureDetector(
+                                  onTap: () {
+                                 showDialog(
+                                  context: context,
+                                  builder: (BuildContext context) {
+                                   return AlertDialog(
+                                    title: const Text("Confirmation"),
+                                    content: const Text("Are you sure you want to delete this parking?"),
+                                    actions: [
+                                    TextButton(
+                                     onPressed: () {
+                                       Navigator.of(context).pop(); // Fermer la boîte de dialogue
+                                      },
+                                     child: Text("Cancel"),
+                                     ),
+                                    TextButton(
+                                      onPressed: () async {
+                                      Navigator.of(context).pop(); 
+                                       await deleteParking(parking); 
+                                       },
+                                      child: Text("Delete"),
+                                   ),
+                                     ],
+                                   );
+                                     },
+                                   );
+                                 },
+                                 child: Text('Delete',),
+                                ),
+                                ),
+
                               ],
                             ),
                           )
@@ -387,16 +450,24 @@ class _AddParkingState extends State<AddParking> {
 class Parking {
   final String name;
   final int places;
+  final String id;
 
   Parking({
+    required this.id,
     required this.name,
     required this.places,
   });
 
   factory Parking.fromJson(Map<String, dynamic> json) {
-    return Parking(
-      name: json['name'] as String,
-      places: json['places'] as int,
-    );
+    
+  final id = json['_id']; // Extraire l'ID
+  print('ID extrait: $id'); // Imprimer l'ID extrait
+  return Parking(
+    id: id != null ? id as String : '', // Assigner l'ID à l'objet Parking
+    name: json['name'] != null ? json['name'] as String : '',
+    places: json['places'] != null ? json['places'] as int : 0,
+  );
+  
   }
+
 }
