@@ -1,6 +1,5 @@
-import 'package:admiin/addadmin.dart';
-import 'package:admiin/addparking.dart';
-import 'package:admiin/addsupervisor.dart';
+import 'package:admiin/admin.dart';
+import 'package:admiin/supervisor.dart';
 import 'package:admiin/dashboard.dart';
 import 'package:flutter/material.dart';
 
@@ -46,7 +45,7 @@ class _HomePageState extends State<HomePage> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => AddSupervisor()),
+                    MaterialPageRoute(builder: (context) => AddAdmin()),
                   );
                 },
                   child:Stack(
@@ -217,7 +216,7 @@ class _HomePageState extends State<HomePage> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => AddAdmin()),
+                    MaterialPageRoute(builder: (context) => const AddAdmin()),
                   );
                 },
                   child:Stack(

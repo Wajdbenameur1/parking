@@ -42,6 +42,6 @@ supervisorSchema.methods.comparePassword = async function(candidatePassword) {
   }
 };
 
-const supervisorModel = db.model('supervisor', supervisorSchema, 'supervisor');
+const supervisorModel = db.model('Supervisor', supervisorSchema, 'supervisor');
 
 module.exports = supervisorModel;

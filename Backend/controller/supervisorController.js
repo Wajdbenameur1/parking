@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const Supervisor = require('../model/supervisor');
+const config = require('../config/config');
 const ObjectId = require('mongoose').Types.ObjectId;
 
 // Supervisor Login
@@ -28,9 +29,10 @@ exports.logins = async (req, res) => {
         if (!isPasswordMatch) {
             return res.status(401).json({ error: "Incorrect email, password, or user type" });
         }
-
-        // If everything is correct, send success response
-        res.status(200).json({ message: "Login successful" });
+        const secretKey = config.secretKey;
+        const expiresIn = '1h'; // Token expiration time
+        const token = jwt.sign({ _id: supervisor._id, email: supervisor.email }, secretKey, { expiresIn });
+        res.status(200).json({ status: true, token: token });
     } catch (error) {
         console.error("Error during login:", error);
         res.status(500).json({ error: "Internal server error" });
@@ -38,16 +40,39 @@ exports.logins = async (req, res) => {
 };
 
 // List all Supervisors
-exports.listSupervisors = (req, res) => {
-    Supervisor.find({})
-        .exec(function(err, supervisors) {
-            if (err) {
-                console.error("Error while fetching supervisors:", err);
-                return res.status(500).json({ error: "Internal server error" });
-            } else {
-                res.json(supervisors);
-            }
-        });
+exports.listSupervisors = async (req, res) => {
+  try {
+      const supervisors = await Supervisor.find({});
+      res.json(supervisors);
+  } catch (err) {
+      console.error("Error while fetching supervisors:", err);
+      res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+
+// Add Supervisor
+exports.addSupervisor = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+        return res.status(422).send({ error: "Must provide email and password" });
+    }
+
+    const supervisor = new Supervisor({
+      email,
+      password,
+      session: 'Supervisor' // Set the session to 'Supervisor' by default
+    });
+
+    await supervisor.save();
+
+    res.status(201).send(supervisor);
+  } catch (error) {
+    console.error("Error while adding supervisor:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
 };
 
 // Get Supervisor by ID
@@ -67,21 +92,21 @@ exports.getSupervisorById = (req, res) => {
 };
 
 // Delete Supervisor by ID
-exports.deleteSupervisorById = (req, res) => {
-    if (!ObjectId.isValid(req.params.id)) {
-        return res.status(400).send(`Invalid ID: ${req.params.id}`);
-    }
+exports.deleteSupervisorById = async (req, res) => {
+  if (!ObjectId.isValid(req.params.id)) {
+      return res.status(400).send(`Invalid ID: ${req.params.id}`);
+  }
 
-    Supervisor.findByIdAndRemove(req.params.id, (err, deletedSupervisor) => {
-        if (err) {
-            console.error("Error while deleting supervisor:", err);
-            return res.status(500).json({ error: "Internal server error" });
-        }
-        
-        if (!deletedSupervisor) {
-            return res.status(404).send(`Supervisor not found with ID: ${req.params.id}`);
-        }
+  try {
+      const deletedSupervisor = await Supervisor.findOneAndDelete({ _id: req.params.id });
+      
+      if (!deletedSupervisor) {
+          return res.status(404).send(`Supervisor not found with ID: ${req.params.id}`);
+      }
 
-        res.json(deletedSupervisor);
-    });
+      res.json(deletedSupervisor);
+  } catch (err) {
+      console.error("Error while deleting supervisor:", err);
+      res.status(500).json({ error: "Internal server error" });
+  }
 };

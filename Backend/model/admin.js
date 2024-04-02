@@ -42,6 +42,6 @@ adminSchema.methods.comparePassword = async function(candidatePassword) {
   }
 };
 
-const adminModel = db.model('admin', adminSchema, 'admin');
+const adminModel = db.model('Admin', adminSchema, 'admin');
 
 module.exports = adminModel;
