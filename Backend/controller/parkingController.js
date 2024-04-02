@@ -83,6 +83,12 @@ exports.updateParking = async (req, res) => {
     parking.price = price;
     parking.description = description;
 
+    // Vérifiez s'il y a une nouvelle image
+    if (req.file) {
+      // Si une nouvelle image est fournie, mettez à jour l'URL de l'image
+      parking.imageUrl = req.file.path;
+    }
+
     await parking.save();
 
     res.json({ msg: 'Parking updated successfully' });

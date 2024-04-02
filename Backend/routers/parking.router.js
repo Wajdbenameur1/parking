@@ -16,7 +16,8 @@ const storage = multer.diskStorage({
     cb(null, file.fieldname + '-' + Date.now() + ext);
   }
 });
-const upload = multer({ storage: storage });
+const upload = multer({ storage: storage,
+limits:{fileSize:200*1024*1024} });
 
 // Ajouter la route pour gérer l'upload d'image
 router.post('/uploadImage', upload.single('image'), parkingController.uploadImage);
@@ -26,6 +27,5 @@ router.post('/addParking', upload.single('image'), parkingController.addParking)
 router.get('/getparkings', parkingController.getParkings);
 router.delete('/:id',parkingController.deleteParking);
 router.get('/:id', parkingController.getParkingById);
-router.put('/:id', parkingController.updateParking);
-
+router.put('/:id', upload.single('image'), parkingController.updateParking);
 module.exports = router;

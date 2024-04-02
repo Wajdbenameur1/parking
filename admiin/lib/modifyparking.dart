@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously, avoid_print
+
 import 'dart:convert';
 import 'dart:io';
 import 'package:admiin/config.dart';
@@ -37,9 +39,9 @@ class _ModifyParkingState extends State<ModifyParking> {
   @override
   void initState() {
     super.initState();
-    fetchParkingInfo(widget
-        .parkingId); // Appeler la méthode pour récupérer les informations du parking au chargement du widget
+    fetchParkingInfo(widget.parkingId);
   }
+  
 
   void fetchParkingInfo(String parkingId) async {
     final response = await http.get(Uri.parse(
@@ -58,39 +60,88 @@ class _ModifyParkingState extends State<ModifyParking> {
       throw Exception('Failed to load parking information');
     }
   }
+  Future<String?> _uploadImage(File imageFile) async {
+    try {
+      // Créer une requête HTTP multipart pour envoyer l'image
+      var request = http.MultipartRequest('POST', Uri.parse('${localhost}parking/uploadImage'));
+      request.files.add(http.MultipartFile('image', imageFile.readAsBytes().asStream(), imageFile.lengthSync(), filename: imageFile.path.split('/').last));
 
-  void modifyParking() async {
-    // Créer un objet représentant les nouvelles données du parking
-    var data = {
-      'name': nameController.text,
-      'address': addressController.text,
-      'places': int.parse(placesController.text),
-      'price': double.parse(pricesController.text),
-      'description': descriptionController.text,
-      // Ajoutez d'autres champs selon vos besoins
-    };
+      // Envoyer la requête et récupérer la réponse
+      var response = await request.send();
 
-    // Effectuer la requête HTTP POST vers votre backend
-    var response = await http.post(
-      Uri.parse(
-          '${localhost}parking/${widget.parkingId}'), // URL de mise à jour du parking
-      headers: <String, String>{
-        'Content-Type': 'application/json; charset=UTF-8',
-      },
-      body: jsonEncode(data), // Convertir les données en JSON
-    );
+      // Lire la réponse JSON
+      var responseData = await response.stream.bytesToString();
 
-    // Traiter la réponse
-    if (response.statusCode == 200) {
-      print('succes');
-      // La mise à jour a réussi
-      // Affichez un message de succès ou effectuez d'autres actions nécessaires
-    } else {
-      print('failed');
-      // La mise à jour a échoué
-      // Affichez un message d'erreur ou effectuez d'autres actions nécessaires
+      // Extraire l'URL de l'image à partir de la réponse JSON
+      var imageUrl = jsonDecode(responseData)['imageUrl'];
+
+      return imageUrl;
+    } catch (error) {
+      print('Error uploading image: $error');
+      return null;
     }
   }
+  void _modifyParking() async {
+  if (_formKey.currentState!.validate()) {
+    try {
+      // Récupérer les données modifiées depuis les contrôleurs
+      String name = nameController.text;
+      String address = addressController.text;
+      int places = int.parse(placesController.text);
+      double price = double.parse(pricesController.text);
+      String description = descriptionController.text;
+
+      // Créer un objet JSON contenant les données modifiées
+      Map<String, dynamic> modifiedData = {
+        'name': name,
+        'address': address,
+        'places': places,
+        'price': price,
+        'description': description,
+      };
+
+      // Vérifier s'il y a une nouvelle image sélectionnée
+      if (selectedImage != null) {
+        // Envoyer la nouvelle image au serveur pour la télécharger
+        String? imageUrl = await _uploadImage(selectedImage!);
+        if (imageUrl != null) {
+          // Si l'upload de l'image réussit, inclure son URL dans les données modifiées
+          modifiedData['imageUrl'] = imageUrl;
+        }
+      }
+
+      // Convertir l'objet JSON en chaîne JSON
+      String jsonBody = jsonEncode(modifiedData);
+
+      // Envoyer les données modifiées au serveur
+      final response = await http.put(
+        Uri.parse('${localhost}parking/${widget.parkingId}'),
+        headers: <String, String>{
+          'Content-Type': 'application/json; charset=UTF-8',
+        },
+        body: jsonBody,
+      );
+
+      if (response.statusCode == 200) {
+        // Si la modification réussit, afficher un message de succès
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Parking modified successfully')),
+        );
+      } else {
+        // Si la modification échoue, afficher un message d'erreur
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to modify parking')),
+        );
+      }
+    } catch (error) {
+      // En cas d'erreur, afficher un message d'erreur
+      print('Error modifying parking: $error');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('An error occurred')),
+      );
+    }
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -328,9 +379,7 @@ class _ModifyParkingState extends State<ModifyParking> {
                       width: 10,
                     ),
                     ElevatedButton(
-                      onPressed: () {
-                        modifyParking();
-                      },
+                      onPressed: _modifyParking,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
                         minimumSize: const Size(170, 50),
