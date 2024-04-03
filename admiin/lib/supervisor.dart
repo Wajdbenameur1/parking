@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:admiin/add_supervior_page.dart';
+import 'package:admiin/config.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -22,7 +23,7 @@ class _SupervisorPageState extends State<SupervisorPage> {
 
   Future<void> fetchData() async {
     final supervisorResponse = await http.get(
-      Uri.parse('http://192.168.1.9:3000/admins/supervisor/list'),
+      Uri.parse('${localhost}admins/supervisor/list'),
       headers: {'Authorization': 'Bearer ${await getToken()}'},
     );
     if (supervisorResponse.statusCode == 200) {
@@ -42,7 +43,7 @@ class _SupervisorPageState extends State<SupervisorPage> {
 
   Future<void> deleteSupervisor(String id) async {
     final response = await http.delete(
-      Uri.parse('http://192.168.1.9:3000/admins/supervisor/delete/$id'),
+      Uri.parse('${localhost}admins/supervisor/delete/$id'),
       headers: {'Authorization': 'Bearer ${await getToken()}'},
     );
     if (response.statusCode == 200) {
@@ -81,7 +82,7 @@ class _SupervisorPageState extends State<SupervisorPage> {
           'Supervisor Page',
           style: TextStyle(color: Colors.white),
         ),
-         iconTheme: const IconThemeData(color: Colors.white),
+         
       ),
       body: SingleChildScrollView(
         child: Column(

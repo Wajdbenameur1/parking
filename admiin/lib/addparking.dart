@@ -1,13 +1,15 @@
 // ignore_for_file: avoid_print, use_build_context_synchronously
 
 import 'dart:convert';
+import 'package:admiin/add_admin_page.dart';
+import 'package:admiin/add_supervior_page.dart';
 import 'package:admiin/config.dart';
+import 'package:admiin/homesa_page.dart';
 import 'package:admiin/modifyparking.dart';
+import 'package:admiin/profilepage.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:admiin/addnewpark.dart';
-import 'package:admiin/addadmin.dart';
-import 'package:admiin/addsupervisor.dart';
 import 'package:admiin/dashboard.dart';
 import 'package:admiin/login_page.dart';
 
@@ -335,7 +337,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => Dashboard()),
+                  MaterialPageRoute(builder: (context) => HomePage()),
                 );
               },
             ),
@@ -375,7 +377,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AddAdmin()),
+                  MaterialPageRoute(builder: (context) => AddAdminPage()),
                 );
               },
             ),
@@ -395,7 +397,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AddSupervisor()),
+                  MaterialPageRoute(builder: (context) => AddSupervisorPage()),
                 );
               },
             ),
@@ -419,7 +421,27 @@ class _AddParkingState extends State<AddParking> {
                 );
               },
             ),
-            const SizedBox(height: 300),
+            const SizedBox(height: 250),
+            ListTile(
+              leading: Image.asset(
+                'lib/images/view.png',
+                width: 25,
+              ),
+              title: const Text(
+                'Profile',
+                 style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => VerifyFreeLicensePage()),
+                );
+              },
+            ),
             ListTile(
               leading: Image.asset(
                 'lib/images/logout.png',

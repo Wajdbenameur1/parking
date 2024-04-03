@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:admiin/add_admin_page.dart';
+import 'package:admiin/config.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -22,7 +23,7 @@ class _AddAdminState extends State<AddAdmin> {
 
   Future<void> fetchData() async {
     final adminResponse = await http.get(
-      Uri.parse('http://192.168.1.9:3000/admins/admin/list'),
+      Uri.parse('${localhost}admins/admin/list'),
       headers: {'Authorization': 'Bearer ${await getToken()}'},
     );
     if (adminResponse.statusCode == 200) {
@@ -42,7 +43,7 @@ class _AddAdminState extends State<AddAdmin> {
 
   Future<void> deleteAdmin(String id) async {
     final response = await http.delete(
-      Uri.parse('http://192.168.1.9:3000/admins/admin/delete/$id'),
+      Uri.parse('${localhost}admins/admin/delete/$id'),
       headers: {'Authorization': 'Bearer ${await getToken()}'},
     );
     if (response.statusCode == 200) {

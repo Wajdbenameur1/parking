@@ -30,10 +30,10 @@ exports.loginsa = async (req, res) => {
             return res.status(401).json({ error: "Incorrect email, password, or user type" });
         }
       // Assuming config.jwtSecret is your JWT secret key
-const secretKey = config.secretKey;
-const expiresIn = '1h'; // Token expiration time
-const token = jwt.sign({ _id: user._id, email: user.email }, secretKey, { expiresIn });
-res.status(200).json({ status: true, token: token });
+      const secretKey = config.secretKey;
+      const expiresIn = '1h'; // Token expiration time
+      const token = jwt.sign({ _id: user._id, email: user.email }, secretKey, { expiresIn });
+      res.status(200).json({ status: true, token: token });
 
     } catch (error) {
         console.error("Error during login:", error);

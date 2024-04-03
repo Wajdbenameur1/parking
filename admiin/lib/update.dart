@@ -1,13 +1,14 @@
+
 import 'package:flutter/material.dart';
 
-class AddSupervisor extends StatefulWidget {
-  const AddSupervisor({Key? key}) : super(key: key);
+class Updatepage extends StatefulWidget {
+  const Updatepage({super.key});
 
   @override
-  State<AddSupervisor> createState() => _AddSupervisorState();
+  State<Updatepage> createState() => _UpdatepageState();
 }
 
-class _AddSupervisorState extends State<AddSupervisor> {
+class _UpdatepageState extends State<Updatepage> {
   @override
   Widget build(BuildContext context) {
     return  Scaffold(
@@ -16,7 +17,7 @@ class _AddSupervisorState extends State<AddSupervisor> {
         backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
         centerTitle: true,
         title: const Text(
-          'Terms & Conditions',
+          'Update',
           style: TextStyle(
             color: Colors.white,
             fontSize: 24,

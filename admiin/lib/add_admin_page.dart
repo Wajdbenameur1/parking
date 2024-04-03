@@ -2,26 +2,27 @@
 
 import 'dart:convert';
 import 'package:admiin/admin.dart';
+import 'package:admiin/config.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 class AddAdminPage extends StatefulWidget {
- final void Function()? onSuccess; // Define the onSuccess callback
+  final void Function()? onSuccess; // Define the onSuccess callback
 
- const AddAdminPage({super.key, this.onSuccess});
+  const AddAdminPage({super.key, this.onSuccess});
 
- @override
- // ignore: library_private_types_in_public_api
- _AddAdminPageState createState() => _AddAdminPageState();
+  @override
+  // ignore: library_private_types_in_public_api
+  _AddAdminPageState createState() => _AddAdminPageState();
 }
 
 class _AddAdminPageState extends State<AddAdminPage> {
- final TextEditingController _emailController = TextEditingController();
- final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
- Future<bool> _addAdmin() async {
-    final String email = _emailController.text.trim();
-    final String password = _passwordController.text.trim();
+  Future<bool> _addAdmin() async {
+    final String email = _emailController.text;
+    final String password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
       // Show error message if any field is empty
@@ -34,10 +35,9 @@ class _AddAdminPageState extends State<AddAdminPage> {
     final Map<String, dynamic> adminData = {
       'email': email,
       'password': password,
-      'session': 'Admin', // Set the session to 'Admin'
     };
 
-    final Uri uri = Uri.parse('http://192.168.1.9:3000/admins/admin/add');
+    final Uri uri = Uri.parse('${localhost}admins/admin/add');
 
     try {
       final http.Response response = await http.post(
@@ -68,15 +68,18 @@ class _AddAdminPageState extends State<AddAdminPage> {
       );
       return false; // Return false to indicate failure
     }
- }
+  }
 
- @override
- Widget build(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
       appBar: AppBar(
         backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
-        title: const Text('Add Admin',style: TextStyle(color: Colors.white),),
+        title: const Text(
+          'Add Admin',
+          style: TextStyle(color: Colors.white),
+        ),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: Padding(
@@ -88,12 +91,14 @@ class _AddAdminPageState extends State<AddAdminPage> {
               controller: _emailController,
               decoration: InputDecoration(
                 labelText: 'Email',
-                labelStyle: TextStyle(color: Colors.white), // Set hint text color
+                labelStyle:
+                    TextStyle(color: Colors.white), // Set hint text color
                 enabledBorder: const UnderlineInputBorder(
                   borderSide: BorderSide(color: Colors.white), // Set line color
                 ),
                 focusedBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.white), // Set focused line color
+                  borderSide:
+                      BorderSide(color: Colors.white), // Set focused line color
                 ),
               ),
             ),
@@ -102,12 +107,14 @@ class _AddAdminPageState extends State<AddAdminPage> {
               controller: _passwordController,
               decoration: InputDecoration(
                 labelText: 'Password',
-                labelStyle: TextStyle(color: Colors.white), // Set hint text color
+                labelStyle:
+                    TextStyle(color: Colors.white), // Set hint text color
                 enabledBorder: const UnderlineInputBorder(
                   borderSide: BorderSide(color: Colors.white), // Set line color
                 ),
                 focusedBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.white), // Set focused line color
+                  borderSide:
+                      BorderSide(color: Colors.white), // Set focused line color
                 ),
               ),
               obscureText: true,
@@ -118,6 +125,7 @@ class _AddAdminPageState extends State<AddAdminPage> {
               right: 20,
               child: ElevatedButton(
                 onPressed: () {
+                  _addAdmin();
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -146,5 +154,5 @@ class _AddAdminPageState extends State<AddAdminPage> {
         ),
       ),
     );
- }
+  }
 }

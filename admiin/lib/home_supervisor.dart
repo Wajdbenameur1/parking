@@ -1,16 +1,17 @@
+import 'package:admiin/GestionLicense.dart';
 import 'package:admiin/admin.dart';
 import 'package:admiin/supervisor.dart';
-import 'package:admiin/dashboard.dart';
+import 'package:admiin/update.dart';
 import 'package:flutter/material.dart';
 
-class HomePage extends StatefulWidget {
-  const HomePage({Key? key}) : super(key: key);
+class HomeSupervisorPage extends StatefulWidget {
+  const HomeSupervisorPage({Key? key}) : super(key: key);
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<HomeSupervisorPage> createState() => _HomePageSupervisorState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageSupervisorState extends State<HomeSupervisorPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -26,12 +27,10 @@ class _HomePageState extends State<HomePage> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
-        toolbarHeight: 70,
-        shape: const UnderlineInputBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(10.0)),
+         automaticallyImplyLeading: false, 
+        
         ),
-      ),
+      
       body: Column(
         children: [
           const SizedBox(height: 70),
@@ -45,7 +44,7 @@ class _HomePageState extends State<HomePage> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => AddAdmin()),
+                    MaterialPageRoute(builder: (context) => SupervisorPage()),
                   );
                 },
                   child:Stack(
@@ -76,7 +75,7 @@ class _HomePageState extends State<HomePage> {
                          width: 140, // Adjust this value according to your container width
                          child: Center(
                             child: Text(
-                             'Add Supervisor',
+                             'Supervisor Management',
                               style: TextStyle(
                               color: Colors.white,
                               fontSize: 19,
@@ -101,7 +100,7 @@ class _HomePageState extends State<HomePage> {
                   onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => Dashboard()),
+                    MaterialPageRoute(builder: (context) => GestionLicense()),
                   );
                 },
                   child:Stack(
@@ -119,7 +118,7 @@ class _HomePageState extends State<HomePage> {
                     top:40,
                     left:30,
                       child: Image.asset(
-                      'lib/images/Dashboard.png',
+                      'lib/images/license.png',
                       width: 130, // Nouvelle largeur de l'image
                       height: 130, // Nouvelle hauteur de l'image
                       fit: BoxFit.cover,
@@ -132,7 +131,7 @@ class _HomePageState extends State<HomePage> {
                          width: 120, // Adjust this value according to your container width
                          child: Center(
                             child: Text(
-                             'Dashboard',
+                             'License Management',
                               style: TextStyle(
                               color: Colors.white,
                               fontSize: 19,
@@ -160,7 +159,7 @@ class _HomePageState extends State<HomePage> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => AddParking()),
+                    MaterialPageRoute(builder: (context) => Updatepage()),
                   );
                 },
                   child:Stack(
@@ -176,9 +175,9 @@ class _HomePageState extends State<HomePage> {
                     ),
                   Positioned(
                     top:40,
-                    left:40,
+                    left:10,
                       child: Image.asset(
-                      'lib/images/parking.png',
+                      'lib/images/update.png',
                       width: 130, // Nouvelle largeur de l'image
                       height: 130, // Nouvelle hauteur de l'image
                       fit: BoxFit.cover,
@@ -191,7 +190,7 @@ class _HomePageState extends State<HomePage> {
                          width: 120, // Adjust this value according to your container width
                          child: Center(
                             child: Text(
-                             'Add Parking',
+                             'Add Update',
                               style: TextStyle(
                               color: Colors.white,
                               fontSize: 19,
@@ -247,7 +246,7 @@ class _HomePageState extends State<HomePage> {
                          width: 120, // Adjust this value according to your container width
                          child: Center(
                             child: Text(
-                             'Add Admin',
+                             'Admin Management',
                               style: TextStyle(
                               color: Colors.white,
                               fontSize: 19,

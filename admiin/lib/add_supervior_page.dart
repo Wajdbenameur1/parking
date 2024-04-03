@@ -1,25 +1,26 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'dart:convert';
+import 'package:admiin/config.dart';
 import 'package:admiin/supervisor.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 class AddSupervisorPage extends StatefulWidget {
- final void Function()? onSuccess; // Define the onSuccess callback
+  final void Function()? onSuccess; // Define the onSuccess callback
 
- const AddSupervisorPage({super.key, this.onSuccess});
+  const AddSupervisorPage({super.key, this.onSuccess});
 
- @override
- // ignore: library_private_types_in_public_api
- _AddSupervisorPageState createState() => _AddSupervisorPageState();
+  @override
+  // ignore: library_private_types_in_public_api
+  _AddSupervisorPageState createState() => _AddSupervisorPageState();
 }
 
 class _AddSupervisorPageState extends State<AddSupervisorPage> {
- final TextEditingController _emailController = TextEditingController();
- final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
- Future<void> _addSupervisor() async {
+  Future<void> _addSupervisor() async {
     final String email = _emailController.text.trim();
     final String password = _passwordController.text.trim();
 
@@ -34,10 +35,9 @@ class _AddSupervisorPageState extends State<AddSupervisorPage> {
     final Map<String, dynamic> supervisorData = {
       'email': email,
       'password': password,
-      'session': 'Supervisor', // Set the session to 'Supervisor'
     };
 
-    final Uri uri = Uri.parse('http://192.168.1.9:3000/admins/supervisor/add');
+    final Uri uri = Uri.parse('${localhost}admins/supervisor/add');
 
     try {
       final http.Response response = await http.post(
@@ -65,16 +65,19 @@ class _AddSupervisorPageState extends State<AddSupervisorPage> {
         const SnackBar(content: Text('Network error.')),
       );
     }
- }
+  }
 
- @override
- Widget build(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
       appBar: AppBar(
         backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
-        title: const Text('Add Supervisor',style: TextStyle(color: Colors.white),),
-         iconTheme: const IconThemeData(color: Colors.white),
+        title: const Text(
+          'Add Supervisor',
+          style: TextStyle(color: Colors.white),
+        ),
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: Stack(
         children: [
@@ -85,28 +88,34 @@ class _AddSupervisorPageState extends State<AddSupervisorPage> {
               children: [
                 TextField(
                   controller: _emailController,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: 'Email',
-                    labelStyle: TextStyle(color: Colors.white), // Set hint text color
-                    enabledBorder: const UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white), // Set line color
+                    labelStyle:
+                        TextStyle(color: Colors.white), // Set hint text color
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide:
+                          BorderSide(color: Colors.white), // Set line color
                     ),
-                    focusedBorder: const UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white), // Set focused line color
+                    focusedBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(
+                          color: Colors.white), // Set focused line color
                     ),
                   ),
                 ),
                 const SizedBox(height: 16.0),
                 TextField(
                   controller: _passwordController,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: 'Password',
-                    labelStyle: TextStyle(color: Colors.white), // Set hint text color
-                    enabledBorder: const UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white), // Set line color
+                    labelStyle:
+                        TextStyle(color: Colors.white), // Set hint text color
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide:
+                          BorderSide(color: Colors.white), // Set line color
                     ),
-                    focusedBorder: const UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white), // Set focused line color
+                    focusedBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(
+                          color: Colors.white), // Set focused line color
                     ),
                   ),
                   obscureText: true,
@@ -117,6 +126,7 @@ class _AddSupervisorPageState extends State<AddSupervisorPage> {
                   right: 20,
                   child: ElevatedButton(
                     onPressed: () {
+                      _addSupervisor();
                       Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -148,5 +158,5 @@ class _AddSupervisorPageState extends State<AddSupervisorPage> {
         ],
       ),
     );
- }
+  }
 }

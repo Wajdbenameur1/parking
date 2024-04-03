@@ -6,7 +6,9 @@ import 'package:admiin/components/mytext.dart';
 import 'package:admiin/config.dart';
 
 import 'package:admiin/forgetpss.dart';
-import 'package:admiin/home_page.dart';
+import 'package:admiin/home_supervisor.dart';
+import 'package:admiin/homea_page.dart';
+import 'package:admiin/homesa_page.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -69,8 +71,21 @@ class _LoginPageState extends State<LoginPage> {
     if (jsonResponse['status'] != null && jsonResponse['status']) { // Vérifie si la clé 'status' existe et a une valeur booléenne true
       var myToken = jsonResponse['token'];
       prefs.setString("token", myToken);
-      
-      Navigator.push(context,MaterialPageRoute(builder: (context) => const HomePage()));
+      switch (selectedUserType) {
+        case 'Superadmin':
+          Navigator.push(context, MaterialPageRoute(builder: (context) => const HomePage()));
+          break;
+        case 'Supervisor':
+          Navigator.push(context, MaterialPageRoute(builder: (context) => const HomeSupervisorPage()));
+          break;
+        case 'Admin':
+          Navigator.push(context, MaterialPageRoute(builder: (context) => const HomeaPage()));
+          break;
+        default:
+          // Handle invalid user type
+          break;
+      }
+    
     } else {
       showDialog(
 
