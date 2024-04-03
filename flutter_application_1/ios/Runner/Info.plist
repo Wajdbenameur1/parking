@@ -49,5 +49,9 @@
 	<string>Please allow location or current location get on map</string>
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>Please allow location or current location get on map</string>
+  <string>NSLocationWhenInUseUsageDescription</string>
+	<key>Want to dispaly location on map, and track it</key>
+  <string>NSLocationAlwaysAndWhenInUseUsageDescription</string>
+	<key>Want to dispaly location on map, and track it</key>
 </dict>
 </plist>

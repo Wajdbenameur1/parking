@@ -273,8 +273,8 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => NavigationPage(token: token,),
-                    ),
+                      builder: (context) => const NavigationPage()),
+                    
                   );
                 },
                 child: Image.asset('lib/images/location.png', height: 33),
