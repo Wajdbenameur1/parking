@@ -2,11 +2,11 @@
 
 import 'dart:convert';
 import 'package:admiin/add_admin_page.dart';
-import 'package:admiin/add_supervior_page.dart';
 import 'package:admiin/config.dart';
-import 'package:admiin/homesa_page.dart';
+import 'package:admiin/home_supervisor.dart';
 import 'package:admiin/modifyparking.dart';
 import 'package:admiin/profilepage.dart';
+import 'package:admiin/supervisorsee.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:admiin/addnewpark.dart';
@@ -337,7 +337,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => HomePage()),
+                  MaterialPageRoute(builder: (context) => HomeSupervisorPage()),
                 );
               },
             ),
@@ -387,7 +387,7 @@ class _AddParkingState extends State<AddParking> {
                 width: 30,
               ),
               title: const Text(
-                'Add Supervisor',
+                'See Supervisor',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -397,7 +397,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AddSupervisorPage()),
+                  MaterialPageRoute(builder: (context) => SupervisorSeePage()),
                 );
               },
             ),

@@ -1,7 +1,7 @@
-import 'package:admiin/GestionLicense.dart';
+import 'package:admiin/addparking.dart';
 import 'package:admiin/admin.dart';
-import 'package:admiin/supervisor.dart';
-import 'package:admiin/update.dart';
+import 'package:admiin/dashboard.dart';
+import 'package:admiin/supervisorsee.dart';
 import 'package:flutter/material.dart';
 
 class HomeSupervisorPage extends StatefulWidget {
@@ -44,7 +44,7 @@ class _HomePageSupervisorState extends State<HomeSupervisorPage> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => SupervisorPage()),
+                    MaterialPageRoute(builder: (context) => SupervisorSeePage()),
                   );
                 },
                   child:Stack(
@@ -100,7 +100,7 @@ class _HomePageSupervisorState extends State<HomeSupervisorPage> {
                   onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => GestionLicense()),
+                    MaterialPageRoute(builder: (context) => Dashboard()),
                   );
                 },
                   child:Stack(
@@ -118,7 +118,7 @@ class _HomePageSupervisorState extends State<HomeSupervisorPage> {
                     top:40,
                     left:30,
                       child: Image.asset(
-                      'lib/images/license.png',
+                      'lib/images/Dashboard.png',
                       width: 130, // Nouvelle largeur de l'image
                       height: 130, // Nouvelle hauteur de l'image
                       fit: BoxFit.cover,
@@ -131,7 +131,7 @@ class _HomePageSupervisorState extends State<HomeSupervisorPage> {
                          width: 120, // Adjust this value according to your container width
                          child: Center(
                             child: Text(
-                             'License Management',
+                             'Dashboard',
                               style: TextStyle(
                               color: Colors.white,
                               fontSize: 19,
@@ -159,7 +159,7 @@ class _HomePageSupervisorState extends State<HomeSupervisorPage> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => Updatepage()),
+                    MaterialPageRoute(builder: (context) => AddParking()),
                   );
                 },
                   child:Stack(
@@ -175,9 +175,9 @@ class _HomePageSupervisorState extends State<HomeSupervisorPage> {
                     ),
                   Positioned(
                     top:40,
-                    left:10,
+                    left:40,
                       child: Image.asset(
-                      'lib/images/update.png',
+                      'lib/images/parking.png',
                       width: 130, // Nouvelle largeur de l'image
                       height: 130, // Nouvelle hauteur de l'image
                       fit: BoxFit.cover,
@@ -190,7 +190,7 @@ class _HomePageSupervisorState extends State<HomeSupervisorPage> {
                          width: 120, // Adjust this value according to your container width
                          child: Center(
                             child: Text(
-                             'Add Update',
+                             'Add Parking',
                               style: TextStyle(
                               color: Colors.white,
                               fontSize: 19,
