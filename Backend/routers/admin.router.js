@@ -21,6 +21,9 @@ router.post('/supervisor/login', supervisorController.logins);
 router.get('/supervisor/list', supervisorController.listSupervisors); // Changed to GET
 router.get('/supervisor/get/:id', supervisorController.getSupervisorById); // Changed to GET and added parameter
 router.delete('/supervisor/delete/:id', supervisorController.deleteSupervisorById); // Changed to DELETE and added parameter
-router.post('/supervisor/add', supervisorController.addSupervisor); // Changed to DELETE and added parameter
+router.post('/supervisor/add', supervisorController.addSupervisor);
+router.post('/:supervisorId', supervisorController.updateSupervisor);
+router.post('/update/:adminId', adminController.updateAdmin);
+
 
 module.exports = router;

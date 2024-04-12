@@ -76,10 +76,10 @@ class _LoginPageState extends State<LoginPage> {
           Navigator.push(context, MaterialPageRoute(builder: (context) => const HomePage()));
           break;
         case 'Supervisor':
-          Navigator.push(context, MaterialPageRoute(builder: (context) => const HomeSupervisorPage()));
+          Navigator.push(context, MaterialPageRoute(builder: (context) => HomeSupervisorPage(token: myToken,)));
           break;
         case 'Admin':
-          Navigator.push(context, MaterialPageRoute(builder: (context) => const HomeaPage()));
+          Navigator.push(context, MaterialPageRoute(builder: (context) => HomeaPage(token: myToken,)));
           break;
         default:
           // Handle invalid user type
@@ -271,7 +271,7 @@ class _LoginPageState extends State<LoginPage> {
                       color: Colors.black,
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      //ignore: invalid_constant_value
+                    
                     ),
                   ),
                 ),

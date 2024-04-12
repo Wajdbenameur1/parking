@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously, avoid_print, avoid_unnecessary_containers
+
 import 'dart:convert';
 
 import 'package:admiin/components/mytextfield_page.dart';
@@ -20,9 +22,9 @@ class _AddLicenseState extends State<AddLicense> {
   final List<String> _optionsP = ['Monthly', 'Annual'];
   String _selectedOptionU = 'Supervisor';
   final List<String> _optionsU = ['Supervisor', 'Admin'];
-  TextEditingController _licenseNameController = TextEditingController();
-  TextEditingController _priceController = TextEditingController();
-  TextEditingController _descriptionController = TextEditingController();
+  final TextEditingController _licenseNameController = TextEditingController();
+  final TextEditingController _priceController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
   Future<void> _addLicense() async {
     if (_formKey.currentState!.validate()) {
       var license = {
@@ -170,7 +172,7 @@ class _AddLicenseState extends State<AddLicense> {
                   children: [
                     Container(
                       child: Padding(
-                        padding: EdgeInsets.all(16.0),
+                        padding: const EdgeInsets.all(16.0),
                         child: Row(
                           children: <Widget>[
                             const SizedBox(
@@ -295,7 +297,7 @@ class _AddLicenseState extends State<AddLicense> {
                     ),
                     Container(
                       child: Padding(
-                        padding: EdgeInsets.all(16.0),
+                        padding: const EdgeInsets.all(16.0),
                         child: Row(
                           children: <Widget>[
                             DropdownButton<String>(

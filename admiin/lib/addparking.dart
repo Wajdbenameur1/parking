@@ -1,4 +1,4 @@
-// ignore_for_file: avoid_print, use_build_context_synchronously
+// ignore_for_file: avoid_print, use_build_context_synchronously, deprecated_member_use
 
 import 'dart:convert';
 import 'package:admiin/add_admin_page.dart';
@@ -12,9 +12,12 @@ import 'package:flutter/material.dart';
 import 'package:admiin/addnewpark.dart';
 import 'package:admiin/dashboard.dart';
 import 'package:admiin/login_page.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
 
 class AddParking extends StatefulWidget {
-  const AddParking({Key? key}) : super(key: key);
+  final dynamic token;
+
+  AddParking({Key? key, required this.token}) : super(key: key);
 
   @override
   State<AddParking> createState() => _AddParkingState();
@@ -24,36 +27,44 @@ class _AddParkingState extends State<AddParking> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   String searchQuery = '';
   List<Parking> _parkings = [];
+  late String userId;
 
   @override
   void initState() {
     super.initState();
     _fetchParkings();
+    Map<String, dynamic> jwtDecodedToken = JwtDecoder.decode(widget.token);
+
+    userId = jwtDecodedToken['_id'];
   }
 
   Future<void> deleteParking(Parking parking) async {
-  try {
-     print('Deleting parking with ID: ${parking.id}');
-    final response = await http.delete(
-      Uri.parse('${localhost}parking/${parking.id}'), // Remplacez localhost et le chemin avec votre API
-      headers: {"Content-Type": "application/json"},
-    );
-    if (response.statusCode == 200) {
-      // Suppression réussie
-      setState(() {
-        _parkings.remove(parking); // Mettre à jour la liste des parkings dans l'état local
-      });
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Parking supprimé avec succès')));
-    } else {
-      print('Failed to delete parking: ${response.statusCode}');
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to delete parking')));
+    try {
+      print('Deleting parking with ID: ${parking.id}');
+      final response = await http.delete(
+        Uri.parse(
+            '${localhost}parking/${parking.id}'), // Remplacez localhost et le chemin avec votre API
+        headers: {"Content-Type": "application/json"},
+      );
+      if (response.statusCode == 200) {
+        // Suppression réussie
+        setState(() {
+          _parkings.remove(
+              parking); // Mettre à jour la liste des parkings dans l'état local
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Parking supprimé avec succès')));
+      } else {
+        print('Failed to delete parking: ${response.statusCode}');
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Failed to delete parking')));
+      }
+    } catch (error) {
+      print('Error deleting parking: $error');
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('An error occurred while deleting parking')));
     }
-  } catch (error) {
-    print('Error deleting parking: $error');
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('An error occurred while deleting parking')));
   }
-}
-
 
   Future<void> _fetchParkings() async {
     // Remplacez ceci par l'URL de votre API
@@ -89,7 +100,7 @@ class _AddParkingState extends State<AddParking> {
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             Row(
               children: [
                 GestureDetector(
@@ -108,7 +119,7 @@ class _AddParkingState extends State<AddParking> {
                 ),
               ],
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: TextField(
@@ -119,7 +130,7 @@ class _AddParkingState extends State<AddParking> {
                 },
                 decoration: InputDecoration(
                   hintText: 'Search',
-                  hintStyle: TextStyle(color: Colors.grey),
+                  hintStyle: const TextStyle(color: Colors.grey),
                   prefixIcon: const Icon(Icons.search, color: Colors.grey),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.0),
@@ -212,15 +223,17 @@ class _AddParkingState extends State<AddParking> {
                                 DataCell(Text(parking.places.toString(),
                                     style: const TextStyle(
                                         color: Colors.white, fontSize: 11))),
-                                DataCell(Text('')),
-                                DataCell(Text('')),
+                                const DataCell(Text('')),
+                                const DataCell(Text('')),
                                 DataCell(
                                   GestureDetector(
                                     onTap: () {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) => ModifyParking(parkingId: parking.id,),
+                                          builder: (context) => ModifyParking(
+                                            parkingId: parking.id,
+                                          ),
                                         ),
                                       );
                                     },
@@ -235,36 +248,39 @@ class _AddParkingState extends State<AddParking> {
                                 ),
                                 DataCell(
                                   GestureDetector(
-                                  onTap: () {
-                                 showDialog(
-                                  context: context,
-                                  builder: (BuildContext context) {
-                                   return AlertDialog(
-                                    title: const Text("Confirmation"),
-                                    content: const Text("Are you sure you want to delete this parking?"),
-                                    actions: [
-                                    TextButton(
-                                     onPressed: () {
-                                       Navigator.of(context).pop(); // Fermer la boîte de dialogue
-                                      },
-                                     child: Text("Cancel"),
-                                     ),
-                                    TextButton(
-                                      onPressed: () async {
-                                      Navigator.of(context).pop(); 
-                                       await deleteParking(parking); 
-                                       },
-                                      child: Text("Delete"),
-                                   ),
-                                     ],
-                                   );
-                                     },
-                                   );
-                                 },
-                                 child: Text('Delete',),
+                                    onTap: () {
+                                      showDialog(
+                                        context: context,
+                                        builder: (BuildContext context) {
+                                          return AlertDialog(
+                                            title: const Text("Confirmation"),
+                                            content: const Text(
+                                                "Are you sure you want to delete this parking?"),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () {
+                                                  Navigator.of(context)
+                                                      .pop(); // Fermer la boîte de dialogue
+                                                },
+                                                child: const Text("Cancel"),
+                                              ),
+                                              TextButton(
+                                                onPressed: () async {
+                                                  Navigator.of(context).pop();
+                                                  await deleteParking(parking);
+                                                },
+                                                child: const Text("Delete"),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                    },
+                                    child: const Text(
+                                      'Delete',
+                                    ),
+                                  ),
                                 ),
-                                ),
-
                               ],
                             ),
                           )
@@ -283,7 +299,7 @@ class _AddParkingState extends State<AddParking> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => AddNewPark(),
+                        builder: (context) => const AddNewPark(),
                       ),
                     );
                   },
@@ -337,7 +353,10 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => HomeSupervisorPage()),
+                  MaterialPageRoute(
+                      builder: (context) => HomeSupervisorPage(
+                            token: widget.token,
+                          )),
                 );
               },
             ),
@@ -357,7 +376,10 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AddParking()),
+                  MaterialPageRoute(
+                      builder: (context) => AddParking(
+                            token: widget.token,
+                          )),
                 );
               },
             ),
@@ -377,7 +399,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AddAdminPage()),
+                  MaterialPageRoute(builder: (context) => const AddAdminPage()),
                 );
               },
             ),
@@ -397,7 +419,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => SupervisorSeePage()),
+                  MaterialPageRoute(builder: (context) => SupervisorSeePage(token: widget.token,)),
                 );
               },
             ),
@@ -417,7 +439,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => Dashboard()),
+                  MaterialPageRoute(builder: (context) => const Dashboard()),
                 );
               },
             ),
@@ -429,7 +451,7 @@ class _AddParkingState extends State<AddParking> {
               ),
               title: const Text(
                 'Profile',
-                 style: TextStyle(
+                style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -438,7 +460,8 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => VerifyFreeLicensePage()),
+                  MaterialPageRoute(
+                      builder: (context) => VerifyFreeLicensePage(userId: userId,)),
                 );
               },
             ),
@@ -458,7 +481,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => LoginPage()),
+                  MaterialPageRoute(builder: (context) => const LoginPage()),
                 );
               },
             ),
@@ -481,15 +504,12 @@ class Parking {
   });
 
   factory Parking.fromJson(Map<String, dynamic> json) {
-    
-  final id = json['_id']; // Extraire l'ID
-  print('ID extrait: $id'); // Imprimer l'ID extrait
-  return Parking(
-    id: id != null ? id as String : '', // Assigner l'ID à l'objet Parking
-    name: json['name'] != null ? json['name'] as String : '',
-    places: json['places'] != null ? json['places'] as int : 0,
-  );
-  
+    final id = json['_id']; // Extraire l'ID
+    print('ID extrait: $id'); // Imprimer l'ID extrait
+    return Parking(
+      id: id != null ? id as String : '', // Assigner l'ID à l'objet Parking
+      name: json['name'] != null ? json['name'] as String : '',
+      places: json['places'] != null ? json['places'] as int : 0,
+    );
   }
-
 }
