@@ -25,6 +25,8 @@ const parkingSchema = new Schema({
     required: true,
     min: 0
   },
+  latitude:String,
+  longitude:String,
   description: String,
   imageUrl: String
 });

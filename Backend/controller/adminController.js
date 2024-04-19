@@ -88,5 +88,31 @@ exports.add = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+exports.updateAdmin = async (req, res) => {
+  const adminId = req.params.adminId;
+  const { name, telephone, entreprise, postcode, job} = req.body;
+
+  try {
+    const admin = await Admin.findById(adminId);
+    if (!admin) {
+      return res.status(404).send('admin not found');
+    }
+
+    admin.name = name || admin.name;
+    admin.telephone = telephone || admin.telephone;
+    admin.entreprise = entreprise || admin.entreprise;
+    admin.postcode = postcode || admin.postcode;
+    admin.job = job || admin.job;
+
+    await admin.save();
+
+    res.send('Admin information updated successfully');
+  } catch (error) {
+    console.error('Error updating Admin information:', error);
+    res.status(500).send('Internal Server Error');
+  }
+};
+
+
 
 

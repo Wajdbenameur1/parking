@@ -18,9 +18,25 @@ exports.addLicense = async (req, res) => {
     res.status(500).json({ message: 'Internal server error' });
   }
 };
+exports.getlicensesS = async (req, res) => {
+  try {
+    const licenses = await License.find({user:'Supervisor'}); // Sélectionnez uniquement les champs nécessaires
+    res.status(200).json(licenses);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+exports.getlicensesA = async (req, res) => {
+  try {
+    const licenses = await License.find({user:'Admin'}); // Sélectionnez uniquement les champs nécessaires
+    res.status(200).json(licenses);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
 exports.getlicenses = async (req, res) => {
   try {
-    const licenses = await License.find({},'id name type period user'); // Sélectionnez uniquement les champs nécessaires
+    const licenses = await License.find({}); // Sélectionnez uniquement les champs nécessaires
     res.status(200).json(licenses);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -31,6 +47,7 @@ exports.getLicenseById = async (req, res) => {
     const license = await License.findById(req.params.id);
     if (!license) {
       return res.status(404).json({ msg: 'Parking not found' });
+    
     }
     res.json(license);
   } catch (err) {
@@ -79,4 +96,5 @@ exports.deleteLicense = async (req, res) => {
     res.status(500).send('Server Error');
   }
 };
+
 

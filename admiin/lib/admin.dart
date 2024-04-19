@@ -1,19 +1,27 @@
 import 'dart:convert';
-import 'package:admiin/add_admin_page.dart';
-import 'package:admiin/config.dart';
+import 'package:admiin/GestionLicense.dart';
+import 'package:admiin/homesa_page.dart';
+import 'package:admiin/login_page.dart';
+import 'package:admiin/supervisor.dart';
+import 'package:admiin/update.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:admiin/add_admin_page.dart';
+import 'package:admiin/config.dart';
 
 class AddAdmin extends StatefulWidget {
-  const AddAdmin({Key? key});
+  const AddAdmin({Key? key}) : super(key: key);
 
   @override
   _AddAdminState createState() => _AddAdminState();
 }
 
 class _AddAdminState extends State<AddAdmin> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
   List<Map<String, dynamic>> admins = [];
+  String searchQuery = '';
 
   @override
   void initState() {
@@ -75,23 +83,199 @@ class _AddAdminState extends State<AddAdmin> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
-      appBar: AppBar(
-        backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
-        title: const Text('Admin Page',style: TextStyle(color: Colors.white),
+      drawer: Drawer(
+        backgroundColor: const Color.fromRGBO(25, 57, 45, 1),
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            const DrawerHeader(
+              decoration: BoxDecoration(
+                color: Color.fromRGBO(51, 81, 69, 1),
+              ),
+              child: Text(''),
+            ),
+            const SizedBox(height: 20),
+            ListTile(
+              leading: Image.asset(
+                'lib/images/home.png',
+                width: 30,
+              ),
+              title: const Text(
+                'Home',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => HomePage()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Image.asset(
+                'lib/images/rights.png',
+                width: 30,
+              ),
+              title: const Text(
+                'License Management',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => GestionLicense()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Image.asset(
+                'lib/images/setting.png',
+                width: 30,
+              ),
+              title: const Text(
+                'Admin Management',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const AddAdmin()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Image.asset(
+                'lib/images/super.png',
+                width: 30,
+              ),
+              title: const Text(
+                'Supervisor Management',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => SupervisorPage()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Image.asset(
+                'lib/images/up.png',
+                width: 25,
+              ),
+              title: const Text(
+                'Updates',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => Updatepage()),
+                );
+              },
+            ),
+            const SizedBox(height: 300),
+            ListTile(
+              leading: Image.asset(
+                'lib/images/logout.png',
+                width: 25,
+              ),
+              title: const Text(
+                'Logout',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => LoginPage()),
+                );
+              },
+            ),
+          ],
         ),
-         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const SizedBox(height: 70,),
+          Row(
+            children: [
+              GestureDetector(
+                onTap: () {
+                  _scaffoldKey.currentState!.openDrawer(); // Ouvre le Drawer
+                },
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: const BoxDecoration(
+                    image: DecorationImage(
+                      image: AssetImage('lib/images/bar.png'),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: TextField(
+              onChanged: (value) {
+                setState(() {
+                  searchQuery = value;
+                });
+              },
+              decoration: InputDecoration(
+                hintText: 'Search',
+                hintStyle: const TextStyle(color: Colors.grey),
+                prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10.0),
+                  borderSide: BorderSide.none,
+                ),
+                filled: true,
+                fillColor: const Color.fromRGBO(51, 81, 69, 1),
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                isCollapsed:
+                    true, // Makes the TextField height match the contentPadding
+              ),
+            ),
+          ),
           Expanded(
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   buildDataTableWithTitle(
-                    'Admins',
+                    '',
                     admins,
                     navigateToAddAdminPage,
                     deleteAdmin,

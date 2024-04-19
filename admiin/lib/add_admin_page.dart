@@ -89,14 +89,14 @@ class _AddAdminPageState extends State<AddAdminPage> {
           children: [
             TextField(
               controller: _emailController,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: 'Email',
                 labelStyle:
                     TextStyle(color: Colors.white), // Set hint text color
-                enabledBorder: const UnderlineInputBorder(
+                enabledBorder: UnderlineInputBorder(
                   borderSide: BorderSide(color: Colors.white), // Set line color
                 ),
-                focusedBorder: const UnderlineInputBorder(
+                focusedBorder: UnderlineInputBorder(
                   borderSide:
                       BorderSide(color: Colors.white), // Set focused line color
                 ),
@@ -105,14 +105,14 @@ class _AddAdminPageState extends State<AddAdminPage> {
             const SizedBox(height: 16.0),
             TextField(
               controller: _passwordController,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: 'Password',
                 labelStyle:
                     TextStyle(color: Colors.white), // Set hint text color
-                enabledBorder: const UnderlineInputBorder(
+                enabledBorder: UnderlineInputBorder(
                   borderSide: BorderSide(color: Colors.white), // Set line color
                 ),
-                focusedBorder: const UnderlineInputBorder(
+                focusedBorder: UnderlineInputBorder(
                   borderSide:
                       BorderSide(color: Colors.white), // Set focused line color
                 ),

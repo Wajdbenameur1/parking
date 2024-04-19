@@ -110,3 +110,30 @@ exports.deleteSupervisorById = async (req, res) => {
       res.status(500).json({ error: "Internal server error" });
   }
 };
+// controllers/supervisorController.js
+
+exports.updateSupervisor = async (req, res) => {
+  const supervisorId = req.params.supervisorId;
+  const { name, telephone, municipality, postcode, jobpost } = req.body;
+
+  try {
+    const supervisor = await Supervisor.findById(supervisorId);
+    if (!supervisor) {
+      return res.status(404).send('Supervisor not found');
+    }
+
+    supervisor.name = name || supervisor.name;
+    supervisor.telephone = telephone || supervisor.telephone;
+    supervisor.municipality = municipality || supervisor.municipality;
+    supervisor.postcode = postcode || supervisor.postcode;
+    supervisor.jobpost = jobpost || supervisor.jobpost;
+
+    await supervisor.save();
+
+    res.send('Supervisor information updated successfully');
+  } catch (error) {
+    console.error('Error updating supervisor information:', error);
+    res.status(500).send('Internal Server Error');
+  }
+};
+

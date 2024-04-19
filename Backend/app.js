@@ -5,6 +5,7 @@ const adminRoute=require('./routers/admin.router');
 const parkingRoutes = require('./routers/parking.router');
 const parkingVisitedRoutes = require('./routers/parkingVisted.router');
 const licenseRouter = require('./routers/license.router');
+
 const app = express();
 app.use(bodyParser.json());
 app.use('/admins',adminRoute);
@@ -12,4 +13,5 @@ app.use('/',userRoute);
 app.use('/parking', parkingRoutes);
 app.use('/parkingV', parkingVisitedRoutes);
 app.use('/license', licenseRouter);
+
 module.exports = app;

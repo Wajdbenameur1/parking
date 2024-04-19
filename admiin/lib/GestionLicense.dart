@@ -1,4 +1,5 @@
 // ignore_for_file: avoid_print, use_build_context_synchronously, prefer_const_constructors
+// ignore_for_file: avoid_print
 
 import 'dart:convert';
 import 'package:admiin/addlicense.dart';
@@ -7,9 +8,9 @@ import 'package:admiin/config.dart';
 import 'package:admiin/homesa_page.dart';
 import 'package:admiin/modifylicense.dart';
 import 'package:admiin/supervisor.dart';
+import 'package:admiin/update.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
-import 'package:admiin/dashboard.dart';
 import 'package:admiin/login_page.dart';
 
 class GestionLicense extends StatefulWidget {
@@ -88,7 +89,7 @@ class _GestionLicenseState extends State<GestionLicense> {
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             Row(
               children: [
                 GestureDetector(
@@ -107,7 +108,7 @@ class _GestionLicenseState extends State<GestionLicense> {
                 ),
               ],
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: TextField(
@@ -118,7 +119,7 @@ class _GestionLicenseState extends State<GestionLicense> {
                 },
                 decoration: InputDecoration(
                   hintText: 'Search',
-                  hintStyle: TextStyle(color: Colors.grey),
+                  hintStyle: const TextStyle(color: Colors.grey),
                   prefixIcon: const Icon(Icons.search, color: Colors.grey),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.0),
@@ -250,21 +251,21 @@ class _GestionLicenseState extends State<GestionLicense> {
                                      onPressed: () {
                                        Navigator.of(context).pop(); // Fermer la boîte de dialogue
                                       },
-                                     child: Text("Cancel"),
+                                     child: const Text("Cancel"),
                                      ),
                                     TextButton(
                                       onPressed: () async {
                                       Navigator.of(context).pop(); 
                                        await deleteLicense(license); 
                                        },
-                                      child: Text("Delete"),
+                                      child: const Text("Delete"),
                                    ),
                                      ],
                                    );
                                      },
                                    );
                                  },
-                                 child: Text('Delete',),
+                                 child: const Text('Delete',),
                                 ),
                                 ),
 
@@ -286,7 +287,7 @@ class _GestionLicenseState extends State<GestionLicense> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => AddLicense(),
+                        builder: (context) => const AddLicense(),
                       ),
                     );
                   },
@@ -340,7 +341,7 @@ class _GestionLicenseState extends State<GestionLicense> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => HomePage()),
+                  MaterialPageRoute(builder: (context) => const HomePage()),
                 );
               },
             ),
@@ -360,7 +361,7 @@ class _GestionLicenseState extends State<GestionLicense> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => LicensePage()),
+                  MaterialPageRoute(builder: (context) => const GestionLicense()),
                 );
               },
             ),
@@ -380,7 +381,7 @@ class _GestionLicenseState extends State<GestionLicense> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AddAdmin()),
+                  MaterialPageRoute(builder: (context) => const AddAdmin()),
                 );
               },
             ),
@@ -400,7 +401,7 @@ class _GestionLicenseState extends State<GestionLicense> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => SupervisorPage()),
+                  MaterialPageRoute(builder: (context) => const SupervisorPage()),
                 );
               },
             ),
@@ -420,7 +421,7 @@ class _GestionLicenseState extends State<GestionLicense> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => Dashboard()),
+                  MaterialPageRoute(builder: (context) => const Updatepage()),
                 );
               },
             ),
@@ -442,7 +443,7 @@ class _GestionLicenseState extends State<GestionLicense> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => LoginPage()),
+                  MaterialPageRoute(builder: (context) => const LoginPage()),
                 );
               },
             ),

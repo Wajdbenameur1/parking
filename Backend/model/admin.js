@@ -18,6 +18,30 @@ const adminSchema = new Schema({
       enum: ['Superadmin', 'Supervisor', 'Admin'],
       default: 'Admin'
   },
+  name: {
+    type: String,
+    default:''
+},
+telephone: {
+  type: Number,
+  default:''
+
+},
+entreprise: {
+  type: String,
+  default:''
+
+},
+postcode: {
+  type: Number,
+  default:''
+
+},
+job: {
+  type: String,
+  default:''
+
+},
 });
 
 adminSchema.pre('save', async function(next) {
