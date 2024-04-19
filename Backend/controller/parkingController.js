@@ -1,45 +1,45 @@
 const Parking = require('../model/parking.model');
 
+
 exports.uploadImage = (req, res, next) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No image uploaded' });
   }
-  // Récupérer le chemin de l'image uploadée depuis req.file.path
   const imageUrl = req.file.path;
   res.status(200).json({ imageUrl });
 };
 
 exports.addParking = async (req, res) => {
   try {
-    const { name, address, places, price, description, imageUrl } = req.body;
-    // Créer un nouvel objet Parking avec les données reçues
+    const { name, longitude, latitude, places, price, description, imageUrl } = req.body;
     const newParking = new Parking({
       name,
-      address,
+      longitude,
+      latitude,
       places,
       price,
       description,
       imageUrl
     });
-    // Enregistrer le parking dans la base de données
     await newParking.save();
     res.status(201).json({ message: 'Parking added successfully' });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 };
+
 exports.getParkings = async (req, res) => {
   try {
-    const parkings = await Parking.find({},'id name places'); // Sélectionnez uniquement les champs nécessaires
+    const parkings = await Parking.find({}, 'id name places');
     res.status(200).json(parkings);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 };
+
 exports.deleteParking = async (req, res) => {
   try {
     const parkingId = req.params.id;
-    // Recherchez le parking dans la base de données par son ID et supprimez-le
     const deletedParking = await Parking.findByIdAndDelete(parkingId);
     if (!deletedParking) {
       return res.status(404).json({ error: 'Parking not found' });
@@ -49,14 +49,7 @@ exports.deleteParking = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
-exports.getAllParkings = async (req, res) => {
-  try {
-    const parkings = await Parking.find();
-    res.json(parkings);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
+
 exports.getParkingById = async (req, res) => {
   try {
     const parking = await Parking.findById(req.params.id);
@@ -64,13 +57,13 @@ exports.getParkingById = async (req, res) => {
       return res.status(404).json({ msg: 'Parking not found' });
     }
     res.json(parking);
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server Error');
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 };
+
 exports.updateParking = async (req, res) => {
-  const { name, address, places, price, description } = req.body;
+  const { name, longitude, latitude, places, price, description } = req.body;
   try {
     let parking = await Parking.findById(req.params.id);
     if (!parking) {
@@ -78,22 +71,77 @@ exports.updateParking = async (req, res) => {
     }
 
     parking.name = name;
-    parking.address = address;
+    parking.longitude = longitude;
+    parking.latitude = latitude;
     parking.places = places;
     parking.price = price;
     parking.description = description;
 
-    // Vérifiez s'il y a une nouvelle image
     if (req.file) {
-      // Si une nouvelle image est fournie, mettez à jour l'URL de l'image
       parking.imageUrl = req.file.path;
     }
 
     await parking.save();
 
-    res.json({ msg: 'Parking updated successfully' });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server Error');
+    res.json({ message: 'Parking updated successfully' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 };
+
+function calculateDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * (Math.PI / 180);
+  const dLon = (lon2 - lon1) * (Math.PI / 180);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * (Math.PI / 180)) *
+      Math.cos(lat2 * (Math.PI / 180)) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const distance = R * c;
+  return distance;
+};
+
+exports.getParkingsNearby = async (req, res) => {
+  try {
+    const { lat, lng } = req.query; // User's location
+    if (!lat || !lng) {
+      return res.status(400).json({ error: 'Latitude and longitude are required' });
+    }
+
+    console.log('Received lat:', lat, 'lng:', lng);
+
+    const parkings = await Parking.find({}, 'id name longitude latitude distance price imageURL');
+
+    console.log('Parkings before distance calculation:', parkings);
+
+    // Calculate distance between user's location and each parking location
+    const parkingsWithDistance = parkings.map(parking => {
+      const distance = calculateDistance(
+        parseFloat(lat),
+        parseFloat(lng),
+        parseFloat(parking.latitude),
+        parseFloat(parking.longitude)
+      );
+      return { ...parking._doc, distance };
+    });
+
+    console.log('Parkings after distance calculation:', parkingsWithDistance);
+
+    // Sort parkings by distance
+    parkingsWithDistance.sort((a, b) => a.distance - b.distance);
+
+    // Limit the result to a certain number of nearest parks (e.g., 10)
+    const nearestParkings = parkingsWithDistance.slice(0, 3);
+
+    console.log('Nearest parkings:', nearestParkings);
+
+    res.status(200).json(nearestParkings);
+  } catch (error) {
+    console.error('Error in /parking/getParkinsNearby:', error);
+    res.status(500).json({ error: error.message });
+  }
+};
+

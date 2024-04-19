@@ -7,7 +7,11 @@ const parkingSchema = new Schema({
     type: String,
     required: true
   },
-  address: {
+  longitude: {
+    type: String,
+    required: true
+  },
+  latitude: {
     type: String,
     required: true
   },

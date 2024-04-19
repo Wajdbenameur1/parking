@@ -6,12 +6,12 @@ class VehicleTypeContainer extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  const VehicleTypeContainer({
+  const VehicleTypeContainer({Key? key, 
     required this.typeName,
     required this.imagePath,
     required this.isSelected,
     required this.onTap,
-  });
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

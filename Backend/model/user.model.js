@@ -37,7 +37,7 @@ const userSchema = new Schema({
     type:String,
     default:""
   },
-  vehicles:[vehicleSchema]
+  vehicles:[vehicleSchema],
 },{timestamps:true});
 
 userSchema.pre('save', async function(next) {

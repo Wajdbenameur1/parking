@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const parkingController = require('../controller/parkingController');
+const parkingController = require('../controller/parkingcontroller');
 const multer = require('multer');
 const path = require('path');
 
@@ -20,11 +20,11 @@ const upload = multer({ storage: storage,});
 
 // Ajouter la route pour gérer l'upload d'image
 router.post('/uploadImage', upload.single('image'), parkingController.uploadImage);
-
-// Ajouter la route pour ajouter un parking avec l'image
 router.post('/addParking', upload.single('image'), parkingController.addParking);
 router.get('/getparkings', parkingController.getParkings);
+router.get('/getParkingsNearby', parkingController.getParkingsNearby);
 router.delete('/:id',parkingController.deleteParking);
-router.get('/:id', parkingController.getParkingById);
+router.get('/getparking/:id', parkingController.getParkingById);
 router.put('/:id', upload.single('image'), parkingController.updateParking);
+
 module.exports = router;

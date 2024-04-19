@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/config.dart';
+import 'package:flutter_application_1/network_utils.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
@@ -25,11 +26,16 @@ class _VehicleListPageState extends State<VehicleList> {
 
   Future<void> fetchUserVehicles() async {
     try {
+      final localIpAddress = await getLocalIpAddress();
+
+      /*  final response = await http.get(
+        Uri.parse('http://$localIpAddress:3000/get-vehicle?userId=${widget.userId}'),
+        headers: {"Content-Type": "application/json"},
+      );*/
       final response = await http.get(
         Uri.parse('${localhost}get-vehicle?userId=${widget.userId}'),
         headers: {"Content-Type": "application/json"},
       );
-
       if (response.statusCode == 200) {
         setState(() {
           vehicles = List<Map<String, dynamic>>.from(

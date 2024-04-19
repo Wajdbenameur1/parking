@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_const_constructors, avoid_print
+
 import 'dart:convert';
 import 'package:admiin/add_supervior_page.dart';
 import 'package:admiin/config.dart';

@@ -26,6 +26,5 @@ router.delete('/delete-vehicle', (req, res) => {
 
 
 
-
 // Exportez router pour l'utiliser dans votre fichier principal
 module.exports = router;

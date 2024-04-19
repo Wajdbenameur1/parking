@@ -1,10 +1,11 @@
 // ignore_for_file: unused_field, unused_local_variable, library_private_types_in_public_api, avoid_print, unused_element, use_build_context_synchronously
 
 import 'dart:convert';
-import 'package:flutter_application_1/Mypages/config.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/Mypages/config.dart';
 import 'package:flutter_application_1/Mypages/login_page.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
+import 'package:flutter_application_1/network_utils.dart';
 import 'package:http/http.dart' as http;
 
 class SignUp extends StatefulWidget {
@@ -36,6 +37,13 @@ class _SignUpState extends State<SignUp> {
       "email": _emailController.text,
       "password": _passwordController.text,
     };
+    /*try {
+      final localIpAddress = await getLocalIpAddress();
+      var response = await http.post(
+        Uri.parse('http://$localIpAddress:3000/registration'),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(regBody),
+      );*/
     try {
       var response = await http.post(
         Uri.parse('${localhost}registration'),
@@ -62,8 +70,8 @@ class _SignUpState extends State<SignUp> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Padding(
-                    padding:EdgeInsets.all(8.0),
-                    child:  Text(
+                    padding: EdgeInsets.all(8.0),
+                    child: Text(
                       'Sign up',
                       style: TextStyle(
                         color: Colors.white,
@@ -179,4 +187,3 @@ class _SignUpState extends State<SignUp> {
     );
   }
 }
-

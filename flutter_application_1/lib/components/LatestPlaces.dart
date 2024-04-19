@@ -1,108 +1,129 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/description.dart';
+import 'package:geocoding/geocoding.dart';
 
-class LatestPlacesCard extends StatelessWidget {
-  const LatestPlacesCard({
+
+
+class LatestPlacesCard extends StatefulWidget {
+ const LatestPlacesCard({
     Key? key,
     required this.parkingName,
-    required this.address,
-    required this.money,
-    required this.distance,
-    this.iconSize = 100.0,
-    this.cardWidth = 180.0,
-    this.cardHeight = 240.0,
-    
-  }) : super(key: key);
+    required this.longitude,
+    required this.latitude,
+    this.imageURL, // Make imageURL nullable
+ }) : super(key: key);
 
-  final String parkingName;
-  final String address;
-  final String money;
-  final String distance;
-  final double iconSize;
-  final double cardWidth;
-  final double cardHeight;
+ final String parkingName;
+ final double longitude;
+ final double latitude;
+ final String? imageURL; // Make imageURL nullable
+
+ @override
+ _LatestPlacesCardState createState() => _LatestPlacesCardState();
+}
+
+class _LatestPlacesCardState extends State<LatestPlacesCard> {
+ String get displayImageURL =>
+      widget.imageURL ?? 'https://via.placeholder.com/200'; // Use a default value or placeholder URL if imageURL is null
+
+ String address = '';
+ bool isLoading = true;
+
+ @override
+ void initState() {
+    super.initState();
+    getAddressFromCoordinates();
+ }
+
+ Future<void> getAddressFromCoordinates() async {
+    try {
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        widget.latitude,
+        widget.longitude,
+      );
+      print('address: ${widget.longitude},${widget.latitude}');
+      if (placemarks.isNotEmpty) {
+        setState(() {
+          // Concatenate address components to form a full address
+          address = '${placemarks[0].subLocality ?? ''}, ${placemarks[0].locality ?? ''}, ${placemarks[0].postalCode ?? ''}, ${placemarks[0].country ?? ''}';
+        });
+      }
+    } catch (e) {
+      print('Error getting address: $e');
+    }
+ }
+
+ @override
+ Widget build(BuildContext context) {
+    // Use MediaQuery to get the screen width and height
+    double screenWidth = MediaQuery.of(context).size.width;
   
 
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        // Navigate to the destination when tapped
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const DescriptionPage()),
-        );
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Container(
-          width: cardWidth,
-          height: cardHeight,
-          decoration: BoxDecoration(
-            color: const Color.fromRGBO(51, 81, 65, 1),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const SizedBox(height: 10),
-              Icon(
-                Icons.image,
-                color: Colors.white,
-                size: iconSize,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                parkingName,
+    // Calculate card dimensions based on screen size
+    double cardWidth = screenWidth * 0.5; // Adjusted to 60% of screen width
+    
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Container(
+        width: cardWidth,
+        decoration: BoxDecoration(
+          color: const Color.fromRGBO(51, 81, 65, 1),
+          borderRadius: BorderRadius.circular(10), // Adjust the borderRadius for a capsule-like appearance
+          border: Border.all(color: Colors.transparent), // Ensure no border is visible
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const SizedBox(height: 5),
+            // Use errorBuilder to handle image loading errors
+            ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+          child:  Image.network(
+              displayImageURL,
+              width: cardWidth * 0.8,
+              height: cardWidth * 0.5, // Adjusted to 40% of card width
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                // Display a placeholder image if there's an error loading the image
+                return Image.network(
+                 'https://via.placeholder.com/200',
+                 width: cardWidth * 0.8,
+                 height: cardWidth * 0.5, // Adjusted to 40% of card width
+                 fit: BoxFit.cover,
+                );
+              },
+            ),),
+            const SizedBox(height: 10),
+            Flexible( // Use Flexible instead of Expanded
+              child: Text(
+                widget.parkingName,
                 style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                 color: Colors.white,
+                 fontSize: 18,
+                 fontWeight: FontWeight.bold,
                 ),
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
-              const SizedBox(height: 10),
-              Text(
-                address,
+            ),
+            const SizedBox(height: 10),
+            Flexible( // Use Flexible instead of Expanded
+              child: Text(
+               address,
                 style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
+                 color: Colors.white,
+                 fontSize: 14,
                 ),
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 2,
               ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Image.asset('lib/images/money.png', width: 20),
-                  const SizedBox(width: 4.5),
-                  Text(
-                    money,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Image.asset('lib/images/track.png', width: 22),
-                  const SizedBox(width: 4),
-                  Text(
-                    distance,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 20),
+          ],
         ),
       ),
     );
-  }
+ }
 }

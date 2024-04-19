@@ -1,9 +1,13 @@
 const UserService = require("../services/user.services");
 const bcrypt = require('bcrypt');
 const UserModel = require('../model/user.model');
+const Parking = require('../model/parking.model'); // Import Parking model
 const path = require('path');
 const config = require('../config/config');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
+
+
 
 exports.register = async(req,res,next)=>{
   try{
@@ -15,7 +19,6 @@ exports.register = async(req,res,next)=>{
     res.status(500).json({ message: "Internal server error" });
   }
 }
-
 
 exports.login = async(req,res,next)=>{
   try{
@@ -136,10 +139,11 @@ exports.addVehicle = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
 exports.getUserVehicles = async (req, res) => {
   try {
     const { userId } = req.query; // Assurez-vous que l'ID de l'utilisateur est correctement extrait de la requête
-    const user = await UserModel.findById(userId); // Utilisez correctement l'ID de l'utilisateur pour la recherche
+    const user = await UserModel.findById(userId).populate('vehicles'); // Utilisez correctement l'ID de l'utilisateur pour la recherche
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
@@ -151,6 +155,7 @@ exports.getUserVehicles = async (req, res) => {
     res.status(500).json({ message: 'Internal server error' });
   }
 };
+
 exports.deleteVehicle = async (req, res) => {
   try {
     const { userId, num } = req.query; // Utiliser req.query pour obtenir les paramètres de l'URL

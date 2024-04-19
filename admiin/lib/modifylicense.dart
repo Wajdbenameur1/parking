@@ -1,4 +1,4 @@
-// ignore_for_file: use_build_context_synchronously, avoid_print
+// ignore_for_file: use_build_context_synchronously, avoid_print, prefer_const_constructors
 
 import 'dart:convert';
 import 'package:admiin/config.dart';
@@ -200,61 +200,22 @@ class _ModifyLicenseState extends State<ModifyLicense> {
                 ),
                 Row(
                   children: [
-                    Container(
-                      child: Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: Row(
-                          children: <Widget>[
-                            const SizedBox(
-                              width: 17,
-                            ),
-                            DropdownButton<String>(
-                              value: _selectedOption,
-                              onChanged: (String? newValue) {
-                                setState(() {
-                                  _selectedOption = newValue ?? '';
-                                });
-                              },
-                              items: _options.map<DropdownMenuItem<String>>(
-                                  (String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: Text(
-                                    value,
-                                    style: const TextStyle(
-                                      color: Colors.black,
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(
-                      width: 20,
-                    ),
-                    Container(
+                    Padding(
+                      padding: EdgeInsets.all(16.0),
                       child: Row(
                         children: <Widget>[
                           const SizedBox(
-                            width: 10,
-                          ),
-                          const SizedBox(
-                            width: 20,
+                            width: 17,
                           ),
                           DropdownButton<String>(
-                            value: _selectedOptionU,
+                            value: _selectedOption,
                             onChanged: (String? newValue) {
                               setState(() {
-                                _selectedOptionU = newValue ?? '';
+                                _selectedOption = newValue ?? '';
                               });
                             },
-                            items: _optionsU
-                                .map<DropdownMenuItem<String>>((String value) {
+                            items: _options.map<DropdownMenuItem<String>>(
+                                (String value) {
                               return DropdownMenuItem<String>(
                                 value: value,
                                 child: Text(
@@ -270,6 +231,41 @@ class _ModifyLicenseState extends State<ModifyLicense> {
                           ),
                         ],
                       ),
+                    ),
+                    const SizedBox(
+                      width: 20,
+                    ),
+                    Row(
+                      children: <Widget>[
+                        const SizedBox(
+                          width: 10,
+                        ),
+                        const SizedBox(
+                          width: 20,
+                        ),
+                        DropdownButton<String>(
+                          value: _selectedOptionU,
+                          onChanged: (String? newValue) {
+                            setState(() {
+                              _selectedOptionU = newValue ?? '';
+                            });
+                          },
+                          items: _optionsU
+                              .map<DropdownMenuItem<String>>((String value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(
+                                value,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -325,35 +321,33 @@ class _ModifyLicenseState extends State<ModifyLicense> {
                         return null;
                       },
                     ),
-                    Container(
-                      child: Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: Row(
-                          children: <Widget>[
-                            DropdownButton<String>(
-                              value: _selectedOptionP,
-                              onChanged: (String? newValue) {
-                                setState(() {
-                                  _selectedOptionP = newValue ?? '';
-                                });
-                              },
-                              items: _optionsP.map<DropdownMenuItem<String>>(
-                                  (String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: Text(
-                                    value,
-                                    style: const TextStyle(
-                                      color: Colors.black,
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                    Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: Row(
+                        children: <Widget>[
+                          DropdownButton<String>(
+                            value: _selectedOptionP,
+                            onChanged: (String? newValue) {
+                              setState(() {
+                                _selectedOptionP = newValue ?? '';
+                              });
+                            },
+                            items: _optionsP.map<DropdownMenuItem<String>>(
+                                (String value) {
+                              return DropdownMenuItem<String>(
+                                value: value,
+                                child: Text(
+                                  value,
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
                                   ),
-                                );
-                              }).toList(),
-                            ),
-                          ],
-                        ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
                       ),
                     ),
                   ],

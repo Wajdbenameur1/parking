@@ -8,6 +8,7 @@ import 'package:flutter_application_1/Mypages/home_page.dart';
 import 'package:flutter_application_1/Mypages/signup_page.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
 import 'package:flutter_application_1/components/square_tile.dart';
+import 'package:flutter_application_1/network_utils.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,7 +25,6 @@ class _LoginPageState extends State<LoginPage> {
   TextEditingController passwordController = TextEditingController();
   late SharedPreferences prefs;
   // ignore: unused_field
-  
 
   @override
   void initState() {
@@ -35,20 +35,26 @@ class _LoginPageState extends State<LoginPage> {
   void initSharedPref() async {
     prefs = await SharedPreferences.getInstance();
   }
+
   void loginUser() async {
     var reqBody = {
       "email": emailController.text,
       "password": passwordController.text,
     };
+    /*  final localIpAddress = await getLocalIpAddress();
+
+    var response = await http.post(
+        Uri.parse('http://$localIpAddress:3000/login'),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(reqBody));*/
     var response = await http.post(Uri.parse('${localhost}login'),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode(reqBody));
-
     // ignore: unnecessary_null_comparison
     if (response.body != null) {
       // Vérifie si la réponse n'est pas null
       var jsonResponse = jsonDecode(response.body);
-       
+
       if (jsonResponse['status'] != null && jsonResponse['status']) {
         var myToken = jsonResponse['token'];
         prefs.setString("token", myToken);
@@ -93,6 +99,7 @@ class _LoginPageState extends State<LoginPage> {
       );
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -250,7 +257,7 @@ class _LoginPageState extends State<LoginPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       ElevatedButton(
-                        onPressed:(){},
+                        onPressed: () {},
                         child: const SquareTile(
                           imagePath: 'lib/images/facebook.png',
                         ),

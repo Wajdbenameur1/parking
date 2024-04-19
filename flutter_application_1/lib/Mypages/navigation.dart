@@ -1,7 +1,10 @@
+// ignore_for_file: avoid_print
+
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/Mypages/location_service.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:location/location.dart';
-import 'package:path/path.dart';
+import 'package:location/location.dart' as location;
 
 class NavigationPage extends StatefulWidget {
   const NavigationPage({Key? key}) : super(key: key);
@@ -11,16 +14,16 @@ class NavigationPage extends StatefulWidget {
 }
 
 class _NavigationPageState extends State<NavigationPage> {
-  final Location _locationController = Location();
-  static const LatLng _pApplePark =
-      LatLng(36.8744, 10.3361); // Coordinates for Marsa
-  static const LatLng _pGooglePlex =
-      LatLng(36.8692, 10.3397); // Coordinates for Sidi Bou Said
-  LatLng? _currentP = null;
+  final location.Location _locationController = location.Location();
+  LatLng? _currentP;
+  Completer<GoogleMapController>? _mapControllerCompleter;
+
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+    _mapControllerCompleter = Completer<GoogleMapController>();
     getLocationUpdates();
   }
 
@@ -28,59 +31,108 @@ class _NavigationPageState extends State<NavigationPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Navigation Page'),
+        title: const Text('Navigation Page'),
       ),
-      body: GoogleMap(
-        initialCameraPosition:
-            const CameraPosition(target: _pGooglePlex, zoom: 13),
-        markers: {
-          const Marker(
-            markerId: MarkerId("_currentLocation"),
-            icon: BitmapDescriptor.defaultMarker,
-            position: _pGooglePlex,
+      body: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextFormField(
+                    controller: _searchController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration:
+                        const InputDecoration(hintText: 'Search by city'),
+                    onChanged: (value) {
+                      print(value);
+                    }),
+              ),
+              IconButton(
+                onPressed: () async {
+                  var place = await LocationService()
+                      .getPlaceId(_searchController.text);
+                  _goToPlace(place as Map<String, dynamic>);
+                },
+                icon: const Icon(Icons.search),
+              )
+            ],
           ),
-          const Marker(
-            markerId: MarkerId("_sourceLocation"),
-            icon: BitmapDescriptor.defaultMarker,
-            position: _pApplePark,
-          )
-        },
+          Expanded(
+            child: _currentP == null
+                ? const Center(
+                    child: CircularProgressIndicator(),
+                  )
+                : GoogleMap(
+                    initialCameraPosition:
+                        CameraPosition(target: _currentP!, zoom: 13),
+                    onMapCreated: (GoogleMapController controller) {
+                      if (!_mapControllerCompleter!.isCompleted) {
+                        _mapControllerCompleter!.complete(controller);
+                      }
+                    },
+                    markers: {
+                      Marker(
+                        markerId: const MarkerId("_currentLocation"),
+                        icon: BitmapDescriptor.defaultMarkerWithHue(
+                            BitmapDescriptor.hueBlue),
+                        position: _currentP!,
+                      ),
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }
 
+  Future<void> _cameraToPosition(LatLng pos) async {
+    final GoogleMapController controller =
+        await _mapControllerCompleter!.future;
+    CameraPosition newCameraPosition = CameraPosition(target: pos, zoom: 13);
+    controller.animateCamera(CameraUpdate.newCameraPosition(newCameraPosition));
+  }
+
   Future<void> getLocationUpdates() async {
-    bool _serviceEnabled;
-    PermissionStatus _permissionGranted;
+    bool serviceEnabled;
+    location.PermissionStatus permissionGranted;
 
-    _serviceEnabled = await _locationController.serviceEnabled();
-    if (_serviceEnabled) {
-      _serviceEnabled = await _locationController.requestService();
-    } else {
-      return;
-    }
-
-    _permissionGranted = await _locationController.hasPermission();
-    if (_permissionGranted == PermissionStatus.denied) {
-      _permissionGranted = await _locationController.requestPermission();
-      if (_permissionGranted != PermissionStatus.granted) {
+    serviceEnabled = await _locationController.serviceEnabled();
+    if (!serviceEnabled) {
+      serviceEnabled = await _locationController.requestService();
+      if (!serviceEnabled) {
         return;
       }
     }
 
+    permissionGranted = await _locationController.hasPermission();
+    if (permissionGranted == location.PermissionStatus.denied) {
+      permissionGranted = await _locationController.requestPermission();
+      if (permissionGranted != location.PermissionStatus.granted) {
+        return;
+      }
+    }
     _locationController.onLocationChanged
-        .listen((LocationData currentLocation) {
+        .listen((location.LocationData currentLocation) {
       if (currentLocation.latitude != null &&
           currentLocation.longitude != null) {
-        if (mounted) {
-          // Check if the widget is still mounted
-          setState(() {
-            _currentP =
-                LatLng(currentLocation.latitude!, currentLocation.longitude!);
-            print(_currentP);
-          });
-        }
+        setState(() {
+          _currentP =
+              LatLng(currentLocation.latitude!, currentLocation.longitude!);
+          _cameraToPosition(_currentP!);
+        });
       }
     });
   }
+
+  Future<void> _goToPlace(Map<String, dynamic> place) async {
+ final double lat = place['geometry']['location']['lat'];
+ final double lng = place['geometry']['location']['lng'];
+
+ // Use _mapControllerCompleter instead of _controller
+ final GoogleMapController controller = await _mapControllerCompleter!.future;
+ controller.animateCamera(CameraUpdate.newCameraPosition(
+    CameraPosition(target: LatLng(lat, lng), zoom: 12),
+ ));
+}
+
 }

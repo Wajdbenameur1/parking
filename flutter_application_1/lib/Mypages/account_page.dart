@@ -50,7 +50,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
     try {
       if (email != null) {
         var response = await http.delete(
-          Uri.parse(localhost + 'delete_account'),
+          Uri.parse('${localhost}localhostdelete_account'),
           headers: <String, String>{
             'Content-Type': 'application/json; charset=UTF-8',
           },
@@ -98,7 +98,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
     try {
       var request = http.MultipartRequest(
         'POST',
-        Uri.parse(localhost + 'upload'),
+        Uri.parse('${localhost}upload'),
       );
       request.files.add(await http.MultipartFile.fromPath(
         'profilePhoto',
@@ -152,7 +152,8 @@ class _MyAccountPageState extends State<MyAccountPage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => EditAccountPage(email: email ?? "",userId: userId??""),
+                  builder: (context) =>
+                      EditAccountPage(email: email ?? "", userId: userId ?? ""),
                 ),
               );
             },
@@ -295,7 +296,11 @@ class _MyAccountPageState extends State<MyAccountPage> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => AddVehicle(userId:userId??"",username: username??"",email: email??"",),
+                            builder: (context) => AddVehicle(
+                              userId: userId ?? "",
+                              username: username ?? "",
+                              email: email ?? "",
+                            ),
                           ),
                         );
                       },
@@ -309,7 +314,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                         backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8)),
-        
+
                         // Set the label color when the button is pressed
                       ),
                       label: const Row(
@@ -325,22 +330,30 @@ class _MyAccountPageState extends State<MyAccountPage> {
                   ),
                 ],
               ),
-              SizedBox(height: 10,),
+              SizedBox(
+                height: 10,
+              ),
               Row(
                 children: [
-                  SizedBox(width: 33,),GestureDetector(
-                    onTap: (){
+                  SizedBox(
+                    width: 33,
+                  ),
+                  GestureDetector(
+                    onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => VehicleList(userId: userId??"",)), // Navigation vers la nouvelle page
+                        MaterialPageRoute(
+                            builder: (context) => VehicleList(
+                                  userId: userId ?? "",
+                                )), // Navigation vers la nouvelle page
                       );
-
                     },
-                    child: Text('View Vehicle List ',
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      color: Color.fromRGBO(255, 205, 41, 1),
-                    ),
+                    child: Text(
+                      'View Vehicle List ',
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        color: Color.fromRGBO(255, 205, 41, 1),
+                      ),
                     ),
                   ),
                 ],
@@ -410,7 +423,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                         backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8)),
-        
+
                         // Set the label color when the button is pressed
                       ),
                       label: const Row(
@@ -446,7 +459,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                     },
                     //
                     // ignore: sort_child_properties_last
-        
+
                     icon: Transform.rotate(
                       angle: 4,
                       child: const Icon(
@@ -513,7 +526,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                     },
                     //
                     // ignore: sort_child_properties_last
-        
+
                     icon: Transform.rotate(
                       angle: 0,
                       child: const Icon(

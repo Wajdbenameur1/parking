@@ -16,7 +16,7 @@ class _BookingPageState extends State<BookingPage> {
         backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
         centerTitle: true,
         title: const Text(
-          'Edit Account',
+          'Booking Parking',
           style: TextStyle(
             color: Colors.white,
             fontSize: 24,

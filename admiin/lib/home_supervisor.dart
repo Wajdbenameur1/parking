@@ -1,7 +1,10 @@
+import 'package:admiin/GestionLicense.dart';
 import 'package:admiin/addparking.dart';
 import 'package:admiin/admin.dart';
 import 'package:admiin/dashboard.dart';
+import 'package:admiin/supervisor.dart';
 import 'package:admiin/supervisorsee.dart';
+import 'package:admiin/update.dart';
 import 'package:flutter/material.dart';
 
 class HomeSupervisorPage extends StatefulWidget {
@@ -44,7 +47,7 @@ class _HomePageSupervisorState extends State<HomeSupervisorPage> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => SupervisorSeePage()),
+                    MaterialPageRoute(builder: (context) => const SupervisorPage()),
                   );
                 },
                   child:Stack(
@@ -100,7 +103,7 @@ class _HomePageSupervisorState extends State<HomeSupervisorPage> {
                   onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => Dashboard()),
+                    MaterialPageRoute(builder: (context) => const GestionLicense()),
                   );
                 },
                   child:Stack(
@@ -159,7 +162,7 @@ class _HomePageSupervisorState extends State<HomeSupervisorPage> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => AddParking()),
+                    MaterialPageRoute(builder: (context) => const AddParking()),
                   );
                 },
                   child:Stack(

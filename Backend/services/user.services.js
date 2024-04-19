@@ -59,25 +59,5 @@ class UserService{
 
   
 
-  // UserService.js
-
-
-  
-
-
-  
-  
-   
-  
-   
-  // user.controller.js
-
-// Importer le service utilisateur
-
-
-
-
-  
-
 
 module.exports = UserService;

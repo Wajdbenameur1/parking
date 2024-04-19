@@ -171,13 +171,13 @@ class _AddAdminState extends State<AddAdmin> {
                   DataCell(
                     Text(
                       truncatedId,
-                      style: TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                     ),
                   ),
                   DataCell(
                     Text(
                       data['email'],
-                      style: TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                     ),
                   ),
                   DataCell(

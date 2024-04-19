@@ -21,7 +21,8 @@ class AddNewPark extends StatefulWidget {
 class _AddNewParkState extends State<AddNewPark> {
     final _formKey = GlobalKey<FormState>();
     TextEditingController nameController = TextEditingController();
-    TextEditingController addressController = TextEditingController();
+    TextEditingController longitudeController = TextEditingController();
+    TextEditingController latitudeController = TextEditingController();
     TextEditingController placesController = TextEditingController();
     TextEditingController pricesController = TextEditingController();
     TextEditingController descriptionController = TextEditingController();
@@ -74,7 +75,8 @@ class _AddNewParkState extends State<AddNewPark> {
       // Créer un objet contenant les données du formulaire
       final data = {
         'name': nameController.text,
-        'address': addressController.text,
+        'longitude': longitudeController.text,
+        'latitude': latitudeController.text,
         'places': int.parse(placesController.text),
         'price': double.parse(pricesController.text),
         'description': descriptionController.text,
@@ -193,8 +195,23 @@ class _AddNewParkState extends State<AddNewPark> {
             keyboardType: TextInputType.text,
             height: 20,
             width:400,
-            controller: addressController,
-            hintText: 'Parking Address',
+            controller: longitudeController,
+            hintText: 'Enter Longitude',
+            obscureText: false,
+            validator: (value) {
+            if (value == null || value.isEmpty) {
+            return 'Please enter parking Address';
+            }
+              return null;
+            },
+          ),
+          const SizedBox(height: 10,),
+          MyTextField(
+            keyboardType: TextInputType.text,
+            height: 20,
+            width:400,
+            controller: latitudeController,
+            hintText: 'Enter Latitude',
             obscureText: false,
             validator: (value) {
             if (value == null || value.isEmpty) {

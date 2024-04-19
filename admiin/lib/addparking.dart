@@ -1,12 +1,12 @@
-// ignore_for_file: avoid_print, use_build_context_synchronously
+// ignore_for_file: avoid_print
 
 import 'dart:convert';
 import 'package:admiin/add_admin_page.dart';
+import 'package:admiin/add_supervior_page.dart';
 import 'package:admiin/config.dart';
-import 'package:admiin/home_supervisor.dart';
+import 'package:admiin/homesa_page.dart';
 import 'package:admiin/modifyparking.dart';
 import 'package:admiin/profilepage.dart';
-import 'package:admiin/supervisorsee.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:admiin/addnewpark.dart';
@@ -89,7 +89,7 @@ class _AddParkingState extends State<AddParking> {
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             Row(
               children: [
                 GestureDetector(
@@ -108,7 +108,7 @@ class _AddParkingState extends State<AddParking> {
                 ),
               ],
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: TextField(
@@ -119,7 +119,7 @@ class _AddParkingState extends State<AddParking> {
                 },
                 decoration: InputDecoration(
                   hintText: 'Search',
-                  hintStyle: TextStyle(color: Colors.grey),
+                  hintStyle: const TextStyle(color: Colors.grey),
                   prefixIcon: const Icon(Icons.search, color: Colors.grey),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.0),
@@ -212,8 +212,8 @@ class _AddParkingState extends State<AddParking> {
                                 DataCell(Text(parking.places.toString(),
                                     style: const TextStyle(
                                         color: Colors.white, fontSize: 11))),
-                                DataCell(Text('')),
-                                DataCell(Text('')),
+                                const DataCell(Text('')),
+                                const DataCell(Text('')),
                                 DataCell(
                                   GestureDetector(
                                     onTap: () {
@@ -247,21 +247,21 @@ class _AddParkingState extends State<AddParking> {
                                      onPressed: () {
                                        Navigator.of(context).pop(); // Fermer la boîte de dialogue
                                       },
-                                     child: Text("Cancel"),
+                                     child: const Text("Cancel"),
                                      ),
                                     TextButton(
                                       onPressed: () async {
                                       Navigator.of(context).pop(); 
                                        await deleteParking(parking); 
                                        },
-                                      child: Text("Delete"),
+                                      child: const Text("Delete"),
                                    ),
                                      ],
                                    );
                                      },
                                    );
                                  },
-                                 child: Text('Delete',),
+                                 child: const Text('Delete',),
                                 ),
                                 ),
 
@@ -283,7 +283,7 @@ class _AddParkingState extends State<AddParking> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => AddNewPark(),
+                        builder: (context) => const AddNewPark(),
                       ),
                     );
                   },
@@ -337,7 +337,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => HomeSupervisorPage()),
+                  MaterialPageRoute(builder: (context) => const HomePage()),
                 );
               },
             ),
@@ -357,7 +357,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AddParking()),
+                  MaterialPageRoute(builder: (context) => const AddParking()),
                 );
               },
             ),
@@ -377,7 +377,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AddAdminPage()),
+                  MaterialPageRoute(builder: (context) => const AddAdminPage()),
                 );
               },
             ),
@@ -397,7 +397,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => SupervisorSeePage()),
+                  MaterialPageRoute(builder: (context) => const AddSupervisorPage()),
                 );
               },
             ),
@@ -417,7 +417,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => Dashboard()),
+                  MaterialPageRoute(builder: (context) => const Dashboard()),
                 );
               },
             ),
@@ -458,7 +458,7 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => LoginPage()),
+                  MaterialPageRoute(builder: (context) => const LoginPage()),
                 );
               },
             ),

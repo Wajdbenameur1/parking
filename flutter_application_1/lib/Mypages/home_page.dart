@@ -1,20 +1,28 @@
-// ignore_for_file: unnecessary_null_comparison, avoid_print
+// ignore_for_file: avoid_print, no_leading_underscores_for_local_identifiers
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/account_page.dart';
+import 'package:flutter_application_1/Mypages/config.dart';
 import 'package:flutter_application_1/Mypages/configuration.dart';
-import 'package:flutter_application_1/Mypages/navigation.dart';
+import 'package:flutter_application_1/Mypages/description.dart';
+import 'package:flutter_application_1/Mypages/nearbyparks.dart';
 import 'package:flutter_application_1/Mypages/ticket_page.dart';
-import 'package:flutter_application_1/components/latestplaces.dart';
-import 'package:flutter_application_1/components/nearyou.dart';
-import 'package:flutter_application_1/components/searchfield.dart';
+import 'package:flutter_application_1/components/LatestPlaces.dart';
+import 'package:flutter_application_1/components/nearYou.dart';
+import 'package:flutter_application_1/components/searchField.dart';
+import 'package:flutter_application_1/network_utils.dart';
+import 'package:http/http.dart' as http;
 import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:location/location.dart';
+import 'dart:convert';
 
 class HomePage extends StatefulWidget {
   final dynamic token;
+  final String? parkingId;
 
   const HomePage({
     Key? key,
     required this.token,
+    this.parkingId,
   }) : super(key: key);
 
   @override
@@ -22,9 +30,12 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late String email;
-  late String username;
-  late String userId;
+  late String email = '';
+  late String username = '';
+  late String userId = '';
+  late List<dynamic> nearbyParkings = [];
+  late List<dynamic> latestParkings = [];
+
   @override
   void initState() {
     super.initState();
@@ -35,14 +46,95 @@ class _HomePageState extends State<HomePage> {
         username = jwtDecodedToken['username'];
         userId = jwtDecodedToken['_id'];
         print(userId);
-        print('Type of _id from token: ${userId.runtimeType}'); // Vérifiez le type de _id
+        print('Type of _id from token: ${userId.runtimeType}');
       } else {
-        // Gérer le cas où l'email n'est pas présent dans le token ou le token n'est pas décodé avec succès
         print('Email not found in token');
       }
     } else {
-      // Gérer le cas où le token est null
       print('Token is null');
+    }
+    fetchNearbyParkings();
+    fetchLatestVisitedParkings();
+  }
+
+  Future<void> fetchNearbyParkings() async {
+    try {
+      Location location = Location();
+      bool _serviceEnabled;
+      PermissionStatus _permissionGranted;
+      LocationData _locationData;
+
+      _serviceEnabled = await location.serviceEnabled();
+      if (!_serviceEnabled) {
+        _serviceEnabled = await location.requestService();
+        if (!_serviceEnabled) {
+          return;
+        }
+      }
+
+      _permissionGranted = await location.hasPermission();
+      if (_permissionGranted == PermissionStatus.denied) {
+        _permissionGranted = await location.requestPermission();
+        if (_permissionGranted != PermissionStatus.granted) {
+          return;
+        }
+      }
+
+      _locationData = await location.getLocation();
+      double? userLatitude = _locationData.latitude;
+      double? userLongitude = _locationData.longitude;
+      print('Latitude: $userLatitude, Longitude: $userLongitude');
+      /*  final localIpAddress = await getLocalIpAddress();
+      final apiUrl =
+          Uri.parse('http://$localIpAddress:3000/parking/getParkingsNearby')
+              .replace(queryParameters: {
+        'lat': userLatitude.toString(),
+        'lng': userLongitude.toString(),
+      });*/
+      final apiUrl = Uri.parse('${localhost}parking/getParkingsNearby')
+          .replace(queryParameters: {
+        'lat': userLatitude.toString(),
+        'lng': userLongitude.toString(),
+      });
+      final response = await http.get(apiUrl);
+      if (response.statusCode == 200) {
+        final List<dynamic> data = json.decode(response.body);
+        setState(() {
+          nearbyParkings = data;
+        });
+      } else {
+        print('Failed to load nearby parkings');
+      }
+    } catch (error) {
+      print('Error fetching nearby parkings: $error');
+    }
+  }
+
+  Future<void> fetchLatestVisitedParkings() async {
+    try {
+      /*  final localIpAddress = await getLocalIpAddress();
+      final apiUrl = Uri.parse(
+          'http://$localIpAddress:3000/parkingV/latestVisited?userId=$userId');
+      final response = await http.get(apiUrl);*/
+      final apiUrl =
+          Uri.parse('${localhost}parkingV/latestVisited?userId=$userId');
+      final response = await http.get(apiUrl);
+      if (response.statusCode == 200) {
+        print('API Response: ${response.body}');
+        final data = json.decode(response.body);
+        if (data is List) {
+          setState(() {
+            latestParkings = data;
+          });
+        } else {
+          print('Error parsing latest visited parkings');
+        }
+      } else {
+        print(
+            'Failed to fetch latest visited parkings. Status code: ${response.statusCode}');
+      }
+    } catch (error) {
+      print('Error fetching latest visited parkings: $error');
     }
   }
 
@@ -60,179 +152,221 @@ class _HomePageState extends State<HomePage> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10.0),
                 child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 25),
-                      Align(
-                        alignment: Alignment.topRight,
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => MyAccountPage(
-                                    email: email,
-                                    username: username,
-                                    userId: userId),
-                              ),
-                            );
-                          },
-                          child: Container(
-                            width: 50,
-                            height: 50,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color.fromRGBO(51, 81, 69, 1),
-                            ),
-                            child: const Icon(
-                              Icons.person,
-                              size: 40,
-                              color: Colors.white,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => MyAccountPage(
+                              email: email,
+                              username: username,
+                              userId: userId,
                             ),
                           ),
+                        );
+                      },
+                      child: Container(
+                        width: 50,
+                        height: 50,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color.fromRGBO(51, 81, 69, 1),
+                        ),
+                        child: const Icon(
+                          Icons.person,
+                          size: 40,
+                          color: Colors.white,
                         ),
                       ),
-                      SizedBox(height: height * 0.03),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: width),
-                        child: const SearchField(
-                          hintText: 'Search..',
-                          obscureText: false,
-                        ),
+                    ),
+                    SizedBox(height: height * 0.03),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: width),
+                      child: const SearchField(
+                        hintText: 'Search..',
+                        obscureText: false,
                       ),
-                      SizedBox(height: height * 0.03),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: width * 0.4),
-                            child: Padding(
-                              padding: EdgeInsets.only(top: height * 0.01),
-                              child: const Text(
-                                'Near You',
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                    ),
+                    SizedBox(height: height * 0.03),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: width * 0.4),
+                          child: Padding(
+                            padding: EdgeInsets.only(top: height * 0.01),
+                            child: const Text(
+                              'Near You',
+                              style: TextStyle(
+                                fontSize: 22,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
-                          const Text(
-                            'See all',
-                            style: TextStyle(
-                              color: Color.fromRGBO(255, 205, 41, 1),
-                            ),
+                        ),
+                        const Text(
+                          'See all',
+                          style: TextStyle(
+                            color: Color.fromRGBO(255, 205, 41, 1),
                           ),
-                        ],
-                      ),
-                      SizedBox(height: height * 0.02),
-                      SingleChildScrollView(
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 10,),
+                    SizedBox(
+                      height: height * 0.15,
+                      child: ListView.builder(
                         scrollDirection: Axis.horizontal,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: height * 0.15),
-                          child: const Row(
-                            children: [
-                              NearYouCard(
-                                parkingName: 'parking name',
-                                address: 'address',
-                                money: 'money',
-                                distance: 'distance',
-                              ),
-                              NearYouCard(
-                                parkingName: 'parking name',
-                                address: 'address',
-                                money: 'money',
-                                distance: 'distance',
-                              ),
-                              NearYouCard(
-                                parkingName: 'parking name',
-                                address: 'address',
-                                money: 'money',
-                                distance: 'distance',
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: height * 0.03),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: width * 0.4),
-                            child: Padding(
-                              padding: EdgeInsets.only(top: height * 0.01),
-                              child: const Text(
-                                'Latest Places',
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
+                        itemCount: nearbyParkings.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final parking = nearbyParkings[index];
+                          // Ensure the input strings are not null or empty
+                          String? longitudeStr =
+                              parking['longitude'] as String?;
+                          String? latitudeStr = parking['latitude'] as String?;
+                          if (longitudeStr == null ||
+                              longitudeStr.isEmpty ||
+                              latitudeStr == null ||
+                              latitudeStr.isEmpty) {
+                            // Handle the case where longitude or latitude is null or empty
+                            // For example, you might want to skip this item or show an error message
+                            return const SizedBox
+                                .shrink(); // Return an empty widget if the data is invalid
+                          }
+
+                          // Now, parse the strings to doubles
+                          double longitude = double.parse(longitudeStr);
+                          double latitude = double.parse(latitudeStr);
+
+                          String distance = parking['distance'].toString();
+                          String imageURL = parking['imageURL'] ??
+                              'https://via.placeholder.com/200';
+                          double price =
+                              double.tryParse(parking['price'].toString()) ?? 0;
+
+                          return GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => DescriptionPage(
+                                    parkingId: parking['_id']
+                                        .toString(), // Assuming parking has an _id field
+                                    latitude: latitude,
+                                    longitude: longitude,
+                                    userId: userId,
+                                  ),
                                 ),
-                              ),
+                              );
+                            },
+                            child: NearYouCard(
+                              parkingName: parking['name'],
+                              longitude: longitude,
+                              latitude: latitude,
+                              distance: distance,
+                              imageURL: imageURL,
+                              price: price,
                             ),
-                          ),
-                          const Text(
-                            'See all',
-                            style: TextStyle(
-                              color: Color.fromRGBO(255, 205, 41, 1),
-                            ),
-                          ),
-                        ],
+                          );
+                        },
                       ),
-                      SizedBox(height: height * 0.02),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: height * 0.01),
-                          child: const Row(
-                            children: [
-                              LatestPlacesCard(
-                                parkingName: 'parkingName',
-                                address: 'address',
-                                money: 'money',
-                                distance: 'distance',
+                    ),
+                    SizedBox(height: height * 0.03),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: width * 0.4),
+                          child: Padding(
+                            padding: EdgeInsets.only(top: height * 0.01),
+                            child: const Text(
+                              'Latest Places',
+                              style: TextStyle(
+                                fontSize: 22,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
                               ),
-                              LatestPlacesCard(
-                                parkingName: 'parking name',
-                                address: 'address',
-                                money: 'money',
-                                distance: 'distance',
-                              ),
-                              LatestPlacesCard(
-                                parkingName: 'parking name',
-                                address: 'address',
-                                money: 'money',
-                                distance: 'distance',
-                              ),
-                            ],
+                            ),
                           ),
                         ),
+                        const Text(
+                          'See all',
+                          style: TextStyle(
+                            color: Color.fromRGBO(255, 205, 41, 1),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 10,),
+                    SizedBox(
+                      height: height * 0.3,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: latestParkings.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final place = latestParkings[index];
+                          double? longitude = double.tryParse(
+                              place['parkingId']['longitude'] as String? ?? '');
+                          double? latitude = double.tryParse(
+                              place['parkingId']['latitude'] as String? ?? '');
+                          print(
+                              'longitude:${place['parkingId']['longitude']},latitude:${place['parkingId']['latitude']}');
+                          if (longitude == null || latitude == null) {
+                            print(
+                                'Failed to parse longitude or latitude for parking ID: ${place['parkingId']['_id']}');
+                            return const SizedBox
+                                .shrink(); // Return an empty widget if parsing fails
+                          }
+
+                          String parkingName = place['parkingId']['name'] ?? '';
+                          String parkingI =
+                              place['parkingId']['_id'].toString();
+                          return GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => DescriptionPage(
+                                    parkingId: parkingI,
+                                    latitude: latitude,
+                                    longitude: longitude,
+                                    userId: userId,
+                                  ),
+                                ),
+                              );
+                            },
+                            child: LatestPlacesCard(
+                              parkingName: parkingName,
+                              longitude: longitude,
+                              latitude: latitude,
+                              imageURL: place['parkingId']['imageURL'],
+                            ),
+                          );
+                        },
                       ),
-                    ]),
+                    ),
+                  ],
+                ),
               ),
             );
           },
         ),
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(
-            bottom: 20.0,
-            right: 20.0,
-            left: 20.0), // Adjust the padding as needed
+        padding: const EdgeInsets.only(bottom: 20.0, right: 20.0, left: 20.0),
         child: buildBottomNavigationBar(context, widget.token),
       ),
     );
   }
 
   Widget buildBottomNavigationBar(BuildContext context, dynamic token) {
-    // Get the screen width
     double screenWidth = MediaQuery.of(context).size.width;
-
     return Container(
-      width: screenWidth, // Set the width to match the screen width
-      height: 70, // Adjust the height as needed
+      width: screenWidth,
+      height: 70,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         color: const Color.fromRGBO(51, 81, 69, 1),
@@ -240,57 +374,49 @@ class _HomePageState extends State<HomePage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => HomePage(token: token),
-                  ),
-                );
-              },
-              child: const Icon(Icons.home, color: Colors.white, size: 40),
-            ),
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => HomePage(token: token),
+                ),
+              );
+            },
+            child: const Icon(Icons.home, color: Colors.white, size: 40),
           ),
-          Expanded(
-            child: GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>  const NavigationPage(),
-                  ),
-                );
-              },
-              child: Image.asset('lib/images/location.png', height: 33),
-            ),
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => NearbyParksPage(userId: userId),
+                ),
+              );
+            },
+            child: Image.asset('lib/images/location.png', height: 33),
           ),
-          Expanded(
-            child: GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => MyTicketPage(token: token),
-                  ),
-                );
-              },
-              child: Image.asset('lib/images/ticket.png', height: 33),
-            ),
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => MyTicketPage(token: token),
+                ),
+              );
+            },
+            child: Image.asset('lib/images/ticket.png', height: 33),
           ),
-          Expanded(
-            child: GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ConfigurationPage(token: token),
-                  ),
-                );
-              },
-              child: Image.asset('lib/images/configuration.png', height: 33),
-            ),
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ConfigurationPage(token: token),
+                ),
+              );
+            },
+            child: Image.asset('lib/images/configuration.png', height: 33),
           ),
         ],
       ),

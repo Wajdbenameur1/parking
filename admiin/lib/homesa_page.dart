@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_const_constructors
+
 import 'package:admiin/GestionLicense.dart';
 import 'package:admiin/admin.dart';
 import 'package:admiin/supervisor.dart';

@@ -1,36 +1,65 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/description.dart';
+// ignore_for_file: library_private_types_in_public_api
 
-class NearYouCard extends StatelessWidget {
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:geocoding/geocoding.dart';
+
+class NearYouCard extends StatefulWidget {
   const NearYouCard({
     Key? key,
     required this.parkingName,
-    required this.address,
-    required this.money,
+    required this.longitude,
+    required this.latitude,
     required this.distance,
-     // New property for destination
+    required this.price,
+    required this.imageURL,
   }) : super(key: key);
 
   final String parkingName;
-  final String address;
-  final String money;
+  final double longitude;
+  final double latitude;
   final String distance;
+  final double price;
+  final String? imageURL;
 
+  @override
+  _NearYouCardState createState() => _NearYouCardState();
+}
+
+class _NearYouCardState extends State<NearYouCard> {
+  String get displayImageURL =>
+      widget.imageURL ?? 'https://via.placeholder.com/200';
+  String address = '';
+
+  @override
+  void initState() {
+    super.initState();
+    getAddressFromCoordinates();
+  }
+
+   Future<void> getAddressFromCoordinates() async {
+    try {
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        widget.latitude,
+        widget.longitude,
+      );
+      if (placemarks.isNotEmpty) {
+        setState(() {
+          // Concatenate address components to form a full address
+          address = '${placemarks[0].subLocality ?? ''}, ${placemarks[0].locality ?? ''}, ${placemarks[0].postalCode ?? ''}, ${placemarks[0].country ?? ''}';
+        });
+      }
+    } catch (e) {
+      print('Error getting address: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        // Navigate to the destination when tapped
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const DescriptionPage()),
-        );
-      },
-      child: Padding(
+    return  Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Container(
-          width: MediaQuery.of(context).size.width * 0.9, // Adjusted width based on screen size
+          width: MediaQuery.of(context).size.width * 0.9,
           height: 160,
           decoration: BoxDecoration(
             color: const Color.fromRGBO(51, 81, 65, 1),
@@ -39,12 +68,15 @@ class NearYouCard extends StatelessWidget {
           child: Row(
             children: [
               SizedBox(
-                width: MediaQuery.of(context).size.width * 0.3, // Adjusted width based on screen size
-                child: const Icon(
-                  Icons.image,
-                  color: Colors.white,
-                  size: 120,
+                width: MediaQuery.of(context).size.width * 0.3,
+                child: ClipRRect(
+        borderRadius: BorderRadius.circular(10), // Adjust the radius as needed
+        child: Image.network(
+              
+                  displayImageURL,
+                  fit: BoxFit.cover,
                 ),
+              ),
               ),
               const SizedBox(width: 20),
               Expanded(
@@ -53,7 +85,7 @@ class NearYouCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      parkingName,
+                      widget.parkingName,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
@@ -74,7 +106,7 @@ class NearYouCard extends StatelessWidget {
                         Image.asset('lib/images/money.png', width: 20),
                         const SizedBox(width: 5),
                         Text(
-                          money,
+                          widget.price.toStringAsFixed(2), // Display price with 2 decimal places
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 14,
@@ -84,7 +116,7 @@ class NearYouCard extends StatelessWidget {
                         Image.asset('lib/images/track.png', width: 22),
                         const SizedBox(width: 4),
                         Text(
-                          distance,
+                         double.parse(widget.distance).toStringAsFixed(2),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 14,
@@ -98,7 +130,7 @@ class NearYouCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      
     );
   }
 }
