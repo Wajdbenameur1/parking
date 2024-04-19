@@ -1,7 +1,9 @@
+// ignore_for_file: avoid_print
+
 import 'package:admiin/adminsee.dart';
+import 'package:admiin/chat.dart';
 import 'package:admiin/dashboard.dart';
 import 'package:admiin/supervisora.dart';
-import 'package:admiin/update.dart';
 import 'package:flutter/material.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 
@@ -118,7 +120,7 @@ class _HomeaPageState extends State<HomeaPage> {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => Dashboard()),
+                        MaterialPageRoute(builder: (context) => const Dashboard()),
                       );
                     },
                     child: Stack(
@@ -179,7 +181,7 @@ class _HomeaPageState extends State<HomeaPage> {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => Updatepage()),
+                        MaterialPageRoute(builder: (context) => ChatPageAdmin()),
                       );
                     },
                     child: Stack(

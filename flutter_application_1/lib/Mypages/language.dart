@@ -1,3 +1,5 @@
+// ignore_for_file: must_be_immutable
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/contact_service.dart';
 import 'package:flutter_application_1/Mypages/notification.dart';
@@ -8,8 +10,10 @@ import 'package:flutter_application_1/Mypages/review.dart';
 import 'package:flutter_application_1/components/searchfield.dart';
 
 class LanguagePage extends StatefulWidget {
+  final dynamic token;
   const LanguagePage({
     Key? key,
+    required this.token,
   }) : super(key: key);
 
   @override
@@ -17,8 +21,6 @@ class LanguagePage extends StatefulWidget {
 }
 
 class _LanguagePageState extends State<LanguagePage> {
-  late String email;
-
   @override
   void initState() {
     super.initState();
@@ -108,8 +110,7 @@ class _LanguagePageState extends State<LanguagePage> {
                       // Navigate to the Notifications screen
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                            builder: (context) => const LanguagePage()),
+                        MaterialPageRoute(builder: (context) => LanguagePage(token: widget.token,)),
                       );
                     },
                   ),
@@ -131,8 +132,7 @@ class _LanguagePageState extends State<LanguagePage> {
                       // Navigate to the Notifications screen
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                            builder: (context) => const QuestionPage()),
+                        MaterialPageRoute(builder: (context) => ChatPage(token: widget.token,)),
                       );
                     },
                   ),
@@ -195,8 +195,7 @@ class _LanguagePageState extends State<LanguagePage> {
                       // Navigate to the Notifications screen
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                            builder: (context) => const QuestionPage()),
+                        MaterialPageRoute(builder: (context) => ChatPage(token: widget.token,)),
                       );
                     },
                   ),
@@ -294,7 +293,8 @@ Widget _buildPopupMessage(BuildContext context) {
       Center(
         child: Container(
           width: MediaQuery.of(context).size.width * 0.8,
-          height: MediaQuery.of(context).size.height * 0.2, // Adjust height as needed
+          height: MediaQuery.of(context).size.height *
+              0.2, // Adjust height as needed
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),

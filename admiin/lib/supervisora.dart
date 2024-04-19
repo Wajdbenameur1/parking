@@ -168,7 +168,7 @@ class _SupervisoraPageState extends State<SupervisoraPage> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => Chatpage(),
+                    builder: (context) => ChatPageAdmin(),
                   ),
                 );
               },

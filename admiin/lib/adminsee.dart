@@ -143,7 +143,7 @@ class _AddAdminaState extends State<AddAdmina> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => Chatpage(),
+                    builder: (context) => ChatPageAdmin(),
                   ),
                 );
               },

@@ -9,7 +9,6 @@ import 'package:flutter_application_1/Mypages/review.dart';
 import 'package:flutter_application_1/Mypages/terms.dart';
 import 'package:flutter_application_1/Mypages/ticket_page.dart';
 import 'package:flutter_application_1/components/searchfield.dart';
-import 'package:jwt_decoder/jwt_decoder.dart';
 
 class ConfigurationPage extends StatefulWidget {
   final dynamic token;
@@ -23,14 +22,12 @@ class ConfigurationPage extends StatefulWidget {
 }
 
 class _ConfigurationPageState extends State<ConfigurationPage> {
-  late String email;
+  late String username;
 
   @override
   void initState() {
     super.initState();
-    Map<String, dynamic> jwtDecodedToken = JwtDecoder.decode(widget.token);
-
-    email = jwtDecodedToken['email'] ?? 'default@email.com';
+    
 
   }
 
@@ -108,7 +105,7 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => const LanguagePage()),
+                                builder: (context) => LanguagePage(token: widget.token,)),
                           );
                         },
                       ),
@@ -131,7 +128,7 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => const QuestionPage()),
+                                builder: (context) => ChatPage(token: widget.token,)),
                           );
                         },
                       ),
