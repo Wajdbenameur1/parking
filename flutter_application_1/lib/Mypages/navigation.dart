@@ -1,8 +1,8 @@
-// ignore_for_file: avoid_print
-
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/location_service.dart';
+import 'package:flutter_application_1/Mypages/map_screen.dart';
+import 'package:flutter_application_1/Mypages/nearbyparks.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:location/location.dart' as location;
 
@@ -18,8 +18,6 @@ class _NavigationPageState extends State<NavigationPage> {
   LatLng? _currentP;
   Completer<GoogleMapController>? _mapControllerCompleter;
 
-  final TextEditingController _searchController = TextEditingController();
-
   @override
   void initState() {
     super.initState();
@@ -31,54 +29,143 @@ class _NavigationPageState extends State<NavigationPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Navigation Page'),
+        title: const Text(
+          'Navigation Page',
+          style: TextStyle(color: Colors.white),
+        ),
+        backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Column(
+      body: Stack(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: TextFormField(
-                    controller: _searchController,
-                    textCapitalization: TextCapitalization.words,
-                    decoration:
-                        const InputDecoration(hintText: 'Search by city'),
-                    onChanged: (value) {
-                      print(value);
-                    }),
-              ),
-              IconButton(
-                onPressed: () async {
-                  var place = await LocationService()
-                      .getPlaceId(_searchController.text);
-                  _goToPlace(place as Map<String, dynamic>);
-                },
-                icon: const Icon(Icons.search),
-              )
-            ],
-          ),
-          Expanded(
-            child: _currentP == null
-                ? const Center(
-                    child: CircularProgressIndicator(),
-                  )
-                : GoogleMap(
-                    initialCameraPosition:
-                        CameraPosition(target: _currentP!, zoom: 13),
-                    onMapCreated: (GoogleMapController controller) {
-                      if (!_mapControllerCompleter!.isCompleted) {
-                        _mapControllerCompleter!.complete(controller);
-                      }
-                    },
-                    markers: {
-                      Marker(
-                        markerId: const MarkerId("_currentLocation"),
-                        icon: BitmapDescriptor.defaultMarkerWithHue(
-                            BitmapDescriptor.hueBlue),
-                        position: _currentP!,
-                      ),
-                    },
+          GoogleMap(
+            initialCameraPosition: _currentP != null
+                ? CameraPosition(target: _currentP!, zoom: 13)
+                : const CameraPosition(
+                    target: LatLng(0, 0),
+                    zoom: 1,
                   ),
+            onMapCreated: (GoogleMapController controller) {
+              if (!_mapControllerCompleter!.isCompleted) {
+                _mapControllerCompleter!.complete(controller);
+              }
+            },
+            onTap: (LatLng latLng) {
+              setState(() {});
+            },
+          ),
+          DraggableScrollableSheet(
+            initialChildSize: 0.3,
+            minChildSize: 0.15,
+            maxChildSize: 0.3,
+            builder: (BuildContext context, ScrollController scrollController) {
+              return Container(
+                decoration: const BoxDecoration(
+                  color: Color.fromRGBO(30, 53, 47, 1),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        controller: scrollController,
+                        children: [
+                          const SizedBox(
+                            height: 40,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                                bottom: 10.0,
+                                left: 10.0,
+                                right: 10.0), // Add space between buttons
+                            child: Container(
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                    color: const Color.fromRGBO(
+                                        255, 205, 41, 1)), // Set border color
+                                borderRadius: BorderRadius.circular(
+                                    8), // Set border radius
+                              ),
+                              child: ListTile(
+                                leading: const Icon(Icons.location_on,
+                                    color: Color.fromRGBO(255, 205, 41, 1)),
+                                title: const Text(
+                                  'Enter Destination',
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold),
+                                ),
+                                subtitle: Text(
+                                  'Search for a destination and find parking spots nearby',
+                                  style: TextStyle(
+                                      color: Colors.white.withOpacity(0.5)),
+                                ),
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (context) => const MapScreen(
+                                              userId: 'userId',
+                                            )),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                                bottom: 10.0,
+                                left: 10.0,
+                                right: 10.0), // Add space between buttons
+
+                            child: Container(
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                    color: const Color.fromRGBO(
+                                        255, 205, 41, 1)), // Set border color
+                                borderRadius: BorderRadius.circular(
+                                    8), // Set border radius
+                              ),
+                              child: ListTile(
+                                leading: const Icon(Icons.local_parking,
+                                    color: Color.fromRGBO(255, 205, 41, 1)),
+                                title: const Text(
+                                  'Find parking near me',
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold),
+                                ),
+                                subtitle: Text(
+                                  'Search for parking spots nearby',
+                                  style: TextStyle(
+                                      color: Colors.white.withOpacity(0.5)),
+                                ),
+                                tileColor: const Color.fromRGBO(51, 81, 65, 1),
+                                onTap: () {
+                                  print("navigating to nearbyparks interface");
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const NearbyParksPage(
+                                              userId: 'userId'),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -123,16 +210,4 @@ class _NavigationPageState extends State<NavigationPage> {
       }
     });
   }
-
-  Future<void> _goToPlace(Map<String, dynamic> place) async {
- final double lat = place['geometry']['location']['lat'];
- final double lng = place['geometry']['location']['lng'];
-
- // Use _mapControllerCompleter instead of _controller
- final GoogleMapController controller = await _mapControllerCompleter!.future;
- controller.animateCamera(CameraUpdate.newCameraPosition(
-    CameraPosition(target: LatLng(lat, lng), zoom: 12),
- ));
-}
-
 }

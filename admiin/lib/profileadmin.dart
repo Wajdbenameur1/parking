@@ -209,7 +209,7 @@ class _VerifyFreeLicenseaPageState extends State<VerifyFreeLicenseaPage> {
                                 // Action à effectuer lors du clic sur le bouton
                               },
                               style: ElevatedButton.styleFrom(
-                                primary: Colors
+                                backgroundColor: Colors
                                     .yellow, // Changer la couleur du bouton
                               ),
                               child: const Text(
