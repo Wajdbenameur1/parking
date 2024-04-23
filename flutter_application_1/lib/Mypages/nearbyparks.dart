@@ -31,7 +31,7 @@ class _NearbyParksPageState extends State<NearbyParksPage> {
   @override
   void initState() {
     super.initState();
-    _requestLocationPermission();
+    _getUserLocation();
   }
 
   Future<void> _getNearbyParks(double lat, double lng) async {
@@ -39,8 +39,7 @@ class _NearbyParksPageState extends State<NearbyParksPage> {
     final apiUrl =
         'http://$localIpAddress:3000/parking/getParkingsNearby?lat=$lat&lng=$lng';
     final response = await http.get(Uri.parse(apiUrl));*/
-final apiUrl =
-        '${localhost}parking/getParkingsNearby?lat=$lat&lng=$lng';
+    final apiUrl = '${localhost}parking/getParkingsNearby?lat=$lat&lng=$lng';
     final response = await http.get(Uri.parse(apiUrl));
     if (response.statusCode == 200) {
       setState(() {
@@ -59,17 +58,6 @@ final apiUrl =
       currentPosition = position;
     });
     _getNearbyParks(position.latitude, position.longitude);
-  }
-
-  Future<void> _requestLocationPermission() async {
-    var status = await Permission.location.request();
-    if (status.isGranted) {
-      _getUserLocation();
-    } else {
-      // Handle the scenario when permission is denied by the user
-      // You can display a dialog or message to inform the user
-      // that the app requires location permission to function properly.
-    }
   }
 
   void _showParkingDetails(Map<String, dynamic>? parking) async {
@@ -142,8 +130,8 @@ final apiUrl =
                                   color: Colors.white,
                                 ),
                               ),
-                              Spacer(), // Add a spacer to push the navigation icon to the right
-                              ElevatedButton.icon(
+                              const Spacer(), // Add a spacer to push the navigation icon to the right
+                              ElevatedButton(
                                 onPressed: () {
                                   final String? parkingId = parking['_id'];
                                   final double latitude =
@@ -172,7 +160,13 @@ final apiUrl =
                                     );
                                   }
                                 },
-                                icon: Container(
+                              
+                                style: ElevatedButton.styleFrom(
+                                  foregroundColor: Color.fromRGBO(51, 81, 69, 1),
+                                  backgroundColor: Color.fromRGBO(255, 205, 41, 1),
+                                  shape: const CircleBorder(),
+                                ),
+                                child:  Container(
                                   width:
                                       48, // Adjust the width of the container
                                   height:
@@ -183,16 +177,10 @@ final apiUrl =
                                     Icons.directions,
                                   ),
                                 ),
-                                label: Text(''),
-                                style: ElevatedButton.styleFrom(
-                                  foregroundColor: Colors.blue,
-                                  backgroundColor: Colors.white,
-                                  shape: const CircleBorder(),
-                                ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 5),
                           Text(
                             address,
                             style: const TextStyle(
@@ -230,12 +218,16 @@ final apiUrl =
                                     );
                                   }
                                 },
-                                child: const Text(
-                                  'View Details',
-                                  style: TextStyle(
-                                      color:
-                                          const Color.fromRGBO(30, 53, 47, 1)),
-                                ),
+                                style: ElevatedButton.styleFrom(
+                                    backgroundColor:
+                                        const Color.fromRGBO(51, 81, 69, 1),
+                                    side: const BorderSide(
+                                        color:
+                                            Color.fromRGBO(255, 205, 41, 1))),
+                                child: const Text('View Details',
+                                    style: TextStyle(
+                                      color: Color.fromRGBO(255, 205, 41, 1),
+                                    )),
                               ),
                             ],
                           ),
@@ -254,6 +246,7 @@ final apiUrl =
 
   @override
   Widget build(BuildContext context) {
+    print("opening nearbyparks page");
     return Scaffold(
       appBar: AppBar(
         backgroundColor: const Color.fromRGBO(51, 81, 65, 1),
@@ -288,7 +281,7 @@ final apiUrl =
                       currentPosition!.latitude,
                       currentPosition!.longitude,
                     ),
-                    infoWindow: InfoWindow(title: "Your Location"),
+                    infoWindow: const InfoWindow(title: "Your Location"),
                     icon: BitmapDescriptor.defaultMarkerWithHue(0.0),
                   ),
                   ...parkings.map((parking) {

@@ -1,4 +1,4 @@
-// ignore_for_file: avoid_print
+// ignore_for_file: avoid_print, unused_import
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/config.dart';
@@ -26,7 +26,6 @@ class _VehicleListPageState extends State<VehicleList> {
 
   Future<void> fetchUserVehicles() async {
     try {
-      final localIpAddress = await getLocalIpAddress();
 
       /*  final response = await http.get(
         Uri.parse('http://$localIpAddress:3000/get-vehicle?userId=${widget.userId}'),

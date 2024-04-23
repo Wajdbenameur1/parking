@@ -4,12 +4,12 @@ import 'package:flutter_application_1/Mypages/account_page.dart';
 import 'package:flutter_application_1/Mypages/config.dart';
 import 'package:flutter_application_1/Mypages/configuration.dart';
 import 'package:flutter_application_1/Mypages/description.dart';
-import 'package:flutter_application_1/Mypages/nearbyparks.dart';
+import 'package:flutter_application_1/Mypages/map_screen.dart';
+import 'package:flutter_application_1/Mypages/navigation.dart';
 import 'package:flutter_application_1/Mypages/ticket_page.dart';
 import 'package:flutter_application_1/components/LatestPlaces.dart';
 import 'package:flutter_application_1/components/nearYou.dart';
 import 'package:flutter_application_1/components/searchField.dart';
-import 'package:flutter_application_1/network_utils.dart';
 import 'package:http/http.dart' as http;
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:location/location.dart';
@@ -41,7 +41,7 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     if (widget.token != null) {
       Map<String, dynamic>? jwtDecodedToken = JwtDecoder.decode(widget.token);
-      if (jwtDecodedToken != null && jwtDecodedToken.containsKey('email')) {
+      if (jwtDecodedToken.containsKey('email')) {
         email = jwtDecodedToken['email'];
         username = jwtDecodedToken['username'];
         userId = jwtDecodedToken['_id'];
@@ -300,7 +300,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ],
                     ),
-                    SizedBox(height: 10,),
+                    const SizedBox(height: 10,),
                     SizedBox(
                       height: height * 0.3,
                       child: ListView.builder(
@@ -390,7 +390,7 @@ class _HomePageState extends State<HomePage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => NearbyParksPage(userId: userId),
+                  builder: (context) => const NavigationPage(),
                 ),
               );
             },

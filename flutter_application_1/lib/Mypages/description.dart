@@ -52,7 +52,7 @@ class _DescriptionPageState extends State<DescriptionPage> {
     final apiUrl =
         'http://$localIpAddress:3000/parking/getparking/${widget.parkingId}';*/
       final apiUrl =
-        '${localhost}parking/getparking${widget.parkingId}';  
+        '${localhost}parking/getparking/${widget.parkingId}';  
     final response = await http.get(Uri.parse(apiUrl));
     if (response.statusCode == 200) {
       print('Parking info fetched successfully'); // Log successful fetch
