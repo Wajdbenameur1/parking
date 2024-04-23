@@ -2,10 +2,28 @@ const mongoose = require('mongoose');
 const db = require('../config/db');
 const Schema = mongoose.Schema;
 
+const parkingPlaceSchema = new Schema({
+  floorIndex: String,
+  row: Number,
+  column: Number,
+  name: String, // Nom de la place
+  status: Boolean, // Statut de la place
+  sensorId: String, // ID du capteur LoRaWAN
+});
+
+const parkingFloorSchema = new Schema({
+  floorIndex: String,
+  rows: Number,
+  columns: Number,
+  parkingData: [[Boolean]],
+  places: [parkingPlaceSchema] // Ajout des données des places
+});
+
 const parkingSchema = new Schema({
   name: {
     type: String,
-    required: true
+    required: true,
+    unique:true,
   },
   longitude: {
     type: String,
@@ -15,23 +33,19 @@ const parkingSchema = new Schema({
     type: String,
     required: true
   },
-  places: {
-    type: Number,
+  admin: {
+    type: String,
     required: true,
-    min: 0
   },
   price: {
     type: Number,
     required: true,
     min: 0
   },
-  latitude:String,
-  longitude:String,
   description: String,
-  imageUrl: String
+  imageUrl: String,
+  floors: [parkingFloorSchema] // Ajout des étages de parking
 });
-
-
 
 const Parking = db.model('Parking', parkingSchema);
 

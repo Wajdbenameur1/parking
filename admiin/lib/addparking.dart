@@ -1,12 +1,9 @@
-// ignore_for_file: avoid_print
-// ignore_for_file: avoid_print, use_build_context_synchronously, deprecated_member_use
+// ignore_for_file: avoid_print, use_build_context_synchronously
 
 import 'dart:convert';
 import 'package:admiin/add_admin_page.dart';
-import 'package:admiin/add_supervior_page.dart';
 import 'package:admiin/config.dart';
 import 'package:admiin/home_supervisor.dart';
-import 'package:admiin/homesa_page.dart';
 import 'package:admiin/modifyparking.dart';
 import 'package:admiin/profilepage.dart';
 import 'package:admiin/supervisorsee.dart';

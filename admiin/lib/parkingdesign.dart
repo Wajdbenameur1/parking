@@ -1,0 +1,331 @@
+import 'package:admiin/config.dart';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+class ParkingFloor {
+  final int rows;
+  final int columns;
+  final List<List<bool>> parkingData;
+
+  ParkingFloor({
+    required this.rows,
+    required this.columns,
+    required this.parkingData,
+  });
+}
+
+class ParkingDesign extends StatefulWidget {
+  final int floors;
+  final int columns;
+  final int rows;
+  final dynamic parkingId;
+
+  const ParkingDesign({
+    Key? key,
+    required this.floors,
+    required this.columns,
+    required this.rows,
+    required this.parkingId,
+  }) : super(key: key);
+
+  @override
+  State<ParkingDesign> createState() => _ParkingDesignState();
+}
+
+class _ParkingDesignState extends State<ParkingDesign> {
+  late List<ParkingFloor> floors;
+  late PageController _pageController;
+  int _currentPage = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _createFloors();
+    _pageController = PageController(initialPage: 0);
+  }
+
+  void _createFloors() {
+    floors = List.generate(
+      widget.floors,
+      (floorIndex) => ParkingFloor(
+        rows: widget.rows,
+        columns: widget.columns,
+        parkingData: List.generate(
+          widget.rows,
+          (rowIndex) => List.generate(
+            widget.columns,
+            (colIndex) => false,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
+      appBar: AppBar(
+        backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
+        centerTitle: true,
+        title: const Text(
+          'Parking Design',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        iconTheme: const IconThemeData(color: Colors.white),
+        toolbarHeight: 70,
+        shape: const UnderlineInputBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(10.0)),
+        ),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: floors.length,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentPage = index;
+                });
+              },
+              itemBuilder: (context, index) {
+                return buildParkingTable(index);
+              },
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (_currentPage > 0)
+                ElevatedButton(
+                  onPressed: () {
+                    _pageController.previousPage(
+                      duration: const Duration(milliseconds: 500),
+                      curve: Curves.ease,
+                    );
+                  },
+                  child: const Text('Previous'),
+                ),
+              const SizedBox(width: 20),
+              if (_currentPage < floors.length - 1)
+                ElevatedButton(
+                  onPressed: () {
+                    _pageController.nextPage(
+                      duration: const Duration(milliseconds: 500),
+                      curve: Curves.ease,
+                    );
+                  },
+                  child: const Text('Next'),
+                ),
+              if (_currentPage == floors.length - 1)
+                ElevatedButton(
+                  onPressed: _validateParking,
+                  child: const Text('Valider'),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _validateParking() {
+    for (int i = 0; i < floors.length; i++) {
+      bool isParkingValid = false;
+      for (int j = 0; j < floors[i].rows; j++) {
+        for (int k = 0; k < floors[i].columns; k++) {
+          if (floors[i].parkingData[j][k]) {
+            isParkingValid = true;
+            break;
+          }
+        }
+        if (isParkingValid) break;
+      }
+      if (!isParkingValid) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content:
+                Text('Please select at least one parking space on each floor'),
+          ),
+        );
+        return;
+      }
+    }
+    // Si toutes les validations sont passées
+    // Ajoutez ici le code pour valider les données
+    // par exemple, appeler une fonction `_addParking()` ou naviguer vers une autre page
+    _addParkingData();
+  }
+
+  void _addParkingData() async {
+    try {
+      // Construire les données à envoyer au serveur
+      List<Map<String, dynamic>> floorsData = [];
+      for (int i = 0; i < floors.length; i++) {
+        List<Map<String, dynamic>> placesData = [];
+        for (int j = 0; j < floors[i].rows; j++) {
+          for (int k = 0; k < floors[i].columns; k++) {
+            if (floors[i].parkingData[j][k]) {
+              placesData.add({
+                'row': j,
+                'column': k,
+                'name': 'Place ${j + 1}${String.fromCharCode(k + 65)}',
+                'status':
+                    false, // Vous pouvez définir le statut en fonction de votre logique
+                'sensorId': null // ID du capteur LoRaWAN
+              });
+            }
+          }
+        }
+        floorsData.add({
+          'floorIndex': i.toString(),
+          'parkingData': floors[i].parkingData,
+          'places': placesData,
+        });
+      }
+
+      // Envoyer les données au serveur
+      final response = await http.post(
+        Uri.parse('${localhost}parking/addParkingData'),
+        headers: <String, String>{
+          'Content-Type': 'application/json; charset=UTF-8',
+        },
+        body: jsonEncode(<String, dynamic>{
+          'parkingId': widget.parkingId,
+          'floors': floorsData,
+        }),
+      );
+      print(widget.parkingId);
+      print('Response status code: ${response.statusCode}');
+      print('Response body: ${response.body}');
+
+      if (response.statusCode == 201) {
+        // Si les données ont été enregistrées avec succès
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Parking data added successfully'),
+          ),
+        );
+        // Vous pouvez naviguer vers une autre page ici
+      } else {
+        // Si une erreur s'est produite lors de l'enregistrement des données
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to add parking data'),
+          ),
+        );
+      }
+    } catch (error) {
+      print('Error adding parking data: $error');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Error adding parking data'),
+        ),
+      );
+    }
+  }
+
+  Widget buildParkingTable(int floorIndex) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: SingleChildScrollView(
+        child: DataTable(
+          dataRowHeight: 50, // Control the height of the rows
+          dividerThickness: 0, // Control the thickness of the divider
+          decoration: BoxDecoration(
+            border: Border.all(color: const Color.fromRGBO(30, 53, 47, 1)),
+          ),
+          columnSpacing: 0.0,
+          columns: List.generate(
+            floors[floorIndex].columns,
+            (index) => DataColumn(
+              label: Container(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: const Text(''),
+              ),
+            ),
+          ),
+          rows: List.generate(
+            floors[floorIndex].rows,
+            (rowIndex) => DataRow(
+              color: MaterialStateColor.resolveWith((states) {
+                return Colors.black; // Change the row color here
+              }),
+              cells: List.generate(
+                floors[floorIndex].columns,
+                (colIndex) => DataCell(
+                  Padding(
+                    padding: EdgeInsets.zero,
+                    child: ParkingCell(
+                      isSelected: floors[floorIndex].parkingData[rowIndex]
+                          [colIndex],
+                      name:
+                          'Place ${rowIndex + 1}${String.fromCharCode(colIndex + 65)}',
+                      status:
+                          'Free', // Vous pouvez changer le statut en fonction de votre logique
+                      onTap: () {
+                        setState(() {
+                          floors[floorIndex].parkingData[rowIndex][colIndex] =
+                              !floors[floorIndex].parkingData[rowIndex]
+                                  [colIndex];
+                        });
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ParkingCell extends StatefulWidget {
+  final bool isSelected;
+  final String name;
+  final String status;
+  final VoidCallback onTap;
+
+  const ParkingCell({
+    Key? key,
+    required this.isSelected,
+    required this.name,
+    required this.status,
+    required this.onTap,
+  }) : super(key: key);
+
+  @override
+  State<ParkingCell> createState() => _ParkingCellState();
+}
+
+class _ParkingCellState extends State<ParkingCell> {
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: Container(
+        width: 80,
+        height: 40,
+        decoration: BoxDecoration(
+          //border: Border.all(color: Colors.white),
+          color: widget.isSelected ? Colors.white : Colors.transparent,
+        ),
+        child: Center(
+          child: Text(
+            widget.isSelected ? widget.name : widget.status,
+            style: TextStyle(
+                color: widget.isSelected ? Colors.black : Colors.white),
+          ),
+        ),
+      ),
+    );
+  }
+}

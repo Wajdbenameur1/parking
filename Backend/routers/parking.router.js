@@ -26,5 +26,6 @@ router.get('/getParkingsNearby', parkingController.getParkingsNearby);
 router.delete('/:id',parkingController.deleteParking);
 router.get('/getparking/:id', parkingController.getParkingById);
 router.put('/:id', upload.single('image'), parkingController.updateParking);
+router.post('/addParkingData', parkingController.addParkingData); 
 
 module.exports = router;

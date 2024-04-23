@@ -20,9 +20,13 @@ class ModifyParking extends StatefulWidget {
 class _ModifyParkingState extends State<ModifyParking> {
   final _formKey = GlobalKey<FormState>();
   TextEditingController nameController = TextEditingController();
-  TextEditingController addressController = TextEditingController();
+  TextEditingController longitudeController = TextEditingController();
+  TextEditingController latitudeController = TextEditingController();
   TextEditingController placesController = TextEditingController();
   TextEditingController pricesController = TextEditingController();
+  TextEditingController columnController = TextEditingController();
+  TextEditingController rowController = TextEditingController();
+  TextEditingController floorController = TextEditingController();
   TextEditingController descriptionController = TextEditingController();
   File? selectedImage;
   Future<void> _selectImage() async {
@@ -41,7 +45,6 @@ class _ModifyParkingState extends State<ModifyParking> {
     super.initState();
     fetchParkingInfo(widget.parkingId);
   }
-  
 
   void fetchParkingInfo(String parkingId) async {
     final response = await http.get(Uri.parse(
@@ -51,20 +54,28 @@ class _ModifyParkingState extends State<ModifyParking> {
       final parking = Parking.fromJson(parsed);
       setState(() {
         nameController.text = parking.name;
-        addressController.text = parking.address;
+        longitudeController.text = parking.longitude;
+        latitudeController.text = parking.latitude;
         placesController.text = parking.places.toString();
         pricesController.text = parking.price.toString();
+        columnController.text = parking.column;
+        rowController.text = parking.row;
+        floorController.text = parking.floor;
         descriptionController.text = parking.description;
       });
     } else {
       throw Exception('Failed to load parking information');
     }
   }
+
   Future<String?> _uploadImage(File imageFile) async {
     try {
       // Créer une requête HTTP multipart pour envoyer l'image
-      var request = http.MultipartRequest('POST', Uri.parse('${localhost}parking/uploadImage'));
-      request.files.add(http.MultipartFile('image', imageFile.readAsBytes().asStream(), imageFile.lengthSync(), filename: imageFile.path.split('/').last));
+      var request = http.MultipartRequest(
+          'POST', Uri.parse('${localhost}parking/uploadImage'));
+      request.files.add(http.MultipartFile(
+          'image', imageFile.readAsBytes().asStream(), imageFile.lengthSync(),
+          filename: imageFile.path.split('/').last));
 
       // Envoyer la requête et récupérer la réponse
       var response = await request.send();
@@ -81,67 +92,76 @@ class _ModifyParkingState extends State<ModifyParking> {
       return null;
     }
   }
+
   void _modifyParking() async {
-  if (_formKey.currentState!.validate()) {
-    try {
-      // Récupérer les données modifiées depuis les contrôleurs
-      String name = nameController.text;
-      String address = addressController.text;
-      int places = int.parse(placesController.text);
-      double price = double.parse(pricesController.text);
-      String description = descriptionController.text;
+    if (_formKey.currentState!.validate()) {
+      try {
+        // Récupérer les données modifiées depuis les contrôleurs
+        String name = nameController.text;
+        String longitude = longitudeController.text;
+        String latitude = latitudeController.text;
+        String column = columnController.text;
+        String row = rowController.text;
+        int places = int.parse(placesController.text);
+        double price = double.parse(pricesController.text);
+        String description = descriptionController.text;
+        String floor = floorController.text;
 
-      // Créer un objet JSON contenant les données modifiées
-      Map<String, dynamic> modifiedData = {
-        'name': name,
-        'address': address,
-        'places': places,
-        'price': price,
-        'description': description,
-      };
+        // Créer un objet JSON contenant les données modifiées
+        Map<String, dynamic> modifiedData = {
+          'name': name,
+          'latitude': latitude,
+          'longitude': longitude,
+          'column': column,
+          'row': row,
+          'places': places,
+          'price': price,
+          'floor':floor,
+          'description': description,
+        };
 
-      // Vérifier s'il y a une nouvelle image sélectionnée
-      if (selectedImage != null) {
-        // Envoyer la nouvelle image au serveur pour la télécharger
-        String? imageUrl = await _uploadImage(selectedImage!);
-        if (imageUrl != null) {
-          // Si l'upload de l'image réussit, inclure son URL dans les données modifiées
-          modifiedData['imageUrl'] = imageUrl;
+        // Vérifier s'il y a une nouvelle image sélectionnée
+        if (selectedImage != null) {
+          // Envoyer la nouvelle image au serveur pour la télécharger
+          String? imageUrl = await _uploadImage(selectedImage!);
+          if (imageUrl != null) {
+            // Si l'upload de l'image réussit, inclure son URL dans les données modifiées
+            modifiedData['imageUrl'] = imageUrl;
+          }
         }
-      }
 
-      // Convertir l'objet JSON en chaîne JSON
-      String jsonBody = jsonEncode(modifiedData);
+        // Convertir l'objet JSON en chaîne JSON
+        String jsonBody = jsonEncode(modifiedData);
 
-      // Envoyer les données modifiées au serveur
-      final response = await http.put(
-        Uri.parse('${localhost}parking/${widget.parkingId}'),
-        headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-        },
-        body: jsonBody,
-      );
-
-      if (response.statusCode == 200) {
-        // Si la modification réussit, afficher un message de succès
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Parking modified successfully')),
+        // Envoyer les données modifiées au serveur
+        final response = await http.put(
+          Uri.parse('${localhost}parking/${widget.parkingId}'),
+          headers: <String, String>{
+            'Content-Type': 'application/json; charset=UTF-8',
+          },
+          body: jsonBody,
         );
-      } else {
-        // Si la modification échoue, afficher un message d'erreur
+
+        if (response.statusCode == 200) {
+          // Si la modification réussit, afficher un message de succès
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Parking modified successfully')),
+          );
+        } else {
+          // Si la modification échoue, afficher un message d'erreur
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Failed to modify parking')),
+          );
+        }
+      } catch (error) {
+        // En cas d'erreur, afficher un message d'erreur
+        print('Error modifying parking: $error');
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to modify parking')),
+          const SnackBar(content: Text('An error occurred')),
         );
       }
-    } catch (error) {
-      // En cas d'erreur, afficher un message d'erreur
-      print('Error modifying parking: $error');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('An error occurred')),
-      );
     }
   }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -230,8 +250,25 @@ class _ModifyParkingState extends State<ModifyParking> {
                   keyboardType: TextInputType.text,
                   height: 20,
                   width: 400,
-                  controller: addressController,
-                  hintText: 'Parking Address',
+                  controller: longitudeController,
+                  hintText: 'Enter Longitude',
+                  obscureText: false,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter parking Address';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                MyTextField(
+                  keyboardType: TextInputType.text,
+                  height: 20,
+                  width: 400,
+                  controller: latitudeController,
+                  hintText: 'Enter Latitude',
                   obscureText: false,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -310,6 +347,106 @@ class _ModifyParkingState extends State<ModifyParking> {
                 ),
                 const SizedBox(
                   height: 20,
+                ),
+                const Row(
+                  children: [
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: 30,
+                        ),
+                        Text(
+                          'Column',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(
+                      width: 150,
+                    ),
+                    Text(
+                      'Row',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                Row(
+                  children: [
+                    MyTextField(
+                      height: 20,
+                      width: 160,
+                      controller: columnController,
+                      hintText: 'Column',
+                      obscureText: false,
+                      keyboardType: TextInputType.number,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter Column';
+                        }
+                        return null;
+                      },
+                    ),
+                    MyTextField(
+                      height: 20,
+                      width: 160,
+                      controller: rowController,
+                      hintText: 'Row',
+                      keyboardType: TextInputType.number,
+                      obscureText: false,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter Row';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(
+                  height: 20,
+                ),
+                const Row(
+                  children: [
+                    SizedBox(
+                      width: 30,
+                    ),
+                    Text(
+                      'Floor Number',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                MyTextField(
+                  height: 20,
+                  width: 400,
+                  keyboardType: TextInputType.text,
+                  controller: floorController,
+                  hintText: '',
+                  obscureText: false,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Floor Number';
+                    }
+                    return null;
+                  },
                 ),
                 const Row(
                   children: [
@@ -410,17 +547,25 @@ class Parking {
   final String name;
   final int places;
   final String id;
-  final String address;
+  final String longitude;
+  final String latitude;
+  final String column;
+  final String row;
   final double price;
+  final String floor;
   final String description;
 
   Parking(
       {required this.id,
       required this.name,
       required this.places,
-      required this.address,
+      required this.longitude,
+      required this.latitude,
+      required this.column,
+      required this.row,
       required this.description,
-      required this.price});
+      required this.price,
+      required this.floor});
 
   factory Parking.fromJson(Map<String, dynamic> json) {
     final id = json['_id']; // Extraire l'ID
@@ -429,7 +574,12 @@ class Parking {
       id: id != null ? id as String : '', // Assigner l'ID à l'objet Parking
       name: json['name'] != null ? json['name'] as String : '',
       places: json['places'] != null ? json['places'] as int : 0,
-      address: json['address'] != null ? json['address'] as String : '',
+      longitude: json['longitude'] != null ? json['longitude'] as String : '',
+      latitude: json['latitude'] != null ? json['latitude'] as String : '',
+      column: json['column'] != null ? json['column'] as String : '',
+      row: json['row'] != null ? json['row'] as String : '',
+      floor: json['floor'] != null ? json['floor'] as String : '',
+
       description:
           json['description'] != null ? json['description'] as String : '',
       price: json['price'] != null ? (json['price'] as int) / 1.0 : 0,

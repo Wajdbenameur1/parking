@@ -340,13 +340,13 @@ class _SupervisoraPageState extends State<SupervisoraPage> {
                   DataCell(
                     Text(
                       truncatedId,
-                      style: TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                     ),
                   ),
                   DataCell(
                     Text(
                       data['email'],
-                      style: TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                     ),
                   ),
                 ],

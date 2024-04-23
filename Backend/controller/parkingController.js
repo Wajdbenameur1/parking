@@ -1,6 +1,5 @@
 const Parking = require('../model/parking.model');
 
-
 exports.uploadImage = (req, res, next) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No image uploaded' });
@@ -8,21 +7,58 @@ exports.uploadImage = (req, res, next) => {
   const imageUrl = req.file.path;
   res.status(200).json({ imageUrl });
 };
+exports.addParkingData = async (req, res) => {
+  try {
+    const { parkingId, floors } = req.body;
+    const parking = await Parking.findById(parkingId);
+    if (!parking) {
+      return res.status(404).json({ error: 'Parking not found' });
+    }
+    
+    floors.forEach(floor => {
+      const floorIndex = floor.floorIndex;
+      const parkingData = floor.parkingData;
+      const places = floor.places.map(place => ({
+        floorIndex,
+        row: place.row,
+        column: place.column,
+        name: place.name,
+        status: place.status,
+        sensorId: place.sensorId
+      }));
+
+      parking.floors.push({ floorIndex, parkingData, places });
+    });
+    
+    await parking.save();
+    res.status(201).json({ message: 'Parking data added successfully' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
 
 exports.addParking = async (req, res) => {
   try {
-    const { name, longitude, latitude, places, price, description, imageUrl } = req.body;
+    const { name, longitude, latitude, admin, price, floors, description, imageUrl } = req.body;
+    const parkingFloors = floors.map(floor => ({
+      floorIndex: floor.floorIndex,
+      rows: floor.rows,
+      columns: floor.columns,
+      
+    }));
     const newParking = new Parking({
       name,
       longitude,
       latitude,
-      places,
+      admin,
       price,
       description,
-      imageUrl
+      imageUrl,
+      floors: parkingFloors // Les détails des étages de parking sont déjà inclus dans req.body
     });
-    await newParking.save();
-    res.status(201).json({ message: 'Parking added successfully' });
+    const savedParking = await newParking.save();
+    res.status(201).json({ message: 'Parking added successfully',parking: savedParking });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -63,7 +99,7 @@ exports.getParkingById = async (req, res) => {
 };
 
 exports.updateParking = async (req, res) => {
-  const { name, longitude, latitude, places, price, description } = req.body;
+  const { name, longitude, latitude, admin, price, floors, description } = req.body;
   try {
     let parking = await Parking.findById(req.params.id);
     if (!parking) {
@@ -73,8 +109,9 @@ exports.updateParking = async (req, res) => {
     parking.name = name;
     parking.longitude = longitude;
     parking.latitude = latitude;
-    parking.places = places;
+    parking.admin = admin;
     parking.price = price;
+    parking.floors = floors; // Mettez à jour les détails des étages de parking
     parking.description = description;
 
     if (req.file) {
@@ -144,4 +181,3 @@ exports.getParkingsNearby = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
-
