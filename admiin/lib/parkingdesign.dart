@@ -37,12 +37,26 @@ class _ParkingDesignState extends State<ParkingDesign> {
   late List<ParkingFloor> floors;
   late PageController _pageController;
   int _currentPage = 0;
+  int _selectedPlacesCount = 0;
+  late List<List<String?>> sensorCodes; // Codes des capteurs pour chaque place
 
   @override
   void initState() {
     super.initState();
     _createFloors();
     _pageController = PageController(initialPage: 0);
+    _initializeSensorCodes();
+  }
+
+  void _initializeSensorCodes() {
+    // Initialiser les codes de capteurs pour chaque place
+    sensorCodes = List.generate(
+      widget.floors,
+      (floorIndex) => List.generate(
+        widget.rows * widget.columns,
+        (index) => null,
+      ),
+    );
   }
 
   void _createFloors() {
@@ -130,6 +144,12 @@ class _ParkingDesignState extends State<ParkingDesign> {
                 ),
             ],
           ),
+          const SizedBox(height: 20),
+          Text(
+            'Nombre de places sélectionnées: $_selectedPlacesCount',
+            style: TextStyle(color: Colors.white, fontSize: 16),
+          ),
+          const SizedBox(height: 20),
         ],
       ),
     );
@@ -172,13 +192,16 @@ class _ParkingDesignState extends State<ParkingDesign> {
         for (int j = 0; j < floors[i].rows; j++) {
           for (int k = 0; k < floors[i].columns; k++) {
             if (floors[i].parkingData[j][k]) {
+              if (sensorCodes[i][j * floors[i].columns + k] == null) {
+                await _showSensorCodeDialog(i, j, k);
+              }
               placesData.add({
                 'row': j,
                 'column': k,
                 'name': 'Place ${j + 1}${String.fromCharCode(k + 65)}',
                 'status':
                     false, // Vous pouvez définir le statut en fonction de votre logique
-                'sensorId': null // ID du capteur LoRaWAN
+                'code': sensorCodes[i][j * floors[i].columns + k]
               });
             }
           }
@@ -199,6 +222,7 @@ class _ParkingDesignState extends State<ParkingDesign> {
         body: jsonEncode(<String, dynamic>{
           'parkingId': widget.parkingId,
           'floors': floorsData,
+          'selectedPlacesCount': _selectedPlacesCount,
         }),
       );
       print(widget.parkingId);
@@ -229,6 +253,37 @@ class _ParkingDesignState extends State<ParkingDesign> {
         ),
       );
     }
+  }
+
+  Future<void> _showSensorCodeDialog(int floorIndex, int rowIndex, int colIndex) async {
+    String? sensorCode = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) {
+        String? code = '';
+        return AlertDialog(
+          title: Text('Enter Sensor Code for Place ${rowIndex + 1}${String.fromCharCode(colIndex + 65)}'),
+          content: TextField(
+            onChanged: (value) {
+              code = value;
+            },
+            decoration: InputDecoration(
+              hintText: 'Sensor Code',
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(code);
+              },
+              child: Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+    setState(() {
+      sensorCodes[floorIndex][rowIndex * floors[floorIndex].columns + colIndex] = sensorCode;
+    });
   }
 
   Widget buildParkingTable(int floorIndex) {
@@ -263,17 +318,18 @@ class _ParkingDesignState extends State<ParkingDesign> {
                   Padding(
                     padding: EdgeInsets.zero,
                     child: ParkingCell(
-                      isSelected: floors[floorIndex].parkingData[rowIndex]
-                          [colIndex],
-                      name:
-                          'Place ${rowIndex + 1}${String.fromCharCode(colIndex + 65)}',
-                      status:
-                          'Free', // Vous pouvez changer le statut en fonction de votre logique
+                      isSelected: floors[floorIndex].parkingData[rowIndex][colIndex],
+                      name: 'Place ${rowIndex + 1}${String.fromCharCode(colIndex + 65)}',
+                      status: 'Free', // Vous pouvez changer le statut en fonction de votre logique
                       onTap: () {
                         setState(() {
+                          if (!floors[floorIndex].parkingData[rowIndex][colIndex]) {
+                            _selectedPlacesCount++;
+                          } else {
+                            _selectedPlacesCount--;
+                          }
                           floors[floorIndex].parkingData[rowIndex][colIndex] =
-                              !floors[floorIndex].parkingData[rowIndex]
-                                  [colIndex];
+                              !floors[floorIndex].parkingData[rowIndex][colIndex];
                         });
                       },
                     ),

@@ -7,9 +7,10 @@ exports.uploadImage = (req, res, next) => {
   const imageUrl = req.file.path;
   res.status(200).json({ imageUrl });
 };
+
 exports.addParkingData = async (req, res) => {
   try {
-    const { parkingId, floors } = req.body;
+    const { parkingId, floors, selectedPlacesCount } = req.body;
     const parking = await Parking.findById(parkingId);
     if (!parking) {
       return res.status(404).json({ error: 'Parking not found' });
@@ -24,19 +25,19 @@ exports.addParkingData = async (req, res) => {
         column: place.column,
         name: place.name,
         status: place.status,
-        sensorId: place.sensorId
+        code: place.code
       }));
 
       parking.floors.push({ floorIndex, parkingData, places });
     });
     
+    parking.selectedPlacesCount = selectedPlacesCount; // Enregistrer le nombre de places sélectionnées
     await parking.save();
     res.status(201).json({ message: 'Parking data added successfully' });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 };
-
 
 exports.addParking = async (req, res) => {
   try {
@@ -55,10 +56,11 @@ exports.addParking = async (req, res) => {
       price,
       description,
       imageUrl,
-      floors: parkingFloors // Les détails des étages de parking sont déjà inclus dans req.body
+      floors: parkingFloors, // Les détails des étages de parking sont déjà inclus dans req.body
+      selectedPlacesCount: 0 // Initialiser le compteur de places sélectionnées à 0
     });
     const savedParking = await newParking.save();
-    res.status(201).json({ message: 'Parking added successfully',parking: savedParking });
+    res.status(201).json({ message: 'Parking added successfully', parking: savedParking });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -66,7 +68,7 @@ exports.addParking = async (req, res) => {
 
 exports.getParkings = async (req, res) => {
   try {
-    const parkings = await Parking.find({}, 'id name places');
+    const parkings = await Parking.find({}, 'id name places selectedPlacesCount');
     res.status(200).json(parkings);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -99,7 +101,7 @@ exports.getParkingById = async (req, res) => {
 };
 
 exports.updateParking = async (req, res) => {
-  const { name, longitude, latitude, admin, price, floors, description } = req.body;
+  const { name, longitude, latitude, admin, price, floors, description, selectedPlacesCount } = req.body;
   try {
     let parking = await Parking.findById(req.params.id);
     if (!parking) {
@@ -113,6 +115,7 @@ exports.updateParking = async (req, res) => {
     parking.price = price;
     parking.floors = floors; // Mettez à jour les détails des étages de parking
     parking.description = description;
+    parking.selectedPlacesCount = selectedPlacesCount; // Mettez à jour le nombre de places sélectionnées
 
     if (req.file) {
       parking.imageUrl = req.file.path;
@@ -150,7 +153,7 @@ exports.getParkingsNearby = async (req, res) => {
 
     console.log('Received lat:', lat, 'lng:', lng);
 
-    const parkings = await Parking.find({}, 'id name longitude latitude distance price imageURL');
+    const parkings = await Parking.find({}, 'id name longitude latitude distance price imageURL selectedPlacesCount');
 
     console.log('Parkings before distance calculation:', parkings);
 

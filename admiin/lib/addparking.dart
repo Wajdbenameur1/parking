@@ -98,231 +98,234 @@ class _AddParkingState extends State<AddParking> {
       key: _scaffoldKey,
       backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
       body: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    _scaffoldKey.currentState!.openDrawer(); // Ouvre le Drawer
-                  },
-                  child: Container(
-                    width: 80,
-                    height: 80,
-                    decoration: const BoxDecoration(
-                      image: DecorationImage(
-                        image: AssetImage('lib/images/bar.png'),
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      _scaffoldKey.currentState!.openDrawer(); // Ouvre le Drawer
+                    },
+                    child: Container(
+                      width: 80,
+                      height: 80,
+                      decoration: const BoxDecoration(
+                        image: DecorationImage(
+                          image: AssetImage('lib/images/bar.png'),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: TextField(
-                onChanged: (value) {
-                  setState(() {
-                    searchQuery = value;
-                  });
-                },
-                decoration: InputDecoration(
-                  hintText: 'Search',
-                  hintStyle: const TextStyle(color: Colors.grey),
-                  prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.0),
-                    borderSide: BorderSide.none,
+                ],
+              ),
+              const SizedBox(height: 20),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: TextField(
+                  onChanged: (value) {
+                    setState(() {
+                      searchQuery = value;
+                    });
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Search',
+                    hintStyle: const TextStyle(color: Colors.grey),
+                    prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.0),
+                      borderSide: BorderSide.none,
+                    ),
+                    filled: true,
+                    fillColor: const Color.fromRGBO(51, 81, 69, 1),
+                    contentPadding:
+                        const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                    isCollapsed:
+                        true, // Makes the TextField height match the contentPadding
                   ),
-                  filled: true,
-                  fillColor: const Color.fromRGBO(51, 81, 69, 1),
-                  contentPadding:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  isCollapsed:
-                      true, // Makes the TextField height match the contentPadding
                 ),
               ),
-            ),
-            const SizedBox(height: 30),
-            Row(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: DataTable(
-                      dataRowHeight: 40, // Ajuster la hauteur des lignes
-                      columnSpacing: 20,
-                      columns: const <DataColumn>[
-                        DataColumn(
-                          label: Text(
-                            'Park',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ),
-                        DataColumn(
-                          label: Text(
-                            'Total \n Places',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ),
-                        DataColumn(
-                          label: Text(
-                            'Occupied \n Places',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ),
-                        DataColumn(
-                          label: Text(
-                            'Reserved\n Places',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ),
-                        DataColumn(
-                          label: Text(
-                            '',
-                            style: TextStyle(
+              const SizedBox(height: 30),
+              Row(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                      child: DataTable(
+                        dataRowHeight: 40, // Ajuster la hauteur des lignes
+                        columnSpacing: 20,
+                        columns: const <DataColumn>[
+                          DataColumn(
+                            label: Text(
+                              'Park',
+                              style: TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.bold),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 10,
+                              ),
+                            ),
                           ),
-                        ),
-                        DataColumn(
-                          label: Text(
-                            '',
-                            style: TextStyle(
+                          DataColumn(
+                            label: Text(
+                              'Total \n Places',
+                              style: TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.bold),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 10,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
-                      rows: _parkings
-                          .map(
-                            (parking) => DataRow(
-                              cells: <DataCell>[
-                                DataCell(Text(
-                                  parking.name,
-                                  style: const TextStyle(
-                                      color: Colors.white, fontSize: 11),
-                                )),
-                                DataCell(Text(parking.places.toString(),
+                          DataColumn(
+                            label: Text(
+                              'Occupied \n Places',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ),
+                          DataColumn(
+                            label: Text(
+                              'Reserved\n Places',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ),
+                          DataColumn(
+                            label: Text(
+                              '',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          DataColumn(
+                            label: Text(
+                              '',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
+                        rows: _parkings
+                            .map(
+                              (parking) => DataRow(
+                                cells: <DataCell>[
+                                  DataCell(Text(
+                                    parking.name,
                                     style: const TextStyle(
-                                        color: Colors.white, fontSize: 11))),
-                                const DataCell(Text('')),
-                                const DataCell(Text('')),
-                                DataCell(
-                                  GestureDetector(
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => ModifyParking(
-                                            parkingId: parking.id,
+                                        color: Colors.white, fontSize: 11),
+                                  )),
+                                  DataCell(Text(parking.selectedPlacesCount.toString(),
+                                      style: const TextStyle(
+                                          color: Colors.white, fontSize: 11))),
+                                  const DataCell(Text('')),
+                                  const DataCell(Text('')),
+                                  DataCell(
+                                    GestureDetector(
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => ModifyParking(
+                                              parkingId: parking.id,
+                                            ),
                                           ),
+                                        );
+                                      },
+                                      child: const Text(
+                                        'Modify',
+                                        style: TextStyle(
+                                          color: Color.fromRGBO(255, 205, 41, 1),
+                                          fontWeight: FontWeight.bold,
                                         ),
-                                      );
-                                    },
-                                    child: const Text(
-                                      'Modify',
-                                      style: TextStyle(
-                                        color: Color.fromRGBO(255, 205, 41, 1),
-                                        fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                   ),
-                                ),
-                                DataCell(
-                                  GestureDetector(
-                                    onTap: () {
-                                      showDialog(
-                                        context: context,
-                                    builder: (BuildContext context) {
-                                          return AlertDialog(
-                                            title: const Text("Confirmation"),
-                                            content: const Text(
-                                                "Are you sure you want to delete this parking?"),
-                                            actions: [
-                                              TextButton(
-                                                onPressed: () {
-                                                  Navigator.of(context)
-                                                      .pop(); // Fermer la boîte de dialogue
-                                                },
-                                                child: const Text("Cancel"),
-                                              ),
-                                              TextButton(
-                                                onPressed: () async {
-                                                  Navigator.of(context).pop();
-                                                  await deleteParking(parking);
-                                                },
-                                                child: const Text("Delete"),
-                                              ),
-                                            ],
-                                          );
-                                        },
-                                      );
-                                    },
-                                    child: const Text(
-                                      'Delete',
+                                  DataCell(
+                                    GestureDetector(
+                                      onTap: () {
+                                        showDialog(
+                                          context: context,
+                                      builder: (BuildContext context) {
+                                            return AlertDialog(
+                                              title: const Text("Confirmation"),
+                                              content: const Text(
+                                                  "Are you sure you want to delete this parking?"),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () {
+                                                    Navigator.of(context)
+                                                        .pop(); // Fermer la boîte de dialogue
+                                                  },
+                                                  child: const Text("Cancel"),
+                                                ),
+                                                TextButton(
+                                                  onPressed: () async {
+                                                    Navigator.of(context).pop();
+                                                    await deleteParking(parking);
+                                                  },
+                                                  child: const Text("Delete"),
+                                                ),
+                                              ],
+                                            );
+                                          },
+                                        );
+                                      },
+                                      child: const Text(
+                                        'Delete',
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Positioned(
-              bottom: 20,
-              right: 20,
-              child: Align(
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const AddNewPark(),
+                                ],
+                              ),
+                            )
+                            .toList(),
                       ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
-                    minimumSize: const Size(150, 50),
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(10), // Rayon du bouton
                     ),
                   ),
-                  child: const Text(
-                    'Add Parking',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
+                ],
+              ),
+              Positioned(
+                bottom: 20,
+                right: 20,
+                child: Align(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AddNewPark(),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
+                      minimumSize: const Size(150, 50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(10), // Rayon du bouton
+                      ),
+                    ),
+                    child: const Text(
+                      'Add Parking',
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       drawer: Drawer(
@@ -494,13 +497,13 @@ class _AddParkingState extends State<AddParking> {
 
 class Parking {
   final String name;
-  final int places;
+  final int selectedPlacesCount;
   final String id;
 
   Parking({
     required this.id,
     required this.name,
-    required this.places,
+    required this.selectedPlacesCount,
   });
 
   factory Parking.fromJson(Map<String, dynamic> json) {
@@ -509,7 +512,7 @@ class Parking {
     return Parking(
       id: id != null ? id as String : '', // Assigner l'ID à l'objet Parking
       name: json['name'] != null ? json['name'] as String : '',
-      places: json['places'] != null ? json['places'] as int : 0,
+      selectedPlacesCount: json['selectedPlacesCount'] != null ? json['selectedPlacesCount'] as int : 0,
     );
   }
 }

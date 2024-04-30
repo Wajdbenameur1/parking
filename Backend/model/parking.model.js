@@ -8,7 +8,7 @@ const parkingPlaceSchema = new Schema({
   column: Number,
   name: String, // Nom de la place
   status: Boolean, // Statut de la place
-  sensorId: String, // ID du capteur LoRaWAN
+  code: String, // ID du capteur LoRaWAN
 });
 
 const parkingFloorSchema = new Schema({
@@ -44,7 +44,11 @@ const parkingSchema = new Schema({
   },
   description: String,
   imageUrl: String,
-  floors: [parkingFloorSchema] // Ajout des étages de parking
+  floors: [parkingFloorSchema] ,
+  selectedPlacesCount: {
+    type: Number,
+    default: 0
+  }
 });
 
 const Parking = db.model('Parking', parkingSchema);
