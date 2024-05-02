@@ -30,17 +30,20 @@ class _AddAdminSuperState extends State<AddAdminSuper> {
   @override
   void initState() {
     super.initState();
-    fetchData();
-    Map<String, dynamic> jwtDecodedToken = JwtDecoder.decode(widget.token);
+    _fetchUserId();
+  }
 
+  Future<void> _fetchUserId() async {
+    Map<String, dynamic> jwtDecodedToken = JwtDecoder.decode(widget.token);
     userId = jwtDecodedToken['_id'];
+    fetchData();
   }
 
   Future<void> fetchData() async {
     final adminResponse = await http.get(
-      Uri.parse('${localhost}admins/admin/list'),
-      headers: {'Authorization': 'Bearer ${await getToken()}'},
-    );
+    Uri.parse('${localhost}admins/admin/listSuper?userId=$userId'),
+    headers: {'Authorization': 'Bearer ${await getToken()}'},
+  );
     if (adminResponse.statusCode == 200) {
       final List<dynamic> adminData = jsonDecode(adminResponse.body);
       setState(() {
@@ -70,22 +73,23 @@ class _AddAdminSuperState extends State<AddAdminSuper> {
     }
   }
 
-  void navigateToAddAdminPage(BuildContext context) async {
-    final bool? result = await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => AddAdminPage(
-          onSuccess: () {
-            // This callback is called when the admin is added successfully
-            // You can perform any additional actions here if needed
-          },
-        ),
+void navigateToAddAdminPage(BuildContext context) async {
+  final bool? result = await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => AddAdminPage(
+        onSuccess: () {
+          // Refresh data after adding admin
+          fetchData();
+        },
+        token: widget.token,
       ),
-    );
-    if (result == true) {
-      fetchData(); // Refresh the data if the operation was successful
-    }
+    ),
+  );
+  if (result == true) {
+    fetchData(); // Refresh data if operation was successful
   }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -165,7 +169,10 @@ class _AddAdminSuperState extends State<AddAdminSuper> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const AddAdminPage()),
+                  MaterialPageRoute(
+                      builder: (context) => AddAdminSuper(
+                            token: widget.token,
+                          )),
                 );
               },
             ),
@@ -208,7 +215,10 @@ class _AddAdminSuperState extends State<AddAdminSuper> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const Dashboard()),
+                  MaterialPageRoute(
+                      builder: (context) => Dashboard(
+                            token: widget.token,
+                          )),
                 );
               },
             ),
@@ -231,8 +241,7 @@ class _AddAdminSuperState extends State<AddAdminSuper> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) =>
-                        VerifyFreeLicensePage(userId:userId),
+                    builder: (context) => VerifyFreeLicensePage(userId: userId),
                   ),
                 );
               },
@@ -284,7 +293,7 @@ class _AddAdminSuperState extends State<AddAdminSuper> {
               ),
             ],
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: TextField(
@@ -318,7 +327,6 @@ class _AddAdminSuperState extends State<AddAdminSuper> {
                   buildDataTableWithTitle(
                     '',
                     admins,
-                    navigateToAddAdminPage,
                     deleteAdmin,
                   ),
                 ],
@@ -328,11 +336,8 @@ class _AddAdminSuperState extends State<AddAdminSuper> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const AddAdminPage()),
-          );
+        onPressed: () async {
+          navigateToAddAdminPage(context);
         },
         backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
         child: const Icon(
@@ -345,7 +350,6 @@ class _AddAdminSuperState extends State<AddAdminSuper> {
   Widget buildDataTableWithTitle(
     String title,
     List<Map<String, dynamic>> dataList,
-    void Function(BuildContext) onAddPressed,
     void Function(String) onDeletePressed,
   ) {
     return Column(

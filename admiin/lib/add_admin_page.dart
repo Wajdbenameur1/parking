@@ -1,15 +1,18 @@
 // ignore_for_file: use_build_context_synchronously, prefer_const_constructors
 
 import 'dart:convert';
-import 'package:admiin/admin.dart';
+import 'package:admiin/adminsuper.dart';
 import 'package:admiin/config.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:jwt_decode/jwt_decode.dart';
 
 class AddAdminPage extends StatefulWidget {
-  final void Function()? onSuccess; // Define the onSuccess callback
+  final void Function()? onSuccess;
+  final dynamic token;
+  // Define the onSuccess callback
 
-  const AddAdminPage({super.key, this.onSuccess});
+  const AddAdminPage({super.key, this.onSuccess, required this.token});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -19,20 +22,31 @@ class AddAdminPage extends StatefulWidget {
 class _AddAdminPageState extends State<AddAdminPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  late String userId;
+
+
+  @override
+  void initState() {
+    super.initState();
+    // Decode the token and extract the user ID
+    Map<String, dynamic> decodedToken = Jwt.parseJwt(widget.token);
+    userId = decodedToken['_id'];
+    print('${userId}');
+  }
 
   Future<bool> _addAdmin() async {
     final String email = _emailController.text;
     final String password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      // Show error message if any field is empty
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Email and password are required.')),
       );
-      return false; // Return false if the operation failed
+      return false;
     }
 
     final Map<String, dynamic> adminData = {
+      'userId': userId,
       'email': email,
       'password': password,
     };
@@ -46,27 +60,25 @@ class _AddAdminPageState extends State<AddAdminPage> {
         body: json.encode(adminData),
       );
 
+      print('admin data : $adminData');
+
       if (response.statusCode == 201) {
-        // Admin added successfully
         if (widget.onSuccess != null) {
-          widget.onSuccess!(); // Invoke the onSuccess callback if provided
+          widget.onSuccess!();
         }
-        // Navigate back to previous page and return true to indicate success
         Navigator.pop(context, true);
-        return true; // Return true to indicate success
+        return true;
       } else {
-        // Show error message
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to add admin.')),
         );
-        return false; // Return false to indicate failure
+        return false;
       }
     } catch (e) {
-      // Handle network or server errors
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Network error.')),
       );
-      return false; // Return false to indicate failure
+      return false;
     }
   }
 
@@ -124,14 +136,16 @@ class _AddAdminPageState extends State<AddAdminPage> {
               bottom: 20,
               right: 20,
               child: ElevatedButton(
-                onPressed: () {
-                  _addAdmin();
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const AddAdmin(),
-                    ),
-                  );
+                onPressed: () async {
+                  final success = await _addAdmin();
+                  if (success) {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: ((context) => AddAdminSuper(
+                                token:
+                                    widget.token)))); // Return to previous page
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color.fromRGBO(255, 205, 41, 1),

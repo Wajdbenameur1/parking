@@ -2,16 +2,17 @@
 
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:admiin/components/mytextfield_page.dart';
 import 'package:admiin/config.dart';
 import 'package:admiin/parkingdesign.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
+import 'package:jwt_decode/jwt_decode.dart';
 
 class AddNewPark extends StatefulWidget {
-  const AddNewPark({Key? key}) : super(key: key);
+  final String token;
+  const AddNewPark({Key? key, required this.token}) : super(key: key);
 
   @override
   State<AddNewPark> createState() => _AddNewParkState();
@@ -22,14 +23,24 @@ class _AddNewParkState extends State<AddNewPark> {
   TextEditingController nameController = TextEditingController();
   TextEditingController longitudeController = TextEditingController();
   TextEditingController latitudeController = TextEditingController();
-  TextEditingController adminController = TextEditingController();
+  TextEditingController adminEmailController = TextEditingController();
   TextEditingController pricesController = TextEditingController();
   TextEditingController columnController = TextEditingController();
   TextEditingController rowController = TextEditingController();
   TextEditingController floorController = TextEditingController();
-
   TextEditingController descriptionController = TextEditingController();
   File? selectedImage;
+  late String userId;
+
+  @override
+  void initState() {
+    super.initState();
+    // Decode the token and extract the user ID
+    Map<String, dynamic> decodedToken = Jwt.parseJwt(widget.token);
+    userId = decodedToken['_id'];
+    print('$userId');
+  }
+
   Future<void> _selectImage() async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
@@ -41,22 +52,68 @@ class _AddNewParkState extends State<AddNewPark> {
     }
   }
 
+  Future<bool> _validateAdmin(String adminEmail) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${localhost}admins/getadmin?email=$adminEmail'),
+        headers: {"Content-Type": "application/json"},
+      );
+      print('Response body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        dynamic data = jsonDecode(response.body);
+
+        // Check if the admin was found
+        if (data != null && data['_id'] != null) {
+          print('$adminEmail exists in the database.');
+          return true;
+        } else {
+          print('$adminEmail does not exist in the database.');
+          return false;
+        }
+      } else if (response.statusCode == 404) {
+        print('Admin not found for $adminEmail');
+        return false;
+      } else {
+        print('Failed to validate admin: ${response.statusCode}');
+        return false;
+      }
+    } catch (error) {
+      print('Error validating admin: $error');
+      return false;
+    }
+  }
+
+  void _showAdminNotFoundError() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Admin Not Found'),
+          content: const Text('The provided admin email does not exist.'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Future<String?> _uploadImage(File imageFile) async {
     try {
-      // Créer une requête HTTP multipart pour envoyer l'image
       var request = http.MultipartRequest(
           'POST', Uri.parse('${localhost}parking/uploadImage'));
       request.files.add(http.MultipartFile(
           'image', imageFile.readAsBytes().asStream(), imageFile.lengthSync(),
           filename: imageFile.path.split('/').last));
 
-      // Envoyer la requête et récupérer la réponse
       var response = await request.send();
-
-      // Lire la réponse JSON
       var responseData = await response.stream.bytesToString();
-
-      // Extraire l'URL de l'image à partir de la réponse JSON
       var imageUrl = jsonDecode(responseData)['imageUrl'];
 
       return imageUrl;
@@ -66,26 +123,33 @@ class _AddNewParkState extends State<AddNewPark> {
     }
   }
 
-  Future<void> _addParking() async {
+  Future<void> _addParking(String tokenP) async {
+    final String name = adminEmailController.text.trim();
+    final bool isValidAdmin = await _validateAdmin(name);
+
+    if (!isValidAdmin) {
+      _showAdminNotFoundError();
+      return;
+    }
+
     String? imageUrl;
     if (selectedImage != null) {
       imageUrl = await _uploadImage(selectedImage!);
       if (imageUrl == null) {
-        // Gérer l'erreur si l'upload de l'image échoue
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to upload image')),
         );
         return;
       }
     }
-
+    print('${tokenP}');
     if (_formKey.currentState!.validate()) {
-      // Créer un objet contenant les données du formulaire
       final data = {
+        'userId': userId, // Assuming userId is accessible in this scope
         'name': nameController.text,
         'longitude': longitudeController.text,
         'latitude': latitudeController.text,
-        'admin': adminController.text,
+        'admin': adminEmailController.text,
         'price': double.parse(pricesController.text),
         'floors': [
           {
@@ -98,63 +162,57 @@ class _AddNewParkState extends State<AddNewPark> {
         'imageUrl': imageUrl,
       };
 
-      // Convertir l'objet en JSON
       final jsonData = jsonEncode(data);
-
       try {
-        // Envoyer la requête HTTP POST au serveur
         final response = await http.post(
-          Uri.parse('${localhost}parking/addParking'),
+          Uri.parse('${localhost}parking/addParking'), // Adjusted endpoint
           headers: <String, String>{
             'Content-Type': 'application/json; charset=UTF-8',
+            'Authorization': 'Bearer $tokenP',
           },
           body: jsonData,
         );
-
+        print('token Parking: ${tokenP}');
         if (response.statusCode == 201) {
-          final responseData = jsonDecode(response.body);
-          print(responseData);
-          if (responseData.containsKey('parking') &&
-              responseData['parking'].containsKey('_id')) {
-            final parkingId = responseData['parking']['_id'];
+          print('Response body: ${response.body}');
 
-            // Afficher un message de succès à l'utilisateur
+          final responseData = jsonDecode(response.body);
+          print('responseData Parking : ${responseData}');
+       final parkingId = responseData['parkingId'];
+          print('parking id : ${parkingId}');
+          if (responseData.containsKey('parkingId')) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Parking added successfully')),
             );
-
-            // Naviguer vers la page ParkingDesign en transmettant l'ID du parking ajouté
+            // Navigate to the ParkingDesign page
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => ParkingDesign(
-                  floors: int.parse(floorController.text),
-                  columns: int.parse(columnController.text),
-                  rows: int.parse(rowController.text),
-                  parkingId: parkingId,
-                ),
-              ),
+                  builder: (context) => ParkingDesign(
+                        floors: int.parse(floorController.text),
+                        columns: int.parse(columnController.text),
+                        rows: int.parse(rowController.text),
+                        parkingId: parkingId,
+                        token: widget.token,
+                      )),
             );
           } else {
-            // Afficher un message d'erreur à l'utilisateur
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                  content: Text('Failed to add parking. Parking ID not found')),
+                content: Text('Failed to add parking. Parking data not found'),
+              ),
             );
           }
         } else {
-          // Afficher un message d'erreur à l'utilisateur avec le message de la réponse
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                content: Text(
-                    'Failed to add parking. ${jsonDecode(response.body)['error']}')),
+              content: Text(
+                  'Failed to add parking. ${jsonDecode(response.body)['message']}'),
+            ),
           );
-          print('Failed to add parking. ${jsonDecode(response.body)['error']}');
         }
       } catch (error) {
-        // Gérer les erreurs de requête
         print('Error: $error');
-        // Afficher un message d'erreur à l'utilisateur
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('An error occurred')),
         );
@@ -287,7 +345,7 @@ class _AddNewParkState extends State<AddNewPark> {
                           width: 30,
                         ),
                         Text(
-                          'Places Number',
+                          'Floor Number',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 15,
@@ -421,7 +479,7 @@ class _AddNewParkState extends State<AddNewPark> {
                       width: 30,
                     ),
                     Text(
-                      'Admin Name',
+                      'Admin Email',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 15,
@@ -436,13 +494,14 @@ class _AddNewParkState extends State<AddNewPark> {
                 MyTextField(
                   height: 20,
                   width: 400,
-                  keyboardType: TextInputType.text,
-                  controller: adminController,
-                  hintText: '',
+                  keyboardType:
+                      TextInputType.emailAddress, // Changed to email address
+                  controller: adminEmailController,
+                  hintText: 'Admin Email', // Updated hint text
                   obscureText: false,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter admin name';
+                      return 'Please enter admin email'; // Updated validation message
                     }
                     return null;
                   },
@@ -518,7 +577,8 @@ class _AddNewParkState extends State<AddNewPark> {
                       width: 10,
                     ),
                     ElevatedButton(
-                      onPressed: _addParking,
+                      onPressed: () => _addParking(widget.token),
+                      // Pass a lambda function
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
                         minimumSize: const Size(170, 50),
@@ -528,7 +588,7 @@ class _AddNewParkState extends State<AddNewPark> {
                         ),
                       ),
                       child: const Text(
-                        'Add Parking',
+                        'Add Parking Design',
                         style: TextStyle(
                           color: Colors.black,
                           fontSize: 18,

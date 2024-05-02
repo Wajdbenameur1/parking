@@ -1,7 +1,11 @@
+// ignore_for_file: avoid_print
+
+import 'dart:convert';
+
+import 'package:admiin/addparking.dart';
+import 'package:http/http.dart' as http;
 import 'package:admiin/config.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 
 class ParkingFloor {
   final int rows;
@@ -20,13 +24,14 @@ class ParkingDesign extends StatefulWidget {
   final int columns;
   final int rows;
   final dynamic parkingId;
-
+  final String token;
   const ParkingDesign({
     Key? key,
     required this.floors,
     required this.columns,
     required this.rows,
     required this.parkingId,
+    required this.token,
   }) : super(key: key);
 
   @override
@@ -39,6 +44,7 @@ class _ParkingDesignState extends State<ParkingDesign> {
   int _currentPage = 0;
   int _selectedPlacesCount = 0;
   late List<List<String?>> sensorCodes; // Codes des capteurs pour chaque place
+  bool _isParkingValid = false;
 
   @override
   void initState() {
@@ -81,6 +87,7 @@ class _ParkingDesignState extends State<ParkingDesign> {
     return Scaffold(
       backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
       appBar: AppBar(
+        automaticallyImplyLeading: false, // This line removes the back icon
         backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
         centerTitle: true,
         title: const Text(
@@ -91,7 +98,6 @@ class _ParkingDesignState extends State<ParkingDesign> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
         toolbarHeight: 70,
         shape: const UnderlineInputBorder(
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(10.0)),
@@ -106,6 +112,7 @@ class _ParkingDesignState extends State<ParkingDesign> {
               onPageChanged: (index) {
                 setState(() {
                   _currentPage = index;
+                  _updateParkingValidity();
                 });
               },
               itemBuilder: (context, index) {
@@ -129,17 +136,19 @@ class _ParkingDesignState extends State<ParkingDesign> {
               const SizedBox(width: 20),
               if (_currentPage < floors.length - 1)
                 ElevatedButton(
-                  onPressed: () {
-                    _pageController.nextPage(
-                      duration: const Duration(milliseconds: 500),
-                      curve: Curves.ease,
-                    );
-                  },
+                  onPressed: _isParkingValid
+                      ? () {
+                          _pageController.nextPage(
+                            duration: const Duration(milliseconds: 500),
+                            curve: Curves.ease,
+                          );
+                        }
+                      : null,
                   child: const Text('Next'),
                 ),
               if (_currentPage == floors.length - 1)
                 ElevatedButton(
-                  onPressed: _validateParking,
+                  onPressed: _isParkingValid ? _validateParking : null,
                   child: const Text('Valider'),
                 ),
             ],
@@ -147,7 +156,7 @@ class _ParkingDesignState extends State<ParkingDesign> {
           const SizedBox(height: 20),
           Text(
             'Nombre de places sélectionnées: $_selectedPlacesCount',
-            style: TextStyle(color: Colors.white, fontSize: 16),
+            style: const TextStyle(color: Colors.white, fontSize: 16),
           ),
           const SizedBox(height: 20),
         ],
@@ -155,32 +164,30 @@ class _ParkingDesignState extends State<ParkingDesign> {
     );
   }
 
-  void _validateParking() {
-    for (int i = 0; i < floors.length; i++) {
-      bool isParkingValid = false;
-      for (int j = 0; j < floors[i].rows; j++) {
-        for (int k = 0; k < floors[i].columns; k++) {
-          if (floors[i].parkingData[j][k]) {
-            isParkingValid = true;
-            break;
-          }
+  void _updateParkingValidity() {
+    bool isValid = false;
+    for (int i = 0; i < floors[_currentPage].rows; i++) {
+      for (int j = 0; j < floors[_currentPage].columns; j++) {
+        if (floors[_currentPage].parkingData[i][j]) {
+          isValid = true;
+          break;
         }
-        if (isParkingValid) break;
       }
-      if (!isParkingValid) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content:
-                Text('Please select at least one parking space on each floor'),
-          ),
-        );
-        return;
-      }
+      if (isValid) break;
     }
-    // Si toutes les validations sont passées
-    // Ajoutez ici le code pour valider les données
-    // par exemple, appeler une fonction `_addParking()` ou naviguer vers une autre page
+    setState(() {
+      _isParkingValid = isValid;
+    });
+  }
+
+  void _validateParking() {
     _addParkingData();
+     Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => AddParking(token: widget.token), // Replace AddParkingPage with the actual page you want to navigate to
+    ),
+  );
   }
 
   void _addParkingData() async {
@@ -231,6 +238,7 @@ class _ParkingDesignState extends State<ParkingDesign> {
 
       if (response.statusCode == 201) {
         // Si les données ont été enregistrées avec succès
+        // ignore: use_build_context_synchronously
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Parking data added successfully'),
@@ -266,7 +274,7 @@ class _ParkingDesignState extends State<ParkingDesign> {
             onChanged: (value) {
               code = value;
             },
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'Sensor Code',
             ),
           ),
@@ -275,7 +283,7 @@ class _ParkingDesignState extends State<ParkingDesign> {
               onPressed: () {
                 Navigator.of(context).pop(code);
               },
-              child: Text('OK'),
+              child: const Text('OK'),
             ),
           ],
         );
@@ -291,7 +299,7 @@ class _ParkingDesignState extends State<ParkingDesign> {
       scrollDirection: Axis.horizontal,
       child: SingleChildScrollView(
         child: DataTable(
-          dataRowHeight: 50, // Control the height of the rows
+          dataRowHeight: 70, // Control the height of the rows
           dividerThickness: 0, // Control the thickness of the divider
           decoration: BoxDecoration(
             border: Border.all(color: const Color.fromRGBO(30, 53, 47, 1)),
@@ -329,7 +337,9 @@ class _ParkingDesignState extends State<ParkingDesign> {
                             _selectedPlacesCount--;
                           }
                           floors[floorIndex].parkingData[rowIndex][colIndex] =
-                              !floors[floorIndex].parkingData[rowIndex][colIndex];
+                              !floors[floorIndex].parkingData[rowIndex]
+                                  [colIndex];
+                          _updateParkingValidity();
                         });
                       },
                     ),

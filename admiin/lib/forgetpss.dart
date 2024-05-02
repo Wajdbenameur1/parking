@@ -92,6 +92,7 @@ class _forgotPasswordpageState extends State<Forgetpss> {
                 height: 90,
               ),
               MyTextField(
+                
                 keyboardType: TextInputType.emailAddress,
                 height: 20,
                 width: 400,
@@ -109,6 +110,7 @@ class _forgotPasswordpageState extends State<Forgetpss> {
                 height: 30,
               ),
               MyTextField(
+                
                 keyboardType: TextInputType.text,
                 height: 20,
                 width: 400,

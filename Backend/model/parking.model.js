@@ -6,9 +6,9 @@ const parkingPlaceSchema = new Schema({
   floorIndex: String,
   row: Number,
   column: Number,
-  name: String, // Nom de la place
-  status: Boolean, // Statut de la place
-  code: String, // ID du capteur LoRaWAN
+  name: String,
+  status: Boolean,
+  sensorId: String,
 });
 
 const parkingFloorSchema = new Schema({
@@ -16,7 +16,7 @@ const parkingFloorSchema = new Schema({
   rows: Number,
   columns: Number,
   parkingData: [[Boolean]],
-  places: [parkingPlaceSchema] // Ajout des données des places
+  places: [parkingPlaceSchema]
 });
 
 const parkingSchema = new Schema({
@@ -35,6 +35,13 @@ const parkingSchema = new Schema({
   },
   admin: {
     type: String,
+    unique:true,
+    lowercase: true,
+    required: true,
+  },
+  supervisor: {
+    type: Schema.Types.ObjectId,
+    ref: 'Supervisor',
     required: true,
   },
   price: {
@@ -44,11 +51,7 @@ const parkingSchema = new Schema({
   },
   description: String,
   imageUrl: String,
-  floors: [parkingFloorSchema] ,
-  selectedPlacesCount: {
-    type: Number,
-    default: 0
-  }
+  floors: [parkingFloorSchema]
 });
 
 const Parking = db.model('Parking', parkingSchema);

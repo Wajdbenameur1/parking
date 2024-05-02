@@ -13,6 +13,11 @@ const adminSchema = new Schema({
       type: String,
       required: true
   },
+  supervisor: {
+    type: Schema.Types.ObjectId,
+    ref: 'Supervisor',
+    required: true,
+  },
   session: {
       type: String,
       enum: ['Superadmin', 'Supervisor', 'Admin'],

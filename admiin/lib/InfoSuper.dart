@@ -4,7 +4,7 @@
 
 import 'package:admiin/components/mytextfield_page.dart';
 import 'package:admiin/config.dart';
-import 'package:admiin/floucipaymeny.dart';
+import 'package:admiin/floucipayment.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
@@ -105,6 +105,7 @@ class _InfoSuperState extends State<InfoSuper> {
                 height: 20,
               ),
               MyTextField(
+                
                 height: 20,
                 width: 400,
                 controller: NameController,
@@ -136,6 +137,7 @@ class _InfoSuperState extends State<InfoSuper> {
                 height: 20,
               ),
               MyTextField(
+              
                 height: 20,
                 width: 400,
                 controller: phoneController,
@@ -167,6 +169,7 @@ class _InfoSuperState extends State<InfoSuper> {
                 height: 20,
               ),
               MyTextField(
+              
                 height: 20,
                 width: 400,
                 keyboardType: TextInputType.text,
@@ -219,6 +222,7 @@ class _InfoSuperState extends State<InfoSuper> {
               Row(
                 children: [
                   MyTextField(
+                  
                     height: 20,
                     width: 160,
                     hintText: 'Postal Code',
@@ -233,6 +237,7 @@ class _InfoSuperState extends State<InfoSuper> {
                     },
                   ),
                   MyTextField(
+              
                     height: 20,
                     width: 160,
                     hintText: 'Job Post',
@@ -278,4 +283,3 @@ class _InfoSuperState extends State<InfoSuper> {
     );
   }
 }
-

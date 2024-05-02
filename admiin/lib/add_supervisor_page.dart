@@ -8,8 +8,8 @@ import 'package:http/http.dart' as http;
 
 class AddSupervisorPage extends StatefulWidget {
   final void Function()? onSuccess; // Define the onSuccess callback
-
-  const AddSupervisorPage({super.key, this.onSuccess});
+  final String token;
+  const AddSupervisorPage({super.key, this.onSuccess, required this.token});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -130,7 +130,9 @@ class _AddSupervisorPageState extends State<AddSupervisorPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const SupervisorPage(),
+                          builder: (context) => SupervisorPage(
+                            token: widget.token,
+                          ),
                         ),
                       );
                     },

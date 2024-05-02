@@ -73,7 +73,7 @@ class _LoginPageState extends State<LoginPage> {
       prefs.setString("token", myToken);
       switch (selectedUserType) {
         case 'Superadmin':
-          Navigator.push(context, MaterialPageRoute(builder: (context) => const HomePage()));
+          Navigator.push(context, MaterialPageRoute(builder: (context) =>  HomePage(token: myToken,)));
           break;
         case 'Supervisor':
           Navigator.push(context, MaterialPageRoute(builder: (context) => HomeSupervisorPage(token: myToken,)));

@@ -11,7 +11,8 @@ import 'package:admiin/add_admin_page.dart';
 import 'package:admiin/config.dart';
 
 class AddAdmin extends StatefulWidget {
-  const AddAdmin({Key? key}) : super(key: key);
+  final String token;
+  const AddAdmin({Key? key, required this.token}) : super(key: key);
 
   @override
   _AddAdminState createState() => _AddAdminState();
@@ -36,6 +37,7 @@ class _AddAdminState extends State<AddAdmin> {
     );
     if (adminResponse.statusCode == 200) {
       final List<dynamic> adminData = jsonDecode(adminResponse.body);
+      print('admin resonse: ${adminResponse}');
       setState(() {
         admins = List<Map<String, dynamic>>.from(adminData);
       });
@@ -72,6 +74,7 @@ class _AddAdminState extends State<AddAdmin> {
             // This callback is called when the admin is added successfully
             // You can perform any additional actions here if needed
           },
+          token: widget.token,
         ),
       ),
     );
@@ -113,7 +116,7 @@ class _AddAdminState extends State<AddAdmin> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => HomePage()),
+                  MaterialPageRoute(builder: (context) => HomePage(token: widget.token,)),
                 );
               },
             ),
@@ -133,7 +136,7 @@ class _AddAdminState extends State<AddAdmin> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => GestionLicense()),
+                  MaterialPageRoute(builder: (context) => GestionLicense(token : widget.token)),
                 );
               },
             ),
@@ -153,7 +156,7 @@ class _AddAdminState extends State<AddAdmin> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const AddAdmin()),
+                  MaterialPageRoute(builder: (context) =>  AddAdmin(token: widget.token,)),
                 );
               },
             ),
@@ -173,7 +176,7 @@ class _AddAdminState extends State<AddAdmin> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => SupervisorPage()),
+                  MaterialPageRoute(builder: (context) => SupervisorPage(token: widget.token,)),
                 );
               },
             ),
@@ -224,7 +227,9 @@ class _AddAdminState extends State<AddAdmin> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 70,),
+          const SizedBox(
+            height: 70,
+          ),
           Row(
             children: [
               GestureDetector(
@@ -290,11 +295,13 @@ class _AddAdminState extends State<AddAdmin> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const AddAdminPage()),
+            MaterialPageRoute(builder: (context) =>  AddAdminPage(token: widget.token,)),
           );
         },
         backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
-        child: const Icon(Icons.add,),
+        child: const Icon(
+          Icons.add,
+        ),
       ),
     );
   }

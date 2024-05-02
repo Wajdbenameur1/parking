@@ -6,9 +6,18 @@ const supervisorController = require('../controller/supervisorController');
 
 // Admin routes
 router.post('/admin/login', adminController.logina);
+
+router.get('/getadmin', (req, res) => {
+  const { email } = req.query; // Utilisez req.query pour récupérer l'ID de l'utilisateur
+adminController.getadmin(req, res, email);
+});
 router.get('/admin/list', adminController.list); // Changed to GET
 router.delete('/admin/delete/:id', adminController.delete); // Changed to DELETE and added parameter
 router.post('/admin/add', adminController.add); // Changed to DELETE and added parameter
+router.get('/admin/listSuper', (req, res) => {
+  const { userId } = req.query; // Utilisez req.query pour récupérer l'ID de l'utilisateur
+adminController.listSuper(req, res, userId);
+});
 
 // Superadmin routes
 router.post('/superadmin/login', superAdminController.loginsa);

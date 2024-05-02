@@ -152,6 +152,7 @@ class _ModifyLicenseState extends State<ModifyLicense> {
                   height: 10,
                 ),
                 MyTextField(
+              
                   height: 20,
                   width: 400,
                   keyboardType: TextInputType.text,
@@ -308,6 +309,7 @@ class _ModifyLicenseState extends State<ModifyLicense> {
                 Row(
                   children: [
                     MyTextField(
+                    
                       controller: _priceController,
                       height: 20,
                       width: 160,

@@ -78,7 +78,7 @@ class _AddAdminaState extends State<AddAdmina> {
           onSuccess: () {
             // This callback is called when the admin is added successfully
             // You can perform any additional actions here if needed
-          },
+          }, token: widget.token,
         ),
       ),
     );
@@ -207,7 +207,7 @@ class _AddAdminaState extends State<AddAdmina> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const Dashboard()),
+                  MaterialPageRoute(builder: (context) =>  Dashboard(token: widget.token,)),
                 );
               },
             ),

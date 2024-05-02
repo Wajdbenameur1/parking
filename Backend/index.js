@@ -6,7 +6,7 @@ const io = require('socket.io')(http, {
   },
 });
 
-const PORT = 3066;
+const PORT = 3012;
 
 // Stocker les IDs des utilisateurs connectés
 let connectedUsers = {};

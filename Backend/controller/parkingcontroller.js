@@ -1,4 +1,6 @@
 const Parking = require('../model/parking.model');
+const supervisorModel = require('../model/supervisor');
+const SupervisorService = require("../services/supervisor.services");
 
 exports.uploadImage = (req, res, next) => {
   if (!req.file) {
@@ -11,6 +13,9 @@ exports.uploadImage = (req, res, next) => {
 exports.addParkingData = async (req, res) => {
   try {
     const { parkingId, floors, selectedPlacesCount } = req.body;
+    
+    console.log('parking data ', req.body);
+
     const parking = await Parking.findById(parkingId);
     if (!parking) {
       return res.status(404).json({ error: 'Parking not found' });
@@ -41,39 +46,41 @@ exports.addParkingData = async (req, res) => {
 
 exports.addParking = async (req, res) => {
   try {
-    const { name, longitude, latitude, admin, price, floors, description, imageUrl } = req.body;
-    const parkingFloors = floors.map(floor => ({
-      floorIndex: floor.floorIndex,
-      rows: floor.rows,
-      columns: floor.columns,
-      
-    }));
-    const newParking = new Parking({
-      name,
-      longitude,
-      latitude,
-      admin,
-      price,
-      description,
-      imageUrl,
-      floors: parkingFloors, // Les détails des étages de parking sont déjà inclus dans req.body
-      selectedPlacesCount: 0 // Initialiser le compteur de places sélectionnées à 0
-    });
-    const savedParking = await newParking.save();
-    res.status(201).json({ message: 'Parking added successfully', parking: savedParking });
+    const { userId, name, longitude, latitude, admin, price, floors, description, imageUrl } = req.body;
+
+    const newParking = await SupervisorService.addParking(userId, name, longitude, latitude, admin, price, floors, description, imageUrl);
+
+    res.status(201).json(newParking);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
 exports.getParkings = async (req, res) => {
   try {
-    const parkings = await Parking.find({}, 'id name places selectedPlacesCount');
-    res.status(200).json(parkings);
+     const { userId } = req.query; // Extract userId from the query parameters
+     if (!userId) {
+       return res.status(400).json({ message: 'User ID is required' });
+     }
+ 
+     // Assuming the supervisor model is correctly set up to find a supervisor by their ID
+     const supervisor = await supervisorModel.findById(userId);
+     if (!supervisor) {
+       return res.status(404).json({ message: 'Supervisor not found' });
+     }
+ 
+     // Assuming you have a method to get parkings by supervisor ID
+     // This is a placeholder for your actual logic to fetch parkings
+     const parkings = await Parking.find({ supervisor: userId });
+ 
+     res.status(200).json(parkings);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+     console.error(error);
+     res.status(500).json({ message: 'Internal server error' });
   }
-};
+ };
+ 
 
 exports.deleteParking = async (req, res) => {
   try {
@@ -125,9 +132,10 @@ exports.updateParking = async (req, res) => {
 
     res.json({ message: 'Parking updated successfully' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+     res.status(500).json({ error: error.message });
   }
-};
+ };
+ 
 
 function calculateDistance(lat1, lon1, lat2, lon2) {
   const R = 6371;

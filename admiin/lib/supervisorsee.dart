@@ -192,7 +192,7 @@ class _SupervisorSeePageState extends State<SupervisorSeePage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const AddAdminPage()),
+                  MaterialPageRoute(builder: (context) =>  AddAdminPage(token: widget.token,)),
                 );
               },
             ),
@@ -235,7 +235,7 @@ class _SupervisorSeePageState extends State<SupervisorSeePage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const Dashboard()),
+                  MaterialPageRoute(builder: (context) =>  Dashboard(token: widget.token,)),
                 );
               },
             ),

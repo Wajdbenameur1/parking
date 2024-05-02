@@ -235,7 +235,7 @@ class _SupervisoraPageState extends State<SupervisoraPage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const Dashboard()),
+                  MaterialPageRoute(builder: (context) =>  Dashboard(token: widget.token,)),
                 );
               },
             ),

@@ -14,7 +14,8 @@ import 'package:flutter/material.dart';
 import 'package:admiin/login_page.dart';
 
 class GestionLicense extends StatefulWidget {
-  const GestionLicense({Key? key}) : super(key: key);
+  final String token;
+  const GestionLicense({Key? key, required this.token}) : super(key: key);
 
   @override
   State<GestionLicense> createState() => _GestionLicenseState();
@@ -32,28 +33,32 @@ class _GestionLicenseState extends State<GestionLicense> {
   }
 
   Future<void> deleteLicense(License license) async {
-  try {
-     print('Deleting parking with ID: ${license.id}');
-    final response = await http.delete(
-      Uri.parse('${localhost}license/${license.id}'), // Remplacez localhost et le chemin avec votre API
-      headers: {"Content-Type": "application/json"},
-    );
-    if (response.statusCode == 200) {
-      // Suppression réussie
-      setState(() {
-        _licenses.remove(license); // Mettre à jour la liste des parkings dans l'état local
-      });
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('License supprimé avec succès')));
-    } else {
-      print('Failed to delete parking: ${response.statusCode}');
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to delete License')));
+    try {
+      print('Deleting parking with ID: ${license.id}');
+      final response = await http.delete(
+        Uri.parse(
+            '${localhost}license/${license.id}'), // Remplacez localhost et le chemin avec votre API
+        headers: {"Content-Type": "application/json"},
+      );
+      if (response.statusCode == 200) {
+        // Suppression réussie
+        setState(() {
+          _licenses.remove(
+              license); // Mettre à jour la liste des parkings dans l'état local
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('License supprimé avec succès')));
+      } else {
+        print('Failed to delete parking: ${response.statusCode}');
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Failed to delete License')));
+      }
+    } catch (error) {
+      print('Error deleting parking: $error');
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('An error occurred while deleting License')));
     }
-  } catch (error) {
-    print('Error deleting parking: $error');
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('An error occurred while deleting License')));
   }
-}
-
 
   Future<void> _fetchLicenses() async {
     // Remplacez ceci par l'URL de votre API
@@ -224,7 +229,9 @@ class _GestionLicenseState extends State<GestionLicense> {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) => ModifyLicense(licenseId: license.id,),
+                                          builder: (context) => ModifyLicense(
+                                            licenseId: license.id,
+                                          ),
                                         ),
                                       );
                                     },
@@ -239,36 +246,39 @@ class _GestionLicenseState extends State<GestionLicense> {
                                 ),
                                 DataCell(
                                   GestureDetector(
-                                  onTap: () {
-                                 showDialog(
-                                  context: context,
-                                  builder: (BuildContext context) {
-                                   return AlertDialog(
-                                    title: const Text("Confirmation"),
-                                    content: const Text("Are you sure you want to delete this parking?"),
-                                    actions: [
-                                    TextButton(
-                                     onPressed: () {
-                                       Navigator.of(context).pop(); // Fermer la boîte de dialogue
-                                      },
-                                     child: const Text("Cancel"),
-                                     ),
-                                    TextButton(
-                                      onPressed: () async {
-                                      Navigator.of(context).pop(); 
-                                       await deleteLicense(license); 
-                                       },
-                                      child: const Text("Delete"),
-                                   ),
-                                     ],
-                                   );
-                                     },
-                                   );
-                                 },
-                                 child: const Text('Delete',),
+                                    onTap: () {
+                                      showDialog(
+                                        context: context,
+                                        builder: (BuildContext context) {
+                                          return AlertDialog(
+                                            title: const Text("Confirmation"),
+                                            content: const Text(
+                                                "Are you sure you want to delete this parking?"),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () {
+                                                  Navigator.of(context)
+                                                      .pop(); // Fermer la boîte de dialogue
+                                                },
+                                                child: const Text("Cancel"),
+                                              ),
+                                              TextButton(
+                                                onPressed: () async {
+                                                  Navigator.of(context).pop();
+                                                  await deleteLicense(license);
+                                                },
+                                                child: const Text("Delete"),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                    },
+                                    child: const Text(
+                                      'Delete',
+                                    ),
+                                  ),
                                 ),
-                                ),
-
                               ],
                             ),
                           )
@@ -341,7 +351,7 @@ class _GestionLicenseState extends State<GestionLicense> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const HomePage()),
+                  MaterialPageRoute(builder: (context) => HomePage(token: widget.token,)),
                 );
               },
             ),
@@ -361,7 +371,8 @@ class _GestionLicenseState extends State<GestionLicense> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const GestionLicense()),
+                  MaterialPageRoute(
+                      builder: (context) =>  GestionLicense(token: widget.token,)),
                 );
               },
             ),
@@ -381,7 +392,10 @@ class _GestionLicenseState extends State<GestionLicense> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const AddAdmin()),
+                  MaterialPageRoute(
+                      builder: (context) => AddAdmin(
+                            token: widget.token,
+                          )),
                 );
               },
             ),
@@ -401,7 +415,8 @@ class _GestionLicenseState extends State<GestionLicense> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const SupervisorPage()),
+                  MaterialPageRoute(
+                      builder: (context) =>  SupervisorPage(token: widget.token,)),
                 );
               },
             ),
@@ -426,7 +441,6 @@ class _GestionLicenseState extends State<GestionLicense> {
               },
             ),
             const SizedBox(height: 300),
-          
             ListTile(
               leading: Image.asset(
                 'lib/images/logout.png',

@@ -120,7 +120,7 @@ class _HomeaPageState extends State<HomeaPage> {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const Dashboard()),
+                        MaterialPageRoute(builder: (context) =>  Dashboard(token:widget.token)),
                       );
                     },
                     child: Stack(

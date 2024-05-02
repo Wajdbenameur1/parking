@@ -2,7 +2,7 @@
 
 import 'dart:convert';
 import 'package:admiin/GestionLicense.dart';
-import 'package:admiin/add_supervior_page.dart';
+import 'package:admiin/add_supervisor_page.dart';
 import 'package:admiin/admin.dart';
 import 'package:admiin/config.dart';
 import 'package:admiin/homesa_page.dart';
@@ -13,15 +13,17 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SupervisorPage extends StatefulWidget {
-  const SupervisorPage({Key? key});
+  final String token;
+  const SupervisorPage({super.key, required this.token});
 
   @override
+  // ignore: library_private_types_in_public_api
   _SupervisorPageState createState() => _SupervisorPageState();
 }
 
 class _SupervisorPageState extends State<SupervisorPage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-    String searchQuery = '';
+  String searchQuery = '';
   List<Map<String, dynamic>> supervisors = [];
 
   @override
@@ -72,7 +74,7 @@ class _SupervisorPageState extends State<SupervisorPage> {
           onSuccess: () {
             // This callback is called when the supervisor is added successfully
             // You can perform any additional actions here if needed
-          },
+          }, token: widget.token,
         ),
       ),
     );
@@ -114,7 +116,10 @@ class _SupervisorPageState extends State<SupervisorPage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => HomePage()),
+                  MaterialPageRoute(
+                      builder: (context) => HomePage(
+                            token: widget.token,
+                          )),
                 );
               },
             ),
@@ -134,7 +139,7 @@ class _SupervisorPageState extends State<SupervisorPage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => GestionLicense()),
+                  MaterialPageRoute(builder: (context) => GestionLicense(token: widget.token,)),
                 );
               },
             ),
@@ -154,7 +159,7 @@ class _SupervisorPageState extends State<SupervisorPage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const AddAdmin()),
+                  MaterialPageRoute(builder: (context) =>  AddAdmin(token: widget.token,)),
                 );
               },
             ),
@@ -174,7 +179,7 @@ class _SupervisorPageState extends State<SupervisorPage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => SupervisorPage()),
+                  MaterialPageRoute(builder: (context) => SupervisorPage(token: widget.token,)),
                 );
               },
             ),
@@ -226,51 +231,53 @@ class _SupervisorPageState extends State<SupervisorPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 70,),
-          Row(
-            children: [
-              GestureDetector(
-                onTap: () {
-                  _scaffoldKey.currentState!.openDrawer(); // Ouvre le Drawer
-                },
-                child: Container(
-                  width: 80,
-                  height: 80,
-                  decoration: const BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage('lib/images/bar.png'),
+            const SizedBox(
+              height: 70,
+            ),
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    _scaffoldKey.currentState!.openDrawer(); // Ouvre le Drawer
+                  },
+                  child: Container(
+                    width: 80,
+                    height: 80,
+                    decoration: const BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage('lib/images/bar.png'),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: TextField(
-              onChanged: (value) {
-                setState(() {
-                  searchQuery = value;
-                });
-              },
-              decoration: InputDecoration(
-                hintText: 'Search',
-                hintStyle: const TextStyle(color: Colors.grey),
-                prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10.0),
-                  borderSide: BorderSide.none,
+              ],
+            ),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: TextField(
+                onChanged: (value) {
+                  setState(() {
+                    searchQuery = value;
+                  });
+                },
+                decoration: InputDecoration(
+                  hintText: 'Search',
+                  hintStyle: const TextStyle(color: Colors.grey),
+                  prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10.0),
+                    borderSide: BorderSide.none,
+                  ),
+                  filled: true,
+                  fillColor: const Color.fromRGBO(51, 81, 69, 1),
+                  contentPadding:
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  isCollapsed:
+                      true, // Makes the TextField height match the contentPadding
                 ),
-                filled: true,
-                fillColor: const Color.fromRGBO(51, 81, 69, 1),
-                contentPadding:
-                    const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                isCollapsed:
-                    true, // Makes the TextField height match the contentPadding
               ),
             ),
-          ),
             buildDataTableWithTitle(
               '',
               supervisors,
@@ -286,7 +293,8 @@ class _SupervisorPageState extends State<SupervisorPage> {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const AddSupervisorPage()),
+              MaterialPageRoute(
+                  builder: (context) => AddSupervisorPage(token: widget.token,)),
             );
           },
           backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
@@ -347,7 +355,8 @@ class _SupervisorPageState extends State<SupervisorPage> {
             ],
             rows: dataList.map((data) {
               final id = data['_id'] as String;
-              final truncatedId = id.substring(id.length - 3); // Extract last 3 digits
+              final truncatedId =
+                  id.substring(id.length - 3); // Extract last 3 digits
               return DataRow(
                 cells: [
                   DataCell(

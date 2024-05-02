@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 
 class Dashboard extends StatefulWidget {
-  const Dashboard({super.key});
+  final String token;
+  const Dashboard({super.key, required this.token});
 
   @override
   State<Dashboard> createState() => _DashboardState();
@@ -11,9 +11,9 @@ class Dashboard extends StatefulWidget {
 class _DashboardState extends State<Dashboard> {
   @override
   Widget build(BuildContext context) {
-    return  Scaffold(
+    return Scaffold(
       backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
-        appBar: AppBar(
+      appBar: AppBar(
         backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
         centerTitle: true,
         title: const Text(
@@ -29,7 +29,7 @@ class _DashboardState extends State<Dashboard> {
         shape: const UnderlineInputBorder(
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(10.0)),
         ),
-        ),
+      ),
     );
   }
 }

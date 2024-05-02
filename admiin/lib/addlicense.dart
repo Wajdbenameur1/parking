@@ -122,6 +122,7 @@ class _AddLicenseState extends State<AddLicense> {
                   height: 10,
                 ),
                 MyTextField(
+                
                   height: 20,
                   width: 400,
                   keyboardType: TextInputType.text,
@@ -282,6 +283,7 @@ class _AddLicenseState extends State<AddLicense> {
                 Row(
                   children: [
                     MyTextField(
+                  
                       controller: _priceController,
                       height: 20,
                       width: 160,

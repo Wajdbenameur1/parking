@@ -19,7 +19,7 @@ class MyTextField extends StatelessWidget {
     required this.validator,
     required this.width,
     required this.height,
-    required this.keyboardType, // Make height required
+    required this.keyboardType
  });
 
  @override

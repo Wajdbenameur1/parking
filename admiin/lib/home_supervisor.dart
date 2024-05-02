@@ -3,9 +3,7 @@
 import 'package:admiin/addparking.dart';
 import 'package:admiin/adminsuper.dart';
 import 'package:admiin/dashboard.dart';
-import 'package:admiin/supervisor.dart';
 import 'package:admiin/supervisorsee.dart';
-import 'package:admiin/update.dart';
 import 'package:flutter/material.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 
@@ -125,7 +123,7 @@ class _HomePageSupervisorState extends State<HomeSupervisorPage> {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const Dashboard()),
+                        MaterialPageRoute(builder: (context) =>  Dashboard(token: widget.token,)),
                       );
                     },
                     child: Stack(

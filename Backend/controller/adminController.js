@@ -1,9 +1,9 @@
-
 const jwt = require('jsonwebtoken');
 const Admin = require('../model/admin');
 const config = require('../config/config');
 const ObjectId = require('mongoose').Types.ObjectId;
-
+const supervisorModel = require('../model/supervisor');
+const SupervisorService = require("../services/supervisor.services");
 // Login Admin
 exports.logina = async (req, res, next) => {
     try {
@@ -30,89 +30,120 @@ exports.logina = async (req, res, next) => {
         const token = jwt.sign({ _id: user._id, email: user.email }, secretKey, { expiresIn });
         res.status(200).json({ status: true, token: token });
     } catch (error) {
-          console.error("Error during login:", error);
-          res.status(500).json({ error: "Internal server error" });
-      }
-  };
-
-
-//Liste des Admins
-exports.list = async (req, res) => {
-  try {
-    const admins = await Admin.find({}).exec();
-    res.json(admins);
-  } catch (error) {
-    console.error("Error while fetching admins:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-
-//Supprimer Admin
-exports.delete = async (req, res) => {
-  try {
-    if (!ObjectId.isValid(req.params.id))
-      return res.status(400).send(`No record with given id : ${req.params.id}`);
-
-    const deletedAdmin = await Admin.findOneAndDelete({ _id: req.params.id });
-    if (!deletedAdmin) {
-      return res.status(404).send(`Admin not found with ID: ${req.params.id}`);
+        console.error("Error during login:", error);
+        res.status(500).json({ error: "Internal server error" });
     }
-    res.json(deletedAdmin);
-  } catch (error) {
-    console.error("Error while deleting admin:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
 };
 
+// List Admins for superadmin
+exports.list = async (req, res) => {
+    try {
+        const admins = await Admin.find({}).exec();
+        res.json(admins);
+    } catch (error) {
+        console.error("Error while fetching admins:", error);
+        res.status(500).json({ error: "Internal server error" });
+    }
+};
 
 // Add Admin
 exports.add = async (req, res) => {
   try {
-    const { email, password } = req.body;
+      const { userId, email, password } = req.body;
 
-    if (!email || !password) {
-        return res.status(422).send({ error: "Must provide email and password" });
-    }
+      if (!email || !password) {
+          return res.status(422).send({ error: "Must provide email and password" });
+      }
+      const newAdmin = await SupervisorService.addAdmin(userId, email, password); // corrected function name
 
-    const admin = new Admin({
-      email,
-      password,
-      session: 'Admin' // Set the session to 'Admin' by default
-    });
-
-    await admin.save();
-
-    res.status(201).send(admin);
+      res.status(201).send(newAdmin);
   } catch (error) {
-    console.error("Error while adding admin:", error);
-    res.status(500).json({ error: "Internal server error" });
+      console.error("Error while adding admin:", error);
+      res.status(500).json({ error: "Internal server error" });
   }
 };
+
+// List Admins for supervisor
+exports.listSuper = async (req, res) => {
+try {
+    const { userId } = req.query; // Utilisez req.query pour récupérer l'ID de l'utilisateur
+    if (!userId) {
+      return res.status(400).json({ message: 'User ID is required' });
+    }
+
+    // Assuming the supervisor model is correctly set up to find a supervisor by their ID
+    const supervisor = await supervisorModel.findById(userId);
+    if (!supervisor) {
+      return res.status(404).json({ message: 'Supervisor not found' });
+    }
+
+    // Assuming you have a method to get admins by supervisor ID
+    const admins = await Admin.find({ supervisor: userId });
+    res.status(200).json(admins);
+} catch (error) {
+    console.error("Error while fetching admins:", error);
+    res.status(500).json({ error: "Internal server error" });
+}
+};
+
+// Delete Admin
+exports.delete = async (req, res) => {
+    try {
+        if (!ObjectId.isValid(req.params.id))
+            return res.status(400).send(`No record with given id : ${req.params.id}`);
+
+        const deletedAdmin = await Admin.findOneAndDelete({ _id: req.params.id });
+        if (!deletedAdmin) {
+            return res.status(404).send(`Admin not found with ID: ${req.params.id}`);
+        }
+        res.json(deletedAdmin);
+    } catch (error) {
+        console.error("Error while deleting admin:", error);
+        res.status(500).json({ error: "Internal server error" });
+    }
+};
+
+// Update Admin
 exports.updateAdmin = async (req, res) => {
-  const adminId = req.params.adminId;
-  const { name, telephone, entreprise, postcode, job} = req.body;
+    const adminId = req.params.adminId;
+    const { name, telephone, entreprise, postcode, job} = req.body;
+
+    try {
+        const admin = await Admin.findById(adminId);
+        if (!admin) {
+            return res.status(404).send('Admin not found');
+        }
+
+        admin.name = name || admin.name;
+        admin.telephone = telephone || admin.telephone;
+        admin.entreprise = entreprise || admin.entreprise;
+        admin.postcode = postcode || admin.postcode;
+        admin.job = job || admin.job;
+
+        await admin.save();
+
+        res.send('Admin information updated successfully');
+    } catch (error) {
+        console.error('Error updating Admin information:', error);
+        res.status(500).send('Internal Server Error');
+    }
+};
+
+// Get Admin by Email
+exports.getadmin = async (req, res) => {
+  const { email } = req.query;
+  console.log('Searching for admin with email:', email);
 
   try {
-    const admin = await Admin.findById(adminId);
+    const admin = await Admin.findOne({ email });
+    console.log('Admin found:', admin);
+    
     if (!admin) {
-      return res.status(404).send('admin not found');
+      return res.status(404).json({ error: 'Admin not found' });
     }
-
-    admin.name = name || admin.name;
-    admin.telephone = telephone || admin.telephone;
-    admin.entreprise = entreprise || admin.entreprise;
-    admin.postcode = postcode || admin.postcode;
-    admin.job = job || admin.job;
-
-    await admin.save();
-
-    res.send('Admin information updated successfully');
+    res.status(200).json(admin); // Return only admin object
   } catch (error) {
-    console.error('Error updating Admin information:', error);
-    res.status(500).send('Internal Server Error');
+    console.error('Error while getting admin:', error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };
-
-
-
-

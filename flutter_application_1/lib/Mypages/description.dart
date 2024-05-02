@@ -65,7 +65,7 @@ class _DescriptionPageState extends State<DescriptionPage> {
         _name = parkingInfo['name'];
         _rating = parkingInfo['rating'] ?? 5.0;
         _availableSpaces = parkingInfo['places'];
-        _pricePerHour = parkingInfo['price'];
+        _pricePerHour = parkingInfo['price']?.toDouble();
         _description = parkingInfo['description'];
         _imageURL = parkingInfo['imageUrl'] ?? defaultImageUrl;
       });
