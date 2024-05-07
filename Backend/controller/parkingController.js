@@ -30,7 +30,8 @@ exports.addParkingData = async (req, res) => {
         column: place.column,
         name: place.name,
         status: place.status,
-        code: place.code
+        code: place.code,
+        battery:place.battery
       }));
 
       parking.floors.push({ floorIndex, parkingData, places });

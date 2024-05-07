@@ -4,7 +4,6 @@ import 'package:flutter_application_1/Mypages/account_page.dart';
 import 'package:flutter_application_1/Mypages/config.dart';
 import 'package:flutter_application_1/Mypages/configuration.dart';
 import 'package:flutter_application_1/Mypages/description.dart';
-import 'package:flutter_application_1/Mypages/map_screen.dart';
 import 'package:flutter_application_1/Mypages/navigation.dart';
 import 'package:flutter_application_1/Mypages/ticket_page.dart';
 import 'package:flutter_application_1/components/LatestPlaces.dart';

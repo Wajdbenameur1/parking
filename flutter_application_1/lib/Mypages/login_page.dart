@@ -8,7 +8,6 @@ import 'package:flutter_application_1/Mypages/home_page.dart';
 import 'package:flutter_application_1/Mypages/signup_page.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
 import 'package:flutter_application_1/components/square_tile.dart';
-import 'package:flutter_application_1/network_utils.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 

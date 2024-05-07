@@ -1,8 +1,5 @@
-// ignore_for_file: avoid_print
-
 import 'dart:convert';
 import 'package:flutter_application_1/Mypages/config.dart';
-import 'package:flutter_application_1/network_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/Booking.dart';
 import 'package:flutter_application_1/Mypages/text.dart';
@@ -37,6 +34,7 @@ class _DescriptionPageState extends State<DescriptionPage> {
   String? _description;
   String? _address;
   String? _imageURL;
+  List<List<List<bool>>>? _parkingData;
 
   @override
   void initState() {
@@ -51,8 +49,8 @@ class _DescriptionPageState extends State<DescriptionPage> {
     /*final localIpAddress = await getLocalIpAddress();
     final apiUrl =
         'http://$localIpAddress:3000/parking/getparking/${widget.parkingId}';*/
-      final apiUrl =
-        '${localhost}parking/getparking/${widget.parkingId}';  
+    final apiUrl =
+        '${localhost}parking/getparking/${widget.parkingId}';
     final response = await http.get(Uri.parse(apiUrl));
     if (response.statusCode == 200) {
       print('Parking info fetched successfully'); // Log successful fetch
@@ -68,6 +66,16 @@ class _DescriptionPageState extends State<DescriptionPage> {
         _pricePerHour = parkingInfo['price']?.toDouble();
         _description = parkingInfo['description'];
         _imageURL = parkingInfo['imageUrl'] ?? defaultImageUrl;
+        _parkingData = List.generate(
+          parkingInfo['floors'].length,
+          (index) {
+            List<List<bool>> floorData = [];
+            for (var row in parkingInfo['floors'][index]['parkingData']) {
+              floorData.add(List<bool>.from(row));
+            }
+            return floorData;
+          },
+        );
       });
     } else {
       print(
@@ -340,12 +348,14 @@ class _DescriptionPageState extends State<DescriptionPage> {
                     child: MyButton(
                       text: 'Book Now',
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const BookingPage(),
-                          ),
-                        );
+                        if (_parkingData != null) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => BookingPage(parkingData: _parkingData!),
+                            ),
+                          );
+                        }
                       },
                     ),
                   ),

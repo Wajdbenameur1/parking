@@ -1,5 +1,6 @@
 const app = require("./app");
 const http = require('http').createServer(app);
+const nodemailer = require('nodemailer');
 const io = require('socket.io')(http, {
   cors: {
     origin: '*',
@@ -7,8 +8,53 @@ const io = require('socket.io')(http, {
 });
 
 const PORT = 3012;
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: 'benameur808@gmail.com',
+    pass: 'pbpw bunv btug tuds'
+  }
+});
+app.post('/send-email', (req, res) => {
+  const { email, password } = req.body;
 
-// Stocker les IDs des utilisateurs connectés
+  const mailOptions = {
+    from: 'benameur808@gmail.com',
+    to: email,
+    subject: 'Votre mot de passe',
+    text: `Cher(e) garde,\n Vous avez été ajouté à notre plateforme. Voici votre informations de connexion :\n Votre adresse e-mail:${email}\nVotre mot de passe est : ${password}\nCodialement,`
+  };
+
+  transporter.sendMail(mailOptions, function(error, info){
+    if (error) {
+      console.log(error);
+      res.status(500).send('Erreur lors de l\'envoi de l\'e-mail');
+    } else {
+      console.log('Email envoyé: ' + info.response);
+      res.status(200).send('E-mail envoyé avec succès');
+    }
+  });
+});
+app.post('/send', (req, res) => {
+  const { email, password } = req.body;
+
+  const mailOptions = {
+    from: 'benameur808@gmail.com',
+    to: email,
+    subject: 'Votre mot de passe',
+    text: `Cher(e) Gestionnaire de parking,\n\n Vous avez été ajouté à notre plateforme.\n\n Voici votre informations de connexion :\n Votre adresse e-mail:${email}\nVotre mot de passe est : ${password}\n\nCodialement,`
+  };
+
+  transporter.sendMail(mailOptions, function(error, info){
+    if (error) {
+      console.log(error);
+      res.status(500).send('Erreur lors de l\'envoi de l\'e-mail');
+    } else {
+      console.log('Email envoyé: ' + info.response);
+      res.status(200).send('E-mail envoyé avec succès');
+    }
+  });
+});
 let connectedUsers = {};
 
 io.on('connection', (socket) => {

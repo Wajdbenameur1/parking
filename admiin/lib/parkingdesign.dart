@@ -1,10 +1,6 @@
-// ignore_for_file: avoid_print
-
 import 'dart:convert';
-
-import 'package:admiin/addparking.dart';
-import 'package:http/http.dart' as http;
 import 'package:admiin/config.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 
 class ParkingFloor {
@@ -44,6 +40,7 @@ class _ParkingDesignState extends State<ParkingDesign> {
   int _currentPage = 0;
   int _selectedPlacesCount = 0;
   late List<List<String?>> sensorCodes; // Codes des capteurs pour chaque place
+  late List<List<int?>> batteryLevels; // Niveaux de batterie pour chaque place
   bool _isParkingValid = false;
 
   @override
@@ -57,6 +54,15 @@ class _ParkingDesignState extends State<ParkingDesign> {
   void _initializeSensorCodes() {
     // Initialiser les codes de capteurs pour chaque place
     sensorCodes = List.generate(
+      widget.floors,
+      (floorIndex) => List.generate(
+        widget.rows * widget.columns,
+        (index) => null,
+      ),
+    );
+
+    // Initialiser les niveaux de batterie pour chaque place
+    batteryLevels = List.generate(
       widget.floors,
       (floorIndex) => List.generate(
         widget.rows * widget.columns,
@@ -98,6 +104,7 @@ class _ParkingDesignState extends State<ParkingDesign> {
             fontWeight: FontWeight.bold,
           ),
         ),
+        iconTheme: const IconThemeData(color: Colors.white),
         toolbarHeight: 70,
         shape: const UnderlineInputBorder(
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(10.0)),
@@ -182,12 +189,6 @@ class _ParkingDesignState extends State<ParkingDesign> {
 
   void _validateParking() {
     _addParkingData();
-     Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => AddParking(token: widget.token), // Replace AddParkingPage with the actual page you want to navigate to
-    ),
-  );
   }
 
   void _addParkingData() async {
@@ -199,17 +200,19 @@ class _ParkingDesignState extends State<ParkingDesign> {
         for (int j = 0; j < floors[i].rows; j++) {
           for (int k = 0; k < floors[i].columns; k++) {
             if (floors[i].parkingData[j][k]) {
-              if (sensorCodes[i][j * floors[i].columns + k] == null) {
-                await _showSensorCodeDialog(i, j, k);
+              final data = await _showSensorCodeDialog(i, j, k);
+              String? sensorCode = data[0] as String?;
+              int? battery = data[1] as int?;
+              if (sensorCode != null && battery != null) {
+                placesData.add({
+                  'row': j,
+                  'column': k,
+                  'name': 'Place ${j + 1}${String.fromCharCode(k + 65)}',
+                  'status': false, // Vous pouvez définir le statut en fonction de votre logique
+                  'code': sensorCode,
+                  'battery': battery
+                });
               }
-              placesData.add({
-                'row': j,
-                'column': k,
-                'name': 'Place ${j + 1}${String.fromCharCode(k + 65)}',
-                'status':
-                    false, // Vous pouvez définir le statut en fonction de votre logique
-                'code': sensorCodes[i][j * floors[i].columns + k]
-              });
             }
           }
         }
@@ -263,25 +266,40 @@ class _ParkingDesignState extends State<ParkingDesign> {
     }
   }
 
-  Future<void> _showSensorCodeDialog(int floorIndex, int rowIndex, int colIndex) async {
-    String? sensorCode = await showDialog<String>(
+  Future<List<dynamic>> _showSensorCodeDialog(int floorIndex, int rowIndex, int colIndex) async {
+    String? sensorCode;
+    int? battery;
+    await showDialog(
       context: context,
       builder: (BuildContext context) {
-        String? code = '';
         return AlertDialog(
-          title: Text('Enter Sensor Code for Place ${rowIndex + 1}${String.fromCharCode(colIndex + 65)}'),
-          content: TextField(
-            onChanged: (value) {
-              code = value;
-            },
-            decoration: const InputDecoration(
-              hintText: 'Sensor Code',
-            ),
+          title: Text('Enter Sensor Code and Battery for Place ${rowIndex + 1}${String.fromCharCode(colIndex + 65)}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                onChanged: (value) {
+                  sensorCode = value;
+                },
+                decoration: const InputDecoration(
+                  hintText: 'Sensor Code',
+                ),
+              ),
+              TextField(
+                onChanged: (value) {
+                  battery = int.tryParse(value);
+                },
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  hintText: 'Battery',
+                ),
+              ),
+            ],
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop(code);
+                Navigator.of(context).pop([sensorCode, battery]);
               },
               child: const Text('OK'),
             ),
@@ -289,9 +307,7 @@ class _ParkingDesignState extends State<ParkingDesign> {
         );
       },
     );
-    setState(() {
-      sensorCodes[floorIndex][rowIndex * floors[floorIndex].columns + colIndex] = sensorCode;
-    });
+    return [sensorCode, battery];
   }
 
   Widget buildParkingTable(int floorIndex) {
@@ -337,8 +353,7 @@ class _ParkingDesignState extends State<ParkingDesign> {
                             _selectedPlacesCount--;
                           }
                           floors[floorIndex].parkingData[rowIndex][colIndex] =
-                              !floors[floorIndex].parkingData[rowIndex]
-                                  [colIndex];
+                              !floors[floorIndex].parkingData[rowIndex][colIndex];
                           _updateParkingValidity();
                         });
                       },

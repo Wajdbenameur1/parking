@@ -6,7 +6,7 @@ const path = require('path');
 const config = require('../config/config');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
-
+const { ObjectId } = require('mongodb');
 
 
 exports.register = async(req,res,next)=>{
@@ -177,5 +177,29 @@ exports.deleteVehicle = async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Internal server error' });
+  }
+};
+exports.list = async (req, res) => {
+  try {
+      const user = await UserModel.find({}).exec();
+      res.json(user);
+  } catch (error) {
+      console.error("Error while fetching admins:", error);
+      res.status(500).json({ error: "Internal server error" });
+  }
+};
+exports.delete = async (req, res) => {
+  try {
+      if (!ObjectId.isValid(req.params.userId))
+          return res.status(400).send(`No record with given id : ${req.params.userId}`);
+
+      const deletedUser = await UserModel.findOneAndDelete({ _id: req.params.userId });
+      if (!deletedUser) {
+          return res.status(404).send(`User not found with ID: ${req.params.userId}`);
+      }
+      res.json(deletedUser);
+  } catch (error) {
+      console.error("Error while deleting user:", error);
+      res.status(500).json({ error: "Internal server error" });
   }
 };

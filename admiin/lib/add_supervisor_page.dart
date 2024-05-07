@@ -47,7 +47,7 @@ class _AddSupervisorPageState extends State<AddSupervisorPage> {
       );
 
       if (response.statusCode == 201) {
-        // Supervisor added successfully
+        await _sendEmail(email, password);
         if (widget.onSuccess != null) {
           widget.onSuccess!(); // Invoke the onSuccess callback if provided
         }
@@ -66,6 +66,32 @@ class _AddSupervisorPageState extends State<AddSupervisorPage> {
       );
     }
   }
+  Future<void> _sendEmail(String email, String password) async {
+  final Uri uri = Uri.parse('${localhost}send');
+  final Map<String, dynamic> emailData = {
+    'email': email,
+    'password': password,
+  };
+
+  try {
+    final http.Response response = await http.post(
+      uri,
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode(emailData),
+    );
+
+    if (response.statusCode == 200) {
+      print('Email sent successfully');
+      
+    } else {
+      print('Failed to send email');
+      print(response.body);
+    }
+  } catch (e) {
+    print('Network error: $e');
+  }
+}
+
 
   @override
   Widget build(BuildContext context) {

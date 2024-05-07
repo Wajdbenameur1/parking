@@ -151,13 +151,6 @@ class _AddNewParkState extends State<AddNewPark> {
         'latitude': latitudeController.text,
         'admin': adminEmailController.text,
         'price': double.parse(pricesController.text),
-        'floors': [
-          {
-            'floorIndex': int.parse(floorController.text),
-            'rows': int.parse(rowController.text),
-            'columns': int.parse(columnController.text),
-          }
-        ],
         'description': descriptionController.text,
         'imageUrl': imageUrl,
       };

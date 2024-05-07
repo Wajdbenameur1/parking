@@ -43,6 +43,11 @@ dependencies:
   jwt_decoder: ^2.0.1
   socket_io_client: ^2.0.3+1
   jwt_decode: ^0.3.1
+  mailer: ^6.1.0
+  google_ml_kit: ^0.18.0
+  googleapis_auth: ^1.6.0
+  googleapis: ^13.1.0
+  flutter_email_sender: ^6.0.3
   
 
 dev_dependencies:
@@ -87,7 +92,9 @@ flutter:
   - lib/images/up.png
   - lib/images/chat.png
   - lib/images/chaticon.png
-  
+  - lib/images/user.png
+  - lib/images/userman.png
+   
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 

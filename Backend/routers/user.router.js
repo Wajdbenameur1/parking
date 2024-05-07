@@ -18,6 +18,8 @@ router.delete('/delete-vehicle', (req, res) => {
   const { userId, num } = req.query; // Récupérer userId et num des paramètres de l'URL
   UserController.deleteVehicle(req, res, userId, num); // Appeler la fonction de contrôleur avec les paramètres
 });
+router.get('/all', UserController.list); // Route pour récupérer tous les utilisateurs
+router.delete('/delete/:userId', UserController.delete);
 
 
 

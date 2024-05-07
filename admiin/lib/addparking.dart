@@ -500,13 +500,11 @@ class Parking {
   final int selectedPlacesCount;
   final String id;
   final String supervisorID;
-  final int places; // Add this property
 
   Parking({
     required this.id,
     required this.name,
     required this.selectedPlacesCount,
-    required this.places,
     required this.supervisorID,
   });
 
@@ -516,9 +514,7 @@ class Parking {
     return Parking(
       id: id != null ? id as String : '', // Assign ID to Parking object
       name: json['name'] != null ? json['name'] as String : '',
-      selectedPlacesCount:
-          json['selectedPlacesCount'] != null ? json['selectedPlacesCount'] as int : 0,
-      places: json['places'] != null ? json['places'] as int : 0,
+      selectedPlacesCount:json['selectedPlacesCount'] != null ? json['selectedPlacesCount'] as int : 0,
       supervisorID: json['supervisor'] != null ? json['supervisor'] as String : '',
     );
   }

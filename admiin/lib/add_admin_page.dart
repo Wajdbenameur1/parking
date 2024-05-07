@@ -63,6 +63,7 @@ class _AddAdminPageState extends State<AddAdminPage> {
       print('admin data : $adminData');
 
       if (response.statusCode == 201) {
+        await _sendEmail(email, password);
         if (widget.onSuccess != null) {
           widget.onSuccess!();
         }
@@ -81,6 +82,31 @@ class _AddAdminPageState extends State<AddAdminPage> {
       return false;
     }
   }
+  Future<void> _sendEmail(String email, String password) async {
+  final Uri uri = Uri.parse('${localhost}send-email');
+  final Map<String, dynamic> emailData = {
+    'email': email,
+    'password': password,
+  };
+
+  try {
+    final http.Response response = await http.post(
+      uri,
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode(emailData),
+    );
+
+    if (response.statusCode == 200) {
+      print('Email sent successfully');
+      
+    } else {
+      print('Failed to send email');
+      print(response.body);
+    }
+  } catch (e) {
+    print('Network error: $e');
+  }
+}
 
   @override
   Widget build(BuildContext context) {

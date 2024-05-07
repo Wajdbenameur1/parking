@@ -8,7 +8,8 @@ const parkingPlaceSchema = new Schema({
   column: Number,
   name: String,
   status: Boolean,
-  sensorId: String,
+  code: String,
+  battery:Number
 });
 
 const parkingFloorSchema = new Schema({
@@ -51,7 +52,8 @@ const parkingSchema = new Schema({
   },
   description: String,
   imageUrl: String,
-  floors: [parkingFloorSchema]
+  floors: [parkingFloorSchema],
+  selectedPlacesCount:Number
 });
 
 const Parking = db.model('Parking', parkingSchema);

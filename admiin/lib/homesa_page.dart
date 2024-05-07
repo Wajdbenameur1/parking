@@ -1,9 +1,9 @@
 // ignore_for_file: prefer_const_constructors
 
 import 'package:admiin/GestionLicense.dart';
-import 'package:admiin/admin.dart';
 import 'package:admiin/supervisor.dart';
 import 'package:admiin/update.dart';
+import 'package:admiin/user_management.dart';
 import 'package:flutter/material.dart';
 
 class HomePage extends StatefulWidget {
@@ -218,7 +218,7 @@ class _HomePageState extends State<HomePage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (context) => AddAdmin(token: widget.token,)),
+                            builder: (context) => UserManagement(token: widget.token,)),
                       );
                     },
                     child: Stack(
@@ -235,8 +235,8 @@ class _HomePageState extends State<HomePage> {
                           top: 40,
                           left: 35,
                           child: Image.asset(
-                            'lib/images/administrator.png',
-                            width: 130, // Nouvelle largeur de l'image
+                            'lib/images/user.png',
+                            width: 120, // Nouvelle largeur de l'image
                             height: 130, // Nouvelle hauteur de l'image
                             fit: BoxFit.cover,
                           ),
@@ -250,7 +250,7 @@ class _HomePageState extends State<HomePage> {
                                 120, // Adjust this value according to your container width
                             child: Center(
                               child: Text(
-                                'Admin Management',
+                                'User Management',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 19,
