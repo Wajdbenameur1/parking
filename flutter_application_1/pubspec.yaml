@@ -68,3 +68,5 @@ flutter:
     - lib/images/parking.jpg
     - lib/images/userlocation.png
     - lib/images/parkinglocation.png
+    - lib/images/park.png
+    
