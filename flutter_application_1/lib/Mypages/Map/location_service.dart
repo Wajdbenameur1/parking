@@ -1,6 +1,6 @@
 // ignore_for_file: avoid_print
 
-import 'package:flutter_application_1/consts.dart';
+import 'package:flutter_application_1/Mypages/App%20config/consts.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert' as convert;
 

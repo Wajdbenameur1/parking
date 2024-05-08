@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/ticket_page.dart';
+import 'package:flutter_application_1/Mypages/Tickets/ticket_page.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 
 class MyHistoryPage extends StatefulWidget {

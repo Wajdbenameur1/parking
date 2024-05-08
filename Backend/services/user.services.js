@@ -54,6 +54,22 @@ class UserService{
       throw error;
     }
   }
+
+  static async addPayment(userId, cardHolder, cardNumber, cardExpiry, cardCVC) {
+    try {
+      const user = await UserModel.findById(userId);
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      user.payment.push({ cardHolder, cardNumber, cardExpiry, cardCVC});
+      await user.save();
+
+      return { message: 'Credit Card added successfully' };
+    } catch (error) {
+      throw error;
+    }
+  }
 }
 
   

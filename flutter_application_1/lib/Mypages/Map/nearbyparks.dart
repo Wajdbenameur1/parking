@@ -2,15 +2,13 @@
 
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/config.dart';
-import 'package:flutter_application_1/Mypages/description.dart';
-import 'package:flutter_application_1/Mypages/route_map_page.dart';
-import 'package:flutter_application_1/network_utils.dart';
+import 'package:flutter_application_1/Mypages/App%20config/config.dart';
+import 'package:flutter_application_1/Mypages/Park/description.dart';
+import 'package:flutter_application_1/Mypages/Map/route_map_page.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class NearbyParksPage extends StatefulWidget {
   final String userId;
@@ -31,6 +29,7 @@ class _NearbyParksPageState extends State<NearbyParksPage> {
   @override
   void initState() {
     super.initState();
+      print('user id is: ${widget.userId}');
     _getUserLocation();
   }
 
@@ -162,8 +161,8 @@ class _NearbyParksPageState extends State<NearbyParksPage> {
                                 },
                               
                                 style: ElevatedButton.styleFrom(
-                                  foregroundColor: Color.fromRGBO(51, 81, 69, 1),
-                                  backgroundColor: Color.fromRGBO(255, 205, 41, 1),
+                                  foregroundColor: const Color.fromRGBO(51, 81, 69, 1),
+                                  backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
                                   shape: const CircleBorder(),
                                 ),
                                 child:  Container(
@@ -188,8 +187,10 @@ class _NearbyParksPageState extends State<NearbyParksPage> {
                           ),
                           const SizedBox(height: 16),
                           // Wrap the buttons in a Row widget to place them next to each other
+                        
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          
                             children: [
                               ElevatedButton(
                                 onPressed: () {
@@ -202,6 +203,7 @@ class _NearbyParksPageState extends State<NearbyParksPage> {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
+                                        
                                         builder: (context) => DescriptionPage(
                                           parkingId: parkingId,
                                           latitude: latitude,

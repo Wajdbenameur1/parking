@@ -2,10 +2,9 @@
 
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/config.dart';
-import 'package:flutter_application_1/Mypages/login_page.dart';
+import 'package:flutter_application_1/Mypages/App%20config/config.dart';
+import 'package:flutter_application_1/Mypages/Authorization/login_page.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
-import 'package:flutter_application_1/network_utils.dart';
 import 'package:http/http.dart' as http;
 
 class SignUp extends StatefulWidget {

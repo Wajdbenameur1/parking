@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router(); // Utilisez router pour définir les routes
 const UserController = require("../controller/user.controller");
-const service=require("../services/user.services");
+
 
 router.post('/registration', UserController.register);
 router.post('/login', UserController.login);
@@ -20,6 +20,17 @@ router.delete('/delete-vehicle', (req, res) => {
 });
 router.get('/all', UserController.list); // Route pour récupérer tous les utilisateurs
 router.delete('/delete/:userId', UserController.delete);
+
+router.post('/addCard', UserController.addCreditCard);
+
+router.get('/getCard', (req, res) => {
+  const { userId } = req.query; // Utilisez req.query pour récupérer l'ID de l'utilisateur
+  UserController.getUserCreditCard(req, res, userId);
+});
+router.delete('/deleteCard', (req, res) => {
+  const { userId, cardNumber } = req.query; // Récupérer userId et num des paramètres de l'URL
+  UserController.deleteCreditCard(req, res, userId, cardNumber); // Appeler la fonction de contrôleur avec les paramètres
+});
 
 
 

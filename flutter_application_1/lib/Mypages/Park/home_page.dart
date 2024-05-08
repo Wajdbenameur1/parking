@@ -1,11 +1,11 @@
 // ignore_for_file: avoid_print, no_leading_underscores_for_local_identifiers
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/account_page.dart';
-import 'package:flutter_application_1/Mypages/config.dart';
-import 'package:flutter_application_1/Mypages/configuration.dart';
-import 'package:flutter_application_1/Mypages/description.dart';
-import 'package:flutter_application_1/Mypages/navigation.dart';
-import 'package:flutter_application_1/Mypages/ticket_page.dart';
+import 'package:flutter_application_1/Mypages/Account/account_page.dart';
+import 'package:flutter_application_1/Mypages/App%20config/config.dart';
+import 'package:flutter_application_1/Mypages/Configuration/configuration.dart';
+import 'package:flutter_application_1/Mypages/Park/description.dart';
+import 'package:flutter_application_1/Mypages/Map/navigation.dart';
+import 'package:flutter_application_1/Mypages/Tickets/ticket_page.dart';
 import 'package:flutter_application_1/components/LatestPlaces.dart';
 import 'package:flutter_application_1/components/nearYou.dart';
 import 'package:flutter_application_1/components/searchField.dart';
@@ -214,7 +214,9 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10,),
+                    const SizedBox(
+                      height: 10,
+                    ),
                     SizedBox(
                       height: height * 0.15,
                       child: ListView.builder(
@@ -299,7 +301,9 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10,),
+                    const SizedBox(
+                      height: 10,
+                    ),
                     SizedBox(
                       height: height * 0.3,
                       child: ListView.builder(
@@ -308,14 +312,14 @@ class _HomePageState extends State<HomePage> {
                         itemBuilder: (BuildContext context, int index) {
                           final place = latestParkings[index];
                           double? longitude = double.tryParse(
-                              place['parkingId']['longitude'] as String? ?? '');
+                              place['parkingId']?['longitude'] as String? ??
+                                  '');
                           double? latitude = double.tryParse(
-                              place['parkingId']['latitude'] as String? ?? '');
-                          print(
-                              'longitude:${place['parkingId']['longitude']},latitude:${place['parkingId']['latitude']}');
+                              place['parkingId']?['latitude'] as String? ?? '');
+
                           if (longitude == null || latitude == null) {
                             print(
-                                'Failed to parse longitude or latitude for parking ID: ${place['parkingId']['_id']}');
+                                'Failed to parse longitude or latitude for parking ID: ${place['parkingId']?['_id']}');
                             return const SizedBox
                                 .shrink(); // Return an empty widget if parsing fails
                           }
@@ -362,6 +366,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget buildBottomNavigationBar(BuildContext context, dynamic token) {
+      Map<String, dynamic>? jwtDecodedToken = JwtDecoder.decode(widget.token);
+  String userId = '';
+  if (jwtDecodedToken != null && jwtDecodedToken.containsKey('email')) {
+    userId = jwtDecodedToken['_id'] ?? '';
+  }
     double screenWidth = MediaQuery.of(context).size.width;
     return Container(
       width: screenWidth,
@@ -389,7 +398,7 @@ class _HomePageState extends State<HomePage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const NavigationPage(),
+                  builder: (context) => NavigationPage(userId:userId,),
                 ),
               );
             },

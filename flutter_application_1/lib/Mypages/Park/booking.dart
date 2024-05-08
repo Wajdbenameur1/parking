@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/Mypages/Payment/package.dart';
 
 class BookingPage extends StatefulWidget {
   final List<List<List<bool>>> parkingData;
+final double latitude;
+  final double longitude;
+  final String parkingId;
+  final String userId;
 
-  BookingPage({Key? key, required this.parkingData}) : super(key: key);
+  BookingPage({Key? key, required this.parkingData, required this.longitude,required this.latitude,required this.userId,required this.parkingId}) : super(key: key);
 
   @override
   State<BookingPage> createState() => _BookingPageState();
@@ -98,7 +103,11 @@ class _BookingPageState extends State<BookingPage> {
             height: 50,
             child: ElevatedButton(
               onPressed: () {
-                // Code exécuté lorsque le bouton "Done" est pressé
+               Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => PackagePage(latitude: widget.latitude , longitude: widget.longitude, parkingId: widget.parkingId, userId: widget.userId, parkingData: [],)),
+    );
+  
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.yellow, // Couleur jaune

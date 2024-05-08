@@ -1,6 +1,8 @@
+// ignore_for_file: library_private_types_in_public_api, avoid_print, use_build_context_synchronously
+
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/config.dart';
-import 'package:flutter_application_1/Mypages/description.dart';
+import 'package:flutter_application_1/Mypages/App%20config/config.dart';
+import 'package:flutter_application_1/Mypages/Park/description.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;

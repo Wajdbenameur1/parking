@@ -1,3 +1,5 @@
+// ignore_for_file: library_private_types_in_public_api, prefer_final_fields, avoid_print, curly_braces_in_flow_control_structures, constant_identifier_names
+
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -140,7 +142,7 @@ class _RouteMapPageState extends State<RouteMapPage> {
               bottom: 16.0,
               left: 16.0,
               child: Container(
-                padding: EdgeInsets.all(12.0),
+                padding: const EdgeInsets.all(12.0),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(10.0),
@@ -160,18 +162,18 @@ class _RouteMapPageState extends State<RouteMapPage> {
                   children: [
                     Text(
                       'ETA: ${_calculateETA()}',
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16.0,
-                        color: const Color.fromRGBO(51, 81, 69, 1),
+                        color: Color.fromRGBO(51, 81, 69, 1),
                       ),
                     ),
                     Text(
                       'Distance: ${_calculateDistance().toStringAsFixed(1)} km',
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16.0,
-                        color: const Color.fromRGBO(51, 81, 69, 1)
+                        color: Color.fromRGBO(51, 81, 69, 1)
                       ),
                     ),
                   ],
@@ -184,8 +186,9 @@ class _RouteMapPageState extends State<RouteMapPage> {
   }
 
   String _calculateETA() {
-    if (_currentLocation == null || _routePoints.isEmpty)
+    if (_currentLocation == null || _routePoints.isEmpty) {
       return 'Calculating...';
+    }
 
     double totalDistance = 0;
     for (int i = 0; i < _routePoints.length - 1; i++) {

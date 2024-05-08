@@ -2,10 +2,10 @@
 
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/config.dart';
-import 'package:flutter_application_1/Mypages/forgetpss_page.dart';
-import 'package:flutter_application_1/Mypages/home_page.dart';
-import 'package:flutter_application_1/Mypages/signup_page.dart';
+import 'package:flutter_application_1/Mypages/App%20config/config.dart';
+import 'package:flutter_application_1/Mypages/Authorization/forgetpss_page.dart';
+import 'package:flutter_application_1/Mypages/Park/home_page.dart';
+import 'package:flutter_application_1/Mypages/Authorization/signup_page.dart';
 import 'package:flutter_application_1/components/my_textfield.dart';
 import 'package:flutter_application_1/components/square_tile.dart';
 import 'package:http/http.dart' as http;

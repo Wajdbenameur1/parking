@@ -1,13 +1,15 @@
+// ignore_for_file: avoid_print
+
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/location_service.dart';
-import 'package:flutter_application_1/Mypages/map_screen.dart';
-import 'package:flutter_application_1/Mypages/nearbyparks.dart';
+import 'package:flutter_application_1/Mypages/Map/map_screen.dart';
+import 'package:flutter_application_1/Mypages/Map/nearbyparks.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:location/location.dart' as location;
 
 class NavigationPage extends StatefulWidget {
-  const NavigationPage({Key? key}) : super(key: key);
+  final String userId;
+  const NavigationPage({Key? key, required this.userId}) : super(key: key);
 
   @override
   State<NavigationPage> createState() => _NavigationPageState();
@@ -151,8 +153,8 @@ class _NavigationPageState extends State<NavigationPage> {
                                     context,
                                     MaterialPageRoute(
                                       builder: (context) =>
-                                          const NearbyParksPage(
-                                              userId: 'userId'),
+                                           NearbyParksPage(
+                                              userId: widget.userId),
                                     ),
                                   );
                                 },

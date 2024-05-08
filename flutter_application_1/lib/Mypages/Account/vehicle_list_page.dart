@@ -1,8 +1,8 @@
 // ignore_for_file: avoid_print, unused_import
 
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/config.dart';
-import 'package:flutter_application_1/network_utils.dart';
+import 'package:flutter_application_1/Mypages/App%20config/config.dart';
+import 'package:flutter_application_1/Mypages/App%20config/network_utils.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 

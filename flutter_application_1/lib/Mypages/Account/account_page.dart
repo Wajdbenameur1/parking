@@ -3,12 +3,13 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/addvehicule.dart';
-import 'package:flutter_application_1/Mypages/config.dart';
-import 'package:flutter_application_1/Mypages/edit_account.dart';
-import 'package:flutter_application_1/Mypages/login_page.dart';
-import 'package:flutter_application_1/Mypages/paymentmethod.dart';
-import 'package:flutter_application_1/Mypages/vehicle_list_page.dart';
+import 'package:flutter_application_1/Mypages/Account/addvehicule.dart';
+import 'package:flutter_application_1/Mypages/App%20config/config.dart';
+import 'package:flutter_application_1/Mypages/Account/credit_card_list.dart';
+import 'package:flutter_application_1/Mypages/Account/edit_account.dart';
+import 'package:flutter_application_1/Mypages/Authorization/login_page.dart';
+import 'package:flutter_application_1/Mypages/Payment/paymentmethod.dart';
+import 'package:flutter_application_1/Mypages/Account/vehicle_list_page.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart';
@@ -272,7 +273,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                     width: 30,
                   ),
                   Text(
-                    'To add or view all your vehicles, click on the “view more \ndetails” link dow below',
+                    'To add or view all your vehicles, click on the “view vehicule \nlist” link dow below',
                     style: TextStyle(
                       fontSize: 13.5,
                       color: Colors.white,
@@ -385,7 +386,7 @@ class _MyAccountPageState extends State<MyAccountPage> {
                     width: 30,
                   ),
                   Text(
-                    'To add, delete or view all your vehicles, click on the \n“view more details” link dow below.',
+                    'To add, delete or view all your Credit cards, click on the \n“view Creadit Card List” link dow below.',
                     style: TextStyle(
                       fontSize: 13.5,
                       color: Colors.white,
@@ -409,7 +410,9 @@ class _MyAccountPageState extends State<MyAccountPage> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const paymentMethod(),
+                            builder: (context) => PaymentMethod(userId: userId ?? "",
+                              username: username ?? "",
+                              email: email ?? "",),
                           ),
                         );
                       },
@@ -438,6 +441,37 @@ class _MyAccountPageState extends State<MyAccountPage> {
                     ),
                   ),
                 ],
+              ),
+              SizedBox(
+                height: 10,
+              ),
+              Row(
+                children: [
+                  SizedBox(
+                    width: 33,
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => CreditCardList(
+                                  userId: userId ?? "",
+                                )), 
+                      );
+                    },
+                    child: Text(
+                      'View Credit Card List ',
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        color: Color.fromRGBO(255, 205, 41, 1),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(
+                height: 20,
               ),
               const SizedBox(
                 height: 20,

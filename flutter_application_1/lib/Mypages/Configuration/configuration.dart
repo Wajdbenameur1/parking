@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/home_page.dart';
-import 'package:flutter_application_1/Mypages/language.dart';
-import 'package:flutter_application_1/Mypages/navigation.dart';
-import 'package:flutter_application_1/Mypages/notification.dart';
-import 'package:flutter_application_1/Mypages/privacy_policy.dart';
-import 'package:flutter_application_1/Mypages/question.dart';
-import 'package:flutter_application_1/Mypages/review.dart';
-import 'package:flutter_application_1/Mypages/terms.dart';
-import 'package:flutter_application_1/Mypages/ticket_page.dart';
+import 'package:flutter_application_1/Mypages/Park/home_page.dart';
+import 'package:flutter_application_1/Mypages/Configuration/language.dart';
+import 'package:flutter_application_1/Mypages/Map/navigation.dart';
+import 'package:flutter_application_1/Mypages/Configuration/notification.dart';
+import 'package:flutter_application_1/Mypages/Configuration/privacy_policy.dart';
+import 'package:flutter_application_1/Mypages/Configuration/question.dart';
+import 'package:flutter_application_1/Mypages/Configuration/review.dart';
+import 'package:flutter_application_1/Mypages/Configuration/terms.dart';
+import 'package:flutter_application_1/Mypages/Tickets/ticket_page.dart';
 import 'package:flutter_application_1/components/searchfield.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
 
 class ConfigurationPage extends StatefulWidget {
   final dynamic token;
@@ -237,6 +238,11 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
   }
 
   Widget buildBottomNavigationBar(BuildContext context, dynamic token) {
+          Map<String, dynamic>? jwtDecodedToken = JwtDecoder.decode(widget.token);
+  String userId = '';
+  if (jwtDecodedToken != null && jwtDecodedToken.containsKey('email')) {
+    userId = jwtDecodedToken['_id'] ?? '';
+  }
     // Get the screen width
     double screenWidth = MediaQuery.of(context).size.width;
 
@@ -270,7 +276,7 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const NavigationPage()),
+                      builder: (context) => NavigationPage(userId: userId,)),
                     
                   );
                 },

@@ -14,6 +14,21 @@ const vehicleSchema = new Schema({
   }
 });
 
+const paymentSchema = new Schema({
+  cardHolder: {
+    type: String,  
+  },
+  cardNumber: {
+    type: String,  
+  },
+  cardExpiry : {
+    type:String
+  },
+  cardCVC : {
+    type:String
+  },
+});
+
 const userSchema = new Schema({
   username:{
     type:String,
@@ -38,6 +53,7 @@ const userSchema = new Schema({
     default:""
   },
   vehicles:[vehicleSchema],
+  payment:[paymentSchema],
 },{timestamps:true});
 
 userSchema.pre('save', async function(next) {

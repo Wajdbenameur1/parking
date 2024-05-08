@@ -203,3 +203,67 @@ exports.delete = async (req, res) => {
       res.status(500).json({ error: "Internal server error" });
   }
 };
+
+exports.addCreditCard = async (req, res) => {
+  try {
+    const { userId, cardHolder, cardNumber, cardExpiry, cardCVC } = req.body;
+
+    // Check if any field is empty or null
+    if (!userId || !cardHolder || !cardNumber || !cardExpiry || !cardCVC) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
+    // Check if cardExpiry has MM/YY format
+    const expiryRegex = /^\d{2}\/\d{2}$/;
+    if (!expiryRegex.test(cardExpiry)) {
+      return res.status(400).json({ message: "Invalid card expiration date format. Please use MM/YY" });
+    }
+
+    console.log("Request body:", req.body);
+    const result = await UserService.addPayment(userId, cardHolder, cardNumber, cardExpiry, cardCVC);
+    console.log("Add Credit Card data:", result);
+    res.status(201).json(result);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+exports.getUserCreditCard = async (req, res) => {
+  try {
+    const { userId } = req.query; // Assurez-vous que l'ID de l'utilisateur est correctement extrait de la requête
+    const user = await UserModel.findById(userId).populate('payment'); // Utilisez correctement l'ID de l'utilisateur pour la recherche
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    res.status(200).json({ payment: user.payment });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+exports.deleteCreditCard = async (req, res) => {
+  try {
+    const { userId, cardNumber } = req.query; // Utiliser req.query pour obtenir les paramètres de l'URL
+
+    const user = await UserModel.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const cardIndex = user.payment.findIndex(card => card.cardNumber === cardNumber);
+    if (cardIndex === -1) {
+      return res.status(404).json({ message: 'Credit Card not found' });
+    }
+
+    user.payment.splice(cardIndex, 1); // Supprimer le véhicule du tableau des véhicules de l'utilisateur
+    await user.save();
+
+    res.status(200).json({ message: 'Credit Card deleted successfully' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Internal server error' });
+  }};

@@ -1,11 +1,11 @@
 // ignore_for_file: must_be_immutable
 
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/contact_service.dart';
-import 'package:flutter_application_1/Mypages/notification.dart';
-import 'package:flutter_application_1/Mypages/privacy_policy.dart';
-import 'package:flutter_application_1/Mypages/question.dart';
-import 'package:flutter_application_1/Mypages/review.dart';
+import 'package:flutter_application_1/Mypages/Configuration/contact_service.dart';
+import 'package:flutter_application_1/Mypages/Configuration/notification.dart';
+import 'package:flutter_application_1/Mypages/Configuration/privacy_policy.dart';
+import 'package:flutter_application_1/Mypages/Configuration/question.dart';
+import 'package:flutter_application_1/Mypages/Configuration/review.dart';
 
 import 'package:flutter_application_1/components/searchfield.dart';
 
