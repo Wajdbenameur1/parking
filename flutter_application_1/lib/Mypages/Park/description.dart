@@ -46,41 +46,72 @@ class _DescriptionPageState extends State<DescriptionPage> {
     _trackParkingVisit();
   }
 
-  Future<void> _fetchParkingInfo() async {
-    print('Fetching parking info...');
-    try {
-      final apiUrl = '${localhost}parking/getparking/${widget.parkingId}';
-      final response = await http.get(Uri.parse(apiUrl));
-      if (response.statusCode == 200) {
-        print('Parking info fetched successfully');
-        final parkingInfo = json.decode(response.body);
-        const defaultImageUrl = 'https://via.placeholder.com/200';
+Future<void> _fetchParkingInfo() async {
+  print('Fetching parking info...');
 
-        await _fetchAddress(widget.latitude, widget.longitude);
+  try {
+    final apiUrl = '${localhost}parking/getparking/${widget.parkingId}';
+    final response = await http.get(Uri.parse(apiUrl));
+    if (response.statusCode == 200) {
+      print('Parking info fetched successfully');
+      final parkingInfo = json.decode(response.body);
+      const defaultImageUrl = 'https://via.placeholder.com/200';
 
-        setState(() {
-          _isLoading = false;
-          _name = parkingInfo['name'];
-          _rating = parkingInfo['rating'] ?? 5.0;
-          _availableSpaces = parkingInfo['places'];
-          _pricePerHour = parkingInfo['price']?.toDouble();
-          _description = parkingInfo['description'];
-          _imageURL = parkingInfo['imageUrl'] ?? defaultImageUrl;
-        });
-      } else {
-        print('Failed to load parking information. Status code: ${response.statusCode}');
+      await _fetchAddress(widget.latitude, widget.longitude);
+
+      List<List<List<bool>>> parkingData = [];
+
+      // Iterate over each floor
+      for (var floor in parkingInfo['floors']) {
+        List<List<bool>> floorData = [];
+        if (floor['parkingData'] != null) {
+          for (var row in floor['parkingData']) {
+            List<bool> rowData = [];
+            if (row is List) {
+              for (var spot in row) {
+                if (spot is bool) {
+                  rowData.add(spot);
+                } else {
+                  // If the spot is not boolean, consider it as occupied
+                  rowData.add(false);
+                }
+              }
+            }
+            floorData.add(rowData);
+          }
+        }
+        parkingData.add(floorData);
       }
-    } catch (e) {
-      print('Error fetching parking info: $e');
+
+      setState(() {
+        _isLoading = false;
+        _name = parkingInfo['name'];
+        _rating = parkingInfo['rating'] ?? 5.0;
+        _availableSpaces = parkingInfo['places'];
+        _pricePerHour = parkingInfo['price']?.toDouble();
+        _description = parkingInfo['description'];
+        _imageURL = parkingInfo['imageUrl'] ?? defaultImageUrl;
+        _parkingData = parkingData;
+      });
+      print('${_parkingData}');
+    } else {
+      print('Failed to load parking information. Status code: ${response.statusCode}');
     }
+  } catch (e) {
+    print('Error fetching parking info: $e');
   }
+}
+
+
 
   Future<void> _fetchAddress(double latitude, double longitude) async {
     try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(latitude, longitude);
+      List<Placemark> placemarks =
+          await placemarkFromCoordinates(latitude, longitude);
       if (placemarks.isNotEmpty) {
         setState(() {
-          _address = '${placemarks[0].street ?? ''}, ${placemarks[0].subLocality ?? ''}, ${placemarks[0].locality ?? ''}, ${placemarks[0].postalCode ?? ''}, ${placemarks[0].country ?? ''}';
+          _address =
+              '${placemarks[0].street ?? ''}, ${placemarks[0].subLocality ?? ''}, ${placemarks[0].locality ?? ''}, ${placemarks[0].postalCode ?? ''}, ${placemarks[0].country ?? ''}';
         });
       } else {
         setState(() {
@@ -98,7 +129,8 @@ class _DescriptionPageState extends State<DescriptionPage> {
       final response = await http.post(
         Uri.parse(apiUrl),
         headers: {"Content-Type": "application/json"},
-        body: json.encode({"userId": widget.userId, "parkingId": widget.parkingId}),
+        body: json
+            .encode({"userId": widget.userId, "parkingId": widget.parkingId}),
       );
 
       if (response.statusCode == 200) {
@@ -139,203 +171,208 @@ class _DescriptionPageState extends State<DescriptionPage> {
       body: _isLoading
           ? Center(child: CircularProgressIndicator())
           : Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    height: 200,
-                    color: Colors.grey[300],
-                    child: Image.network(
-                      _imageURL!,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _name!,
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Container(
+                          height: 200,
+                          color: Colors.grey[300],
+                          child: Image.network(
+                            _imageURL!,
+                            fit: BoxFit.cover,
+                          ),
                         ),
-                      ),
-                      Text(
-                        _address!,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.normal,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.star,
-                                color: Color.fromRGBO(255, 205, 41, 1.0),
+                        const SizedBox(height: 20),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _name!,
+                              style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
                               ),
-                              const SizedBox(width: 5),
-                              Text(
-                                _rating!.toStringAsFixed(1),
-                                style:
-                                const TextStyle(color: Colors.white),
-                              ),
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.space_bar_rounded,
-                                color: Color.fromRGBO(255, 205, 41, 1.0),
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                '$_availableSpaces spaces available',
-                                style:
-                                const TextStyle(color: Colors.white),
-                              ),
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              Image.asset(
-                                'lib/images/money.png',
-                                width: 25,
-                                color: const Color.fromRGBO(
-                                    255, 205, 41, 1.0),
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                '${_pricePerHour?.toStringAsFixed(2)} dt/h',
-                                style:
-                                const TextStyle(color: Colors.white),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          const Text(
-                            'About',
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) =>
-                                          const TextPage()),
-                                );
-                              },
-                              child: const Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    'See all',
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color.fromRGBO(
+                            Text(
+                              _address!,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.normal,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.star,
+                                      color: Color.fromRGBO(255, 205, 41, 1.0),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      _rating!.toStringAsFixed(1),
+                                      style:
+                                          const TextStyle(color: Colors.white),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.space_bar_rounded,
+                                      color: Color.fromRGBO(255, 205, 41, 1.0),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      '$_availableSpaces spaces available',
+                                      style:
+                                          const TextStyle(color: Colors.white),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    Image.asset(
+                                      'lib/images/money.png',
+                                      width: 25,
+                                      color: const Color.fromRGBO(
                                           255, 205, 41, 1.0),
                                     ),
-                                  ),
-                                ],
-                              ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      '${_pricePerHour?.toStringAsFixed(2)} dt/h',
+                                      style:
+                                          const TextStyle(color: Colors.white),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        _description!,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.normal,
-                        ),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Column(
-                        children: [
-                          const Text(
-                            'Location',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(
-                            height: 200, // Adjust height as needed
-                            child: GoogleMap(
-                              initialCameraPosition: CameraPosition(
-                                target: LatLng(
-                                    widget.latitude, widget.longitude),
-                                zoom: 15,
-                              ),
-                              markers: {
-                                Marker(
-                                  markerId:
-                                  const MarkerId('parking_location'),
-                                  position: LatLng(
-                                      widget.latitude, widget.longitude),
-                                  infoWindow: InfoWindow(
-                                    title: _name ?? 'Parking',
-                                    snippet: _address ?? 'Address',
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                const Text(
+                                  'About',
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
                                   ),
                                 ),
-                              },
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (context) =>
+                                                const TextPage()),
+                                      );
+                                    },
+                                    child: const Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          'See all',
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                            color: Color.fromRGBO(
+                                                255, 205, 41, 1.0),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
+                            Text(
+                              _description!,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.normal,
+                              ),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Column(
+                              children: [
+                                const Text(
+                                  'Location',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                SizedBox(
+                                  height: 200, // Adjust height as needed
+                                  child: GoogleMap(
+                                    initialCameraPosition: CameraPosition(
+                                      target: LatLng(
+                                          widget.latitude, widget.longitude),
+                                      zoom: 15,
+                                    ),
+                                    markers: {
+                                      Marker(
+                                        markerId:
+                                            const MarkerId('parking_location'),
+                                        position: LatLng(
+                                            widget.latitude, widget.longitude),
+                                        infoWindow: InfoWindow(
+                                          title: _name ?? 'Parking',
+                                          snippet: _address ?? 'Address',
+                                        ),
+                                      ),
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Container(
+                    height: 80,
+                    color: const Color.fromRGBO(30, 53, 47, 1),
+                    child: MyButton(
+                      text: 'Book Now',
+                      onPressed: () {
+                        if (_parkingData != null) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => BookingPage(
+                                  parkingData: _parkingData ?? [],
+                                  latitude: widget.latitude,
+                                  longitude: widget.longitude,
+                                  userId: widget.userId,
+                                  parkingId: widget.parkingId),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Container(
-              height: 80,
-              color: const Color.fromRGBO(30, 53, 47, 1),
-              child: MyButton(
-                text: 'Book Now',
-                onPressed: () {
-                  if (_parkingData != null) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => BookingPage(parkingData: _parkingData ?? [],latitude:widget.latitude,longitude:widget.longitude,userId:widget.userId,parkingId:widget.parkingId),
-                      ),
-                    );
-                  }
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

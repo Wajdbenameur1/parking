@@ -183,7 +183,7 @@ exports.getParkingsNearby = async (req, res) => {
     parkingsWithDistance.sort((a, b) => a.distance - b.distance);
 
     // Limit the result to a certain number of nearest parks (e.g., 10)
-    const nearestParkings = parkingsWithDistance.slice(0, 3);
+    const nearestParkings = parkingsWithDistance.slice(0, 4);
 
     console.log('Nearest parkings:', nearestParkings);
 
