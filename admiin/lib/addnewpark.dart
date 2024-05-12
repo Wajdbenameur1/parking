@@ -153,6 +153,8 @@ class _AddNewParkState extends State<AddNewPark> {
         'price': double.parse(pricesController.text),
         'description': descriptionController.text,
         'imageUrl': imageUrl,
+        'columns':int.parse(columnController.text),
+        'rows':int.parse(rowController.text),
       };
 
       final jsonData = jsonEncode(data);

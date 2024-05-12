@@ -30,4 +30,6 @@ router.get('/getparkings', (req, res) => {
   const { userId } = req.query; // Utilisez req.query pour récupérer l'ID de l'utilisateur
 parkingController.getParkings(req, res, userId);
 });
+router.get('/floors/:parkingId', parkingController.getParkingFloors);
+
 module.exports = router;

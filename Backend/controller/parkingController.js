@@ -23,6 +23,8 @@ exports.addParkingData = async (req, res) => {
     
     floors.forEach(floor => {
       const floorIndex = floor.floorIndex;
+      const rows=floor.rows;
+      const columns=floor.columns
       const parkingData = floor.parkingData;
       const places = floor.places.map(place => ({
         floorIndex,
@@ -34,7 +36,7 @@ exports.addParkingData = async (req, res) => {
         battery:place.battery
       }));
 
-      parking.floors.push({ floorIndex, parkingData, places });
+      parking.floors.push({ floorIndex,rows,columns, parkingData, places });
     });
     
     parking.selectedPlacesCount = selectedPlacesCount; // Enregistrer le nombre de places sélectionnées
@@ -191,5 +193,34 @@ exports.getParkingsNearby = async (req, res) => {
   } catch (error) {
     console.error('Error in /parking/getParkinsNearby:', error);
     res.status(500).json({ error: error.message });
+  }
+};
+exports.getParkingPlaces = async (req, res) => {
+  try {
+    const parkingId = req.params.parkingId;
+    const parking = await Parking.findById(parkingId);
+    if (!parking) {
+      return res.status(404).json({ error: 'Parking not found' });
+    }
+
+    const places = parking.floors.flatMap(floor => floor.places);
+    res.status(200).json(places);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+exports.getParkingFloors = async (req, res) => {
+  try {
+    const parkingId = req.params.parkingId;
+    const parking = await Parking.findById(parkingId);
+    if (!parking) {
+      return res.status(404).json({ error: 'Parking not found' });
+    }
+
+    res.status(200).json({ floors: parking.floors });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };

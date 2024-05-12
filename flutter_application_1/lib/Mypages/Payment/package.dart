@@ -9,13 +9,13 @@ class PackagePage extends StatefulWidget {
   final double longitude;
   final String parkingId;
   final String userId;
-  final List<List<List<bool>>> parkingData;
+  
   const PackagePage({
     Key? key,
     required this.latitude,
     required this.longitude,
     required this.parkingId,
-    required this.userId, required this.parkingData ,
+    required this.userId,
   }) : super(key: key);
 
   @override
@@ -54,7 +54,7 @@ class _PackagePageState extends State<PackagePage> {
                 PackageOption(
                   title: 'Per Day',
                   onTap: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => PerDayPage(latitude: widget.latitude, longitude: widget.longitude, parkingId: widget.parkingId, userId: widget.userId, parkingData: widget.parkingData,)));
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => PerDayPage(latitude: widget.latitude, longitude: widget.longitude, parkingId: widget.parkingId, userId: widget.userId, )));
                   },
                 ),
                 const SizedBox(width: 30),

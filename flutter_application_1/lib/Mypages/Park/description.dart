@@ -36,7 +36,6 @@ class _DescriptionPageState extends State<DescriptionPage> {
   String? _description;
   String? _address;
   String? _imageURL;
-  List<List<List<bool>>>? _parkingData;
   bool _isLoading = true;
 
   @override
@@ -59,29 +58,10 @@ Future<void> _fetchParkingInfo() async {
 
       await _fetchAddress(widget.latitude, widget.longitude);
 
-      List<List<List<bool>>> parkingData = [];
 
       // Iterate over each floor
-      for (var floor in parkingInfo['floors']) {
-        List<List<bool>> floorData = [];
-        if (floor['parkingData'] != null) {
-          for (var row in floor['parkingData']) {
-            List<bool> rowData = [];
-            if (row is List) {
-              for (var spot in row) {
-                if (spot is bool) {
-                  rowData.add(spot);
-                } else {
-                  // If the spot is not boolean, consider it as occupied
-                  rowData.add(false);
-                }
-              }
-            }
-            floorData.add(rowData);
-          }
-        }
-        parkingData.add(floorData);
-      }
+      
+      
 
       setState(() {
         _isLoading = false;
@@ -91,9 +71,9 @@ Future<void> _fetchParkingInfo() async {
         _pricePerHour = parkingInfo['price']?.toDouble();
         _description = parkingInfo['description'];
         _imageURL = parkingInfo['imageUrl'] ?? defaultImageUrl;
-        _parkingData = parkingData;
+        
       });
-      print('${_parkingData}');
+      
     } else {
       print('Failed to load parking information. Status code: ${response.statusCode}');
     }
@@ -354,19 +334,19 @@ Future<void> _fetchParkingInfo() async {
                     child: MyButton(
                       text: 'Book Now',
                       onPressed: () {
-                        if (_parkingData != null) {
+                        
                           Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) => BookingPage(
-                                  parkingData: _parkingData ?? [],
+                        
                                   latitude: widget.latitude,
                                   longitude: widget.longitude,
                                   userId: widget.userId,
                                   parkingId: widget.parkingId),
                             ),
                           );
-                        }
+                        
                       },
                     ),
                   ),

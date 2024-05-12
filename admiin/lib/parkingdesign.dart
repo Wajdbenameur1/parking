@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:admiin/addparking.dart';
 import 'package:admiin/config.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
@@ -218,6 +219,8 @@ class _ParkingDesignState extends State<ParkingDesign> {
         }
         floorsData.add({
           'floorIndex': i.toString(),
+          'rows':widget.rows,
+          'columns':widget.columns,
           'parkingData': floors[i].parkingData,
           'places': placesData,
         });
@@ -247,7 +250,10 @@ class _ParkingDesignState extends State<ParkingDesign> {
             content: Text('Parking data added successfully'),
           ),
         );
-        // Vous pouvez naviguer vers une autre page ici
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => AddParking(token: widget.token)), // Remplacez NextPage() par la page de destination
+        );
       } else {
         // Si une erreur s'est produite lors de l'enregistrement des données
         ScaffoldMessenger.of(context).showSnackBar(
@@ -410,3 +416,7 @@ class _ParkingCellState extends State<ParkingCell> {
     );
   }
 }
+
+
+
+

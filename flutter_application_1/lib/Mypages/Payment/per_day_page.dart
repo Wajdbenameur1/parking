@@ -15,7 +15,7 @@ class PerDayPage extends StatefulWidget {
   final double longitude;
   final String parkingId;
   final String userId;
-  List<List<List<bool>>> parkingData;
+  
 
    PerDayPage(
       {Key? key,
@@ -23,7 +23,7 @@ class PerDayPage extends StatefulWidget {
       required this.longitude,
       required this.parkingId,
       required this.userId,
-      required this.parkingData})
+      })
       : super(key: key);
 
   @override
@@ -814,7 +814,7 @@ class _PerDayPageState extends State<PerDayPage> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => BookingPage(parkingData: widget.parkingData, longitude: widget.longitude, latitude: widget.latitude, userId: widget.userId, parkingId: widget.parkingId,),
+                                      builder: (context) => BookingPage( longitude: widget.longitude, latitude: widget.latitude, userId: widget.userId, parkingId: widget.parkingId,),
                                     ),
                                   );
                                 },
