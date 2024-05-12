@@ -97,6 +97,12 @@ class _ParkingDesignState extends State<ParkingDesign> {
         automaticallyImplyLeading: false, // This line removes the back icon
         backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
         centerTitle: true,
+        leading: IconButton(
+    icon: Icon(Icons.arrow_back),
+    onPressed: () {
+      Navigator.pop(context);
+    },
+  ),
         title: const Text(
           'Parking Design',
           style: TextStyle(
@@ -250,10 +256,10 @@ class _ParkingDesignState extends State<ParkingDesign> {
             content: Text('Parking data added successfully'),
           ),
         );
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => AddParking(token: widget.token)), // Remplacez NextPage() par la page de destination
-        );
+         Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => AddParking(token: widget.token)),
+      );
       } else {
         // Si une erreur s'est produite lors de l'enregistrement des données
         ScaffoldMessenger.of(context).showSnackBar(

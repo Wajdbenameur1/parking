@@ -267,3 +267,12 @@ exports.deleteCreditCard = async (req, res) => {
     console.error(error);
     res.status(500).json({ message: 'Internal server error' });
   }};
+  exports.getUserCount = async (req, res) => {
+    try {
+      const userCount = await UserModel.countDocuments();
+      res.status(200).json({ userCount });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  };
