@@ -1,5 +1,3 @@
-// ignore_for_file: unused_field, unused_local_variable, library_private_types_in_public_api, avoid_print, unused_element, use_build_context_synchronously
-
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/App%20config/config.dart';
@@ -36,23 +34,45 @@ class _SignUpState extends State<SignUp> {
       "email": _emailController.text,
       "password": _passwordController.text,
     };
-    /*try {
-      final localIpAddress = await getLocalIpAddress();
-      var response = await http.post(
-        Uri.parse('http://$localIpAddress:3000/registration'),
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode(regBody),
-      );*/
+
     try {
       var response = await http.post(
         Uri.parse('${localhost}registration'),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode(regBody),
       );
-      // Handle success response
+
+      if (response.statusCode == 200) {
+        // If the server returns a 200 OK response, navigate to the verification page
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => EmailVerificationPage(),
+          ),
+        );
+      } else if (response.statusCode == 409) {
+        // If the email is already registered, show a message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('This email is already registered.'),
+          ),
+        );
+      } else {
+        // If the server returns an error response, show an error message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Registration failed. Please try again later.'),
+          ),
+        );
+      }
     } catch (error) {
-      // Handle error
       print("Error: $error");
+      // Handle network errors
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Network error. Please try again later.'),
+        ),
+      );
     }
   }
 
@@ -137,12 +157,6 @@ class _SignUpState extends State<SignUp> {
                     onPressed: () {
                       if (_formKey.currentState!.validate()) {
                         // Perform sign up logic here
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => LoginPage(),
-                          ),
-                        );
                         registerUser();
                       }
                     },
@@ -181,6 +195,68 @@ class _SignUpState extends State<SignUp> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class EmailVerificationPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
+      appBar: AppBar(
+        backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
+        centerTitle: true,
+        iconTheme: const IconThemeData(color: Colors.white),
+        toolbarHeight: 70,
+        shape: const UnderlineInputBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(10.0)),
+        ),
+        title: const Text(
+          'Verify Email',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              'lib/images/vrf.png',
+              height: 200, // Modify image size here
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'An email verification link has been sent to your email address.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.white,
+                
+              ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                // You can add action here to resend verification email
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
+                minimumSize: const Size(350, 50),
+              ),
+              child: const Text(
+                'Resend Email',
+                style: TextStyle(color: Colors.black,
+                fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
         ),
       ),
     );

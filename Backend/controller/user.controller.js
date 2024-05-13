@@ -1,4 +1,5 @@
 const UserService = require("../services/user.services");
+const nodemailer = require('nodemailer');
 const bcrypt = require('bcrypt');
 const UserModel = require('../model/user.model');
 const Parking = require('../model/parking.model'); // Import Parking model
@@ -8,18 +9,67 @@ const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const { ObjectId } = require('mongodb');
 
-
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: 'benameur808@gmail.com',
+    pass: 'pbpw bunv btug tuds'
+  }
+});
 exports.register = async(req,res,next)=>{
   try{
     const {username,email,password} = req.body;
+    const verificationToken = jwt.sign({ email }, 'verificationSecret', { expiresIn: '1d' });
+    const verificationLink = `${'http://192.168.207.75:3000'}/verify-email?token=${verificationToken}`;
+    const existingUser = await UserModel.findOne({ email });
+    if (existingUser) {
+      return res.status(409).send('Email already exists');
+    }
+    await sendVerificationEmail(email, verificationLink);
     const successRes = await UserService.registerUser(username,email,password);
-    res.json({status:true,success:"User Registered Successfully"});
+    res.json({status:true,success:"Un email de vérification a été envoyé. Veuillez vérifier votre boîte de réception."});
   } catch(error){
     console.error(error);
     res.status(500).json({ message: "Internal server error" });
+    
+
   }
 }
+exports.verifyEmail = async (req, res, next) => {
+  try {
+    const { token } = req.query;
+    if (!token) {
+      return res.status(400).json({ message: 'Invalid token' });
+    }
 
+    const decodedToken = jwt.verify(token, 'verificationSecret');
+    const { email } = decodedToken;
+
+    // Ici, tu peux ajouter le code pour marquer l'e-mail de l'utilisateur comme vérifié dans ta base de données
+
+    // Une fois l'e-mail de l'utilisateur vérifié, tu peux rediriger l'utilisateur vers une page de connexion
+    res.redirect('/login');
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+const sendVerificationEmail = async (toEmail, verificationLink) => {
+  try {
+    const mailOptions = {
+      from: 'benameur808@gmail.com',
+      to: toEmail,
+      subject: 'Veuillez vérifier votre e-mail',
+      html: `<p>Cliquez sur le lien suivant pour vérifier votre e-mail :</p><p><a href="${verificationLink}">${verificationLink}</a></p>`
+    };
+
+    await transporter.sendMail(mailOptions);
+    console.log('Verification email sent');
+  } catch (error) {
+    console.error('Error sending verification email:', error);
+  }
+};
 exports.login = async(req,res,next)=>{
   try{
     const {email,password} = req.body;

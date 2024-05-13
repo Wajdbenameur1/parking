@@ -4,6 +4,7 @@ const UserController = require("../controller/user.controller");
 
 
 router.post('/registration', UserController.register);
+router.get('/verify-email', UserController.verifyEmail);
 router.post('/login', UserController.login);
 router.post('/reset-password', UserController.resetPassword);
 router.put('/update', UserController.updateUser);

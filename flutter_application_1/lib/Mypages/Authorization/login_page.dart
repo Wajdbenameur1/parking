@@ -255,14 +255,8 @@ class _LoginPageState extends State<LoginPage> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      ElevatedButton(
-                        onPressed: () {},
-                        child: const SquareTile(
-                          imagePath: 'lib/images/facebook.png',
-                        ),
-                      ),
+                    
                       const SquareTile(imagePath: 'lib/images/google.png'),
-                      const SquareTile(imagePath: 'lib/images/instagram.png'),
                     ],
                   ),
                 ),
