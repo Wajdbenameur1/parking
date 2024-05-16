@@ -1,6 +1,12 @@
 const app = require("./app");
 const http = require('http').createServer(app);
+const socketIo = require('socket.io');
+const kafka = require('kafka-node');
 const nodemailer = require('nodemailer');
+const { initializeProducer } = require('./Kafka/producerController');
+const consumerController = require('./Kafka/consumerController'); // Importez le module du consommateur Kafka
+
+
 
 const io = require('socket.io')(http, {
   cors: {
@@ -97,9 +103,13 @@ io.on('connection', (socket) => {
   });
 });
 
+
+
 http.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
+
+consumerController(io);
 
 const port =3000;
 app.get("/",(req,res)=>{
