@@ -34,7 +34,8 @@ class _HomePageState extends State<HomePage> {
   late String userId = '';
   late List<dynamic> nearbyParkings = [];
   late List<dynamic> latestParkings = [];
-
+  late double userlatitude = 0.0;
+  late double userlongitude = 0.0;
   @override
   void initState() {
     super.initState();
@@ -80,9 +81,9 @@ class _HomePageState extends State<HomePage> {
       }
 
       _locationData = await location.getLocation();
-      double? userLatitude = _locationData.latitude;
-      double? userLongitude = _locationData.longitude;
-      print('Latitude: $userLatitude, Longitude: $userLongitude');
+      userlatitude = _locationData.latitude!;
+      userlongitude = _locationData.longitude!;
+      print('Latitude: $userlatitude, Longitude: $userlongitude');
       /*  final localIpAddress = await getLocalIpAddress();
       final apiUrl =
           Uri.parse('http://$localIpAddress:3000/parking/getParkingsNearby')
@@ -92,10 +93,11 @@ class _HomePageState extends State<HomePage> {
       });*/
       final apiUrl = Uri.parse('${localhost}parking/getParkingsNearby')
           .replace(queryParameters: {
-        'lat': userLatitude.toString(),
-        'lng': userLongitude.toString(),
+        'lat': userlatitude.toString(),
+        'lng': userlongitude.toString(),
       });
       final response = await http.get(apiUrl);
+      print('Parking Nearby data : ${response.body}');
       if (response.statusCode == 200) {
         final List<dynamic> data = json.decode(response.body);
         setState(() {
@@ -245,9 +247,15 @@ class _HomePageState extends State<HomePage> {
                           String distance = parking['distance'].toString();
                           String imageURL = parking['imageURL'] ??
                               'https://via.placeholder.com/200';
-                          double price =
-                              double.tryParse(parking['price'].toString()) ?? 0;
-
+                          double price = 0;
+                          if (parking['pricing'] != null &&
+                              parking['pricing']['perHour'] != null) {
+                            price = double.tryParse(
+                                    parking['pricing']['perHour'].toString()) ??
+                                0;
+                          }
+                          print('userlatitude: $userlatitude');
+                          print('userlongitude: $userlongitude');
                           return GestureDetector(
                             onTap: () {
                               Navigator.push(
@@ -259,6 +267,9 @@ class _HomePageState extends State<HomePage> {
                                     latitude: latitude,
                                     longitude: longitude,
                                     userId: userId,
+                                    userlatitude: userlatitude,
+                                    userlongitude: userlongitude,
+                                    token: widget.token,
                                   ),
                                 ),
                               );
@@ -337,6 +348,9 @@ class _HomePageState extends State<HomePage> {
                                     latitude: latitude,
                                     longitude: longitude,
                                     userId: userId,
+                                    userlatitude: userlatitude,
+                                    userlongitude: userlongitude,
+                                    token: widget.token,
                                   ),
                                 ),
                               );
@@ -366,11 +380,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget buildBottomNavigationBar(BuildContext context, dynamic token) {
-      Map<String, dynamic>? jwtDecodedToken = JwtDecoder.decode(widget.token);
-  String userId = '';
-  if (jwtDecodedToken != null && jwtDecodedToken.containsKey('email')) {
-    userId = jwtDecodedToken['_id'] ?? '';
-  }
+    Map<String, dynamic>? jwtDecodedToken = JwtDecoder.decode(widget.token);
+    String userId = '';
+    if (jwtDecodedToken != null && jwtDecodedToken.containsKey('email')) {
+      userId = jwtDecodedToken['_id'] ?? '';
+    }
     double screenWidth = MediaQuery.of(context).size.width;
     return Container(
       width: screenWidth,
@@ -387,7 +401,9 @@ class _HomePageState extends State<HomePage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => HomePage(token: token),
+                  builder: (context) => HomePage(
+                    token: token,
+                  ),
                 ),
               );
             },
@@ -398,7 +414,8 @@ class _HomePageState extends State<HomePage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => NavigationPage(userId:userId,),
+                  builder: (context) =>
+                      NavigationPage(userId: userId, token: widget.token),
                 ),
               );
             },
@@ -409,7 +426,7 @@ class _HomePageState extends State<HomePage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => MyTicketPage(token: token),
+                  builder: (context) => MyTicketPage(token: token, userlatitude: userlatitude, userlongitude: userlongitude,),
                 ),
               );
             },
@@ -420,7 +437,7 @@ class _HomePageState extends State<HomePage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => ConfigurationPage(token: token),
+                  builder: (context) => ConfigurationPage(token: token, userlatitude: userlatitude, userlongitude: userlongitude,),
                 ),
               );
             },

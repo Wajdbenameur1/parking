@@ -25,7 +25,10 @@ class _ModifyParkingState extends State<ModifyParking> {
   TextEditingController latitudeController = TextEditingController();
   TextEditingController adminController = TextEditingController();
   TextEditingController placesController = TextEditingController();
-  TextEditingController pricesController = TextEditingController();
+  TextEditingController pricePerHourController = TextEditingController();
+  TextEditingController pricePerDayController = TextEditingController();
+  TextEditingController pricePerMonthController = TextEditingController();
+  TextEditingController pricePerSixMonthsController = TextEditingController();
   TextEditingController firstFloorRowsController = TextEditingController();
   TextEditingController firstFloorColumnsController = TextEditingController();
   TextEditingController floorController = TextEditingController();
@@ -61,16 +64,21 @@ class _ModifyParkingState extends State<ModifyParking> {
       if (response.statusCode == 200) {
         final dynamic parsed = jsonDecode(response.body);
         final parking = Parking.fromJson(parsed);
+
         setState(() {
           nameController.text = parking.name;
           longitudeController.text = parking.longitude;
           latitudeController.text = parking.latitude;
           adminController.text = parking.admin;
-          pricesController.text = parking.price.toString();
+          pricePerHourController.text = parking.pricing['perHour'].toString();
+          pricePerDayController.text = parking.pricing['perDay'].toString();
+          pricePerMonthController.text = parking.pricing['perMonth'].toString();
+          pricePerSixMonthsController.text =
+              parking.pricing['perSixMonths'].toString();
           placesController.text = parking.places.toString();
           floorController.text =
               parking.floors.isNotEmpty ? parking.floors[0].floorIndex : '';
-          floors = parking.floors; // Update the floors list
+          floors = parking.floors;
           descriptionController.text = parking.description;
           if (floors.isNotEmpty) {
             firstFloorRowsController.text = floors[0].rows.toString();
@@ -140,7 +148,11 @@ class _ModifyParkingState extends State<ModifyParking> {
         String name = nameController.text;
         String longitude = longitudeController.text;
         String latitude = latitudeController.text;
-        double price = double.parse(pricesController.text);
+        double pricePerHour = double.parse(pricePerHourController.text);
+        double pricePerDay = double.parse(pricePerDayController.text);
+        double pricePerMonth = double.parse(pricePerMonthController.text);
+        double pricePerSixMonths =
+            double.parse(pricePerSixMonthsController.text);
         String description = descriptionController.text;
         String admin = adminController.text;
 
@@ -149,7 +161,12 @@ class _ModifyParkingState extends State<ModifyParking> {
           'latitude': latitude,
           'longitude': longitude,
           'admin': admin,
-          'price': price,
+          'pricing': {
+            'perHour': pricePerHour,
+            'perDay': pricePerDay,
+            'perMonth': pricePerMonth,
+            'perSixMonths': pricePerSixMonths,
+          },
           'description': description,
         };
 
@@ -240,7 +257,6 @@ class _ModifyParkingState extends State<ModifyParking> {
                 height: 10,
               ),
               MyTextField(
-                
                 height: 20,
                 width: 400,
                 keyboardType: TextInputType.text,
@@ -276,7 +292,6 @@ class _ModifyParkingState extends State<ModifyParking> {
                 height: 10,
               ),
               MyTextField(
-                
                 keyboardType: TextInputType.text,
                 height: 20,
                 width: 400,
@@ -294,7 +309,6 @@ class _ModifyParkingState extends State<ModifyParking> {
                 height: 10,
               ),
               MyTextField(
-          
                 keyboardType: TextInputType.text,
                 height: 20,
                 width: 400,
@@ -319,7 +333,7 @@ class _ModifyParkingState extends State<ModifyParking> {
                         width: 30,
                       ),
                       Text(
-                        'Floor number',
+                        'Price/H',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 15,
@@ -332,12 +346,138 @@ class _ModifyParkingState extends State<ModifyParking> {
                     width: 100,
                   ),
                   Text(
-                    'Price/H',
+                    'Price/Day',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),
+                  ),
+                ],
+              ),
+              const SizedBox(
+                height: 10,
+              ),
+              Row(
+                children: [
+                  MyTextField(
+                    height: 20,
+                    width: 160,
+                    controller: pricePerHourController,
+                    keyboardType: TextInputType.number,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter Price/H';
+                      }
+                      return null;
+                    },
+                    hintText: 'Price/Hour',
+                    obscureText: false,
+                  ),
+                
+                  MyTextField(
+                    height: 20,
+                    width: 160,
+                    controller: pricePerDayController,
+                    hintText: 'Price/Day',
+                    keyboardType: TextInputType.number,
+                    obscureText: false,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter Price/Day';
+                      }
+                      return null;
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(
+                height: 20,
+              ),
+              const Row(
+                children: [
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 30,
+                      ),
+                      Text(
+                        'Price/Month',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(
+                    width: 100,
+                  ),
+                  Text(
+                    'Price/6 Months',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(
+                height: 10,
+              ),
+              Row(
+                children: [
+                  MyTextField(
+                    height: 20,
+                    width: 160,
+                    controller: pricePerMonthController,
+                    hintText: 'Price/Month',
+                    obscureText: false,
+                    keyboardType: TextInputType.number,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter Price/Month';
+                      }
+                      return null;
+                    },
+                  ),
+                  MyTextField(
+                    height: 20,
+                    width: 160,
+                    controller: pricePerSixMonthsController,
+                    hintText: 'Price/6 Months',
+                    keyboardType: TextInputType.number,
+                    obscureText: false,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter Price/6 Months';
+                      }
+                      return null;
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(
+                height: 20,
+              ),
+              const Row(
+                children: [
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 30,
+                      ),
+                      Text(
+                        'Floor number',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -358,21 +498,6 @@ class _ModifyParkingState extends State<ModifyParking> {
                       obscureText: false,
                       keyboardType: TextInputType.number,
                     ),
-                  ),
-                  MyTextField(
-                  
-                    height: 20,
-                    width: 160,
-                    controller: pricesController,
-                    hintText: 'Price/H',
-                    keyboardType: TextInputType.number,
-                    obscureText: false,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter Price/H';
-                      }
-                      return null;
-                    },
                   ),
                 ],
               ),
@@ -464,7 +589,6 @@ class _ModifyParkingState extends State<ModifyParking> {
                 height: 10,
               ),
               MyTextField(
-                
                 height: 20,
                 width: 400,
                 controller: adminController,
@@ -599,8 +723,8 @@ class Parking {
   final String longitude;
   final String latitude;
   final String admin;
+  final Map<String, dynamic> pricing;
   final List<Floor> floors;
-  final double price; // Non-nullable double
   final String description;
 
   Parking({
@@ -610,9 +734,9 @@ class Parking {
     required this.longitude,
     required this.latitude,
     required this.admin,
+    required this.pricing,
     required this.floors,
     required this.description,
-    required this.price,
   });
 
   factory Parking.fromJson(Map<String, dynamic> json) {
@@ -623,11 +747,11 @@ class Parking {
       longitude: json['longitude'],
       latitude: json['latitude'],
       admin: json['admin'],
+      pricing: json['pricing'],
       floors: (json['floors'] as List)
           .map((floor) => Floor.fromJson(floor))
           .toList(),
       description: json['description'],
-      price: json['price']?.toDouble() ?? 0.0, // Default value if null
     );
   }
 }

@@ -57,8 +57,13 @@ class _LoginPageState extends State<LoginPage> {
       if (jsonResponse['status'] != null && jsonResponse['status']) {
         var myToken = jsonResponse['token'];
         prefs.setString("token", myToken);
-        Navigator.push(context,
-            MaterialPageRoute(builder: (context) => HomePage(token: myToken)));
+        Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => HomePage(
+                      token: myToken,
+                      
+                    )));
       } else {
         showDialog(
           context: context,

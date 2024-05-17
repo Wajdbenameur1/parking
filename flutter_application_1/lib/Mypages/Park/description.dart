@@ -15,13 +15,19 @@ class DescriptionPage extends StatefulWidget {
   final double longitude;
   final String parkingId;
   final String userId;
+  final double userlatitude;
+  final double userlongitude;
+  final dynamic token;
 
   const DescriptionPage({
     Key? key,
     required this.latitude,
     required this.longitude,
+    required this.userlatitude,
+    required this.userlongitude,
     required this.parkingId,
     required this.userId,
+    required this.token,
   }) : super(key: key);
 
   @override
@@ -37,7 +43,7 @@ class _DescriptionPageState extends State<DescriptionPage> {
   String? _address;
   String? _imageURL;
   bool _isLoading = true;
-
+  List<List<List<bool>>>? _parkingData;
   @override
   void initState() {
     super.initState();
@@ -45,44 +51,49 @@ class _DescriptionPageState extends State<DescriptionPage> {
     _trackParkingVisit();
   }
 
-Future<void> _fetchParkingInfo() async {
-  print('Fetching parking info...');
+  Future<void> _fetchParkingInfo() async {
+    print('Fetching parking info...');
 
-  try {
-    final apiUrl = '${localhost}parking/getparking/${widget.parkingId}';
-    final response = await http.get(Uri.parse(apiUrl));
-    if (response.statusCode == 200) {
-      print('Parking info fetched successfully');
-      final parkingInfo = json.decode(response.body);
-      const defaultImageUrl = 'https://via.placeholder.com/200';
+    try {
+      final apiUrl = '${localhost}parking/getparking/${widget.parkingId}';
+      final response = await http.get(Uri.parse(apiUrl));
+      if (response.statusCode == 200) {
+        print('Parking info fetched successfully');
+        final parkingInfo = json.decode(response.body);
+        print('Parking info fetched successfully');
+        print('Parking Info: $parkingInfo');
+        final parkingData = parkingInfo['parkingData'];
+        const defaultImageUrl = 'https://via.placeholder.com/200';
+        await _fetchAddress(widget.latitude, widget.longitude);
+        double? pricePerHour;
+        // Get price per hour
+        if (parkingInfo['pricing'] != null) {
+          final pricing = parkingInfo['pricing'];
+          if (pricing is Map && pricing['perHour'] != null) {
+            pricePerHour = double.tryParse(pricing['perHour'].toString());
+          }
+        }
+        print(pricePerHour);
 
-      await _fetchAddress(widget.latitude, widget.longitude);
-
-
-      // Iterate over each floor
-      
-      
-
-      setState(() {
-        _isLoading = false;
-        _name = parkingInfo['name'];
-        _rating = parkingInfo['rating'] ?? 5.0;
-        _availableSpaces = parkingInfo['places'];
-        _pricePerHour = parkingInfo['price']?.toDouble();
-        _description = parkingInfo['description'];
-        _imageURL = parkingInfo['imageUrl'] ?? defaultImageUrl;
-        
-      });
-      
-    } else {
-      print('Failed to load parking information. Status code: ${response.statusCode}');
+        setState(() {
+          _isLoading = false;
+          _name = parkingInfo['name'];
+          _rating = parkingInfo['rating'] ?? 5.0;
+          _availableSpaces = parkingInfo['places'];
+          _parkingData = parkingData;
+          _pricePerHour = pricePerHour;
+          _description = parkingInfo['description'];
+          _imageURL = parkingInfo['imageUrl'] ?? defaultImageUrl;
+        });
+        print('Parking name in the description page is ${_name}');
+      } else {
+        print(
+            'Failed to load parking information. Status code: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error fetching parking info: $e');
     }
-  } catch (e) {
-    print('Error fetching parking info: $e');
   }
-}
-
-
 
   Future<void> _fetchAddress(double latitude, double longitude) async {
     try {
@@ -334,19 +345,22 @@ Future<void> _fetchParkingInfo() async {
                     child: MyButton(
                       text: 'Book Now',
                       onPressed: () {
-                        
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => BookingPage(
-                        
-                                  latitude: widget.latitude,
-                                  longitude: widget.longitude,
-                                  userId: widget.userId,
-                                  parkingId: widget.parkingId),
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => BookingPage(
+                              parkingData: _parkingData ?? [],
+                              latitude: widget.latitude,
+                              longitude: widget.longitude,
+                              userId: widget.userId,
+                              parkingId: widget.parkingId,
+                              userlatitude: widget.userlatitude,
+                              userlongitude: widget.userlongitude,
+                              token: widget.token,
+                              parkingName : _name,
                             ),
-                          );
-                        
+                          ),
+                        );
                       },
                     ),
                   ),

@@ -11,6 +11,7 @@ class WelcomePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
       body: SafeArea(
+        child:SingleChildScrollView(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,7 +105,7 @@ class WelcomePage extends StatelessWidget {
             ),
           ],
         ),
-      ),
+      ),),
     );
   }
 }

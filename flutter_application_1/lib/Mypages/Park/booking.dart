@@ -1,6 +1,8 @@
+// ignore_for_file: avoid_print
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Mypages/App%20config/config.dart';
-import 'package:flutter_application_1/Mypages/Payment/per_day_page.dart';
+import 'package:flutter_application_1/Mypages/Payment/package.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
@@ -8,7 +10,12 @@ class BookingPage extends StatefulWidget {
   final double latitude;
   final double longitude;
   final String parkingId;
+  final String? parkingName;
   final String userId;
+  final dynamic token;
+  final double userlatitude;
+  final double userlongitude;
+  final List<List<List<bool>>> parkingData;
 
   BookingPage({
     Key? key,
@@ -16,6 +23,11 @@ class BookingPage extends StatefulWidget {
     required this.latitude,
     required this.userId,
     required this.parkingId,
+    required this.token,
+    required this.parkingName,
+    required this.userlatitude,
+    required this.userlongitude,
+    required this.parkingData,
   }) : super(key: key);
 
   @override
@@ -25,12 +37,13 @@ class BookingPage extends StatefulWidget {
 class _BookingPageState extends State<BookingPage> {
   late PageController _pageController;
   int _currentPage = 1; // Start from the second floor
-  late List<Floor> _floors;
+  List<Floor> _floors = []; // Initialize _floors with an empty list
   ParkingPlace? _selectedPlace;
 
   @override
   void initState() {
     super.initState();
+    print('this is the parking name in the booking page : ${widget.parkingName}');
     _pageController = PageController(
         initialPage: _currentPage -
             1); // Initialize the PageController with _currentPage - 1
@@ -61,16 +74,36 @@ class _BookingPageState extends State<BookingPage> {
     setState(() {
       _selectedPlace = place;
     });
+    print(place);
   }
 
   void _doneButtonPressed() {
     // Implement the action to be performed when the "Done" button is pressed
     if (_selectedPlace != null) {
+      print("Selected Place Information:");
+      print("Floor Index: ${_selectedPlace!.floorIndex}");
+      print("Row: ${_selectedPlace!.row}");
+      print("Column: ${_selectedPlace!.column}");
+      print("Name: ${_selectedPlace!.name}");
+      print("Status: ${_selectedPlace!.status}");
+      print("Code: ${_selectedPlace!.code}");
+      print("Battery: ${_selectedPlace!.battery}");
       // Place is selected, proceed with booking
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => PerDayPage(latitude: widget.latitude, longitude: widget.longitude, parkingId: widget.parkingId, userId: widget.userId),
+          builder: (context) => PackagePage(
+            latitude: widget.latitude,
+            longitude: widget.longitude,
+            parkingId: widget.parkingId,
+            userId: widget.userId,
+            userlatitude: widget.userlatitude,
+            parkingName : widget.parkingName,
+            userlongitude: widget.userlongitude,
+            parkingData: widget.parkingData,
+            token: widget.token,
+            selectedPlace: _selectedPlace,
+          ),
         ),
       );
     } else {
@@ -79,13 +112,13 @@ class _BookingPageState extends State<BookingPage> {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text('Please select a parking place'),
+            title: const Text('Please select a parking place'),
             actions: <Widget>[
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text('OK'),
+                child: const Text('OK'),
               ),
             ],
           );
@@ -112,11 +145,10 @@ class _BookingPageState extends State<BookingPage> {
         iconTheme: const IconThemeData(color: Colors.white),
         toolbarHeight: 70,
         shape: const UnderlineInputBorder(
-          borderRadius:
-              BorderRadius.vertical(bottom: Radius.circular(10.0)),
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(10.0)),
         ),
       ),
-      body: _floors != null
+      body: _floors.isNotEmpty
           ? SafeArea(
               child: PageView.builder(
                 controller: _pageController,
@@ -132,81 +164,81 @@ class _BookingPageState extends State<BookingPage> {
                 onPageChanged: (index) {
                   setState(() {
                     _currentPage = index + 1;
-                    _selectedPlace = null; // Reset selected place on page change
+                    _selectedPlace =
+                        null; // Reset selected place on page change
                   });
                 },
               ),
             )
           : const Center(child: CircularProgressIndicator()),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Color.fromARGB(255, 67, 106, 90),
-            borderRadius:
-                BorderRadius.vertical(top: Radius.circular(10.0)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              BottomNavigationBar(
-                backgroundColor: Colors.transparent,
-                selectedItemColor: Colors.white,
-                unselectedItemColor: Colors.white.withOpacity(0.5),
-                currentIndex: _currentPage - 1,
-                onTap: (index) {
-                  _pageController.animateToPage(
-                    index,
-                    duration: const Duration(milliseconds: 400),
-                    curve: Curves.easeInOut,
-                  );
-                },
-                items: List.generate(
-                  _floors.length,
-                  (index) => BottomNavigationBarItem(
-                    icon: Text(
-                      'Floor ${index + 1}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    label: '',
-                  ),
-                ),
+      bottomNavigationBar: _floors.isNotEmpty
+          ? Container(
+              decoration: const BoxDecoration(
+                color: Color.fromARGB(255, 67, 106, 90),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)),
               ),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _doneButtonPressed,
-                  style: ButtonStyle(
-                    backgroundColor: MaterialStateProperty.all<Color>(
-                      const Color.fromRGBO(255, 205, 41, 1),
-                    ),
-                    shape: MaterialStateProperty.all<OutlinedBorder>(
-                      RoundedRectangleBorder(
-                        borderRadius: BorderRadius.zero,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  BottomNavigationBar(
+                    backgroundColor: Colors.transparent,
+                    selectedItemColor: Colors.white,
+                    unselectedItemColor: Colors.white.withOpacity(0.5),
+                    currentIndex: _currentPage - 1,
+                    onTap: (index) {
+                      _pageController.animateToPage(
+                        index,
+                        duration: const Duration(milliseconds: 400),
+                        curve: Curves.easeInOut,
+                      );
+                    },
+                    items: List.generate(
+                      _floors.length,
+                      (index) => BottomNavigationBarItem(
+                        icon: Text(
+                          'Floor ${index + 1}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        label: '',
                       ),
                     ),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16.0),
-                    child: Text(
-                      'Done',
-                      style: TextStyle(
-                        fontSize: 20,
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold,
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _doneButtonPressed,
+                      style: ButtonStyle(
+                        backgroundColor: MaterialStateProperty.all<Color>(
+                          const Color.fromRGBO(255, 205, 41, 1),
+                        ),
+                        shape: MaterialStateProperty.all<OutlinedBorder>(
+                          const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.zero,
+                          ),
+                        ),
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16.0),
+                        child: Text(
+                          'Done',
+                          style: TextStyle(
+                            fontSize: 20,
+                            color: Colors.black,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-        ),
-      ),
+            )
+          : null,
     );
   }
 }
@@ -240,8 +272,7 @@ class FloorPage extends StatelessWidget {
               int rowIndex = index ~/ floor.columns;
               int colIndex = index % floor.columns;
               final place = floor.places.firstWhere(
-                (place) =>
-                    place.row == rowIndex && place.column == colIndex,
+                (place) => place.row == rowIndex && place.column == colIndex,
                 orElse: () => ParkingPlace(
                   floorIndex: floor.floorIndex,
                   row: rowIndex,
@@ -377,6 +408,16 @@ class ParkingPlace {
       battery: json['battery'],
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'floorIndex': floorIndex,
+      'row': row,
+      'column': column,
+      'name': name,
+      'status': status,
+      'code': code,
+      'battery': battery,
+    };
+  }
 }
-
-

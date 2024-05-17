@@ -4,7 +4,9 @@ import 'package:jwt_decoder/jwt_decoder.dart';
 
 class MyHistoryPage extends StatefulWidget {
   final dynamic token;
-  const MyHistoryPage({Key? key,required this.token}) : super(key: key);
+  final double userlongitude;
+  final double userlatitude;
+  const MyHistoryPage({Key? key, required this.token,required this.userlatitude,required this.userlongitude}) : super(key: key);
   @override
   State<MyHistoryPage> createState() => _MyHistoryPageState();
 }
@@ -16,10 +18,10 @@ class _MyHistoryPageState extends State<MyHistoryPage> {
   void initState() {
     super.initState();
     Map<String, dynamic> jwtDecodedToken = JwtDecoder.decode(widget.token);
-    
-    email = jwtDecodedToken['email'] ?? 'default@email.com';
 
+    email = jwtDecodedToken['email'] ?? 'default@email.com';
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -60,7 +62,9 @@ class _MyHistoryPageState extends State<MyHistoryPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>  MyTicketPage(token: widget.token,),
+                          builder: (context) => MyTicketPage(
+                            token: widget.token, userlatitude: widget.userlatitude, userlongitude: widget.userlongitude,
+                          ),
                         ),
                       );
                     },
@@ -81,7 +85,9 @@ class _MyHistoryPageState extends State<MyHistoryPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>  MyHistoryPage(token: widget.token,),
+                          builder: (context) => MyHistoryPage(
+                            token: widget.token, userlatitude: widget.userlatitude,userlongitude: widget.userlongitude,
+                          ),
                         ),
                       );
                     },

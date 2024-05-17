@@ -13,14 +13,12 @@ exports.uploadImage = (req, res, next) => {
 exports.addParkingData = async (req, res) => {
   try {
     const { parkingId, floors, selectedPlacesCount } = req.body;
-    
-    console.log('parking data ', req.body);
 
     const parking = await Parking.findById(parkingId);
     if (!parking) {
       return res.status(404).json({ error: 'Parking not found' });
     }
-    
+
     floors.forEach(floor => {
       const floorIndex = floor.floorIndex;
       const rows=floor.rows;
@@ -33,13 +31,13 @@ exports.addParkingData = async (req, res) => {
         name: place.name,
         status: place.status,
         code: place.code,
-        battery:place.battery
+        battery: place.battery
       }));
 
       parking.floors.push({ floorIndex,rows,columns, parkingData, places });
     });
-    
-    parking.selectedPlacesCount = selectedPlacesCount; // Enregistrer le nombre de places sélectionnées
+
+    parking.selectedPlacesCount = selectedPlacesCount;
     await parking.save();
     res.status(201).json({ message: 'Parking data added successfully' });
   } catch (error) {
@@ -49,9 +47,9 @@ exports.addParkingData = async (req, res) => {
 
 exports.addParking = async (req, res) => {
   try {
-    const { userId, name, longitude, latitude, admin, price, floors, description, imageUrl } = req.body;
+    const { userId, name, longitude, latitude, admin, pricing, floors, description, imageUrl } = req.body;
 
-    const newParking = await SupervisorService.addParking(userId, name, longitude, latitude, admin, price, floors, description, imageUrl);
+    const newParking = await SupervisorService.addParking(userId, name, longitude, latitude, admin, pricing, floors, description, imageUrl);
 
     res.status(201).json(newParking);
   } catch (error) {
@@ -62,19 +60,16 @@ exports.addParking = async (req, res) => {
 
 exports.getParkings = async (req, res) => {
   try {
-     const { userId } = req.query; // Extract userId from the query parameters
+     const { userId } = req.query;
      if (!userId) {
        return res.status(400).json({ message: 'User ID is required' });
      }
- 
-     // Assuming the supervisor model is correctly set up to find a supervisor by their ID
+
      const supervisor = await supervisorModel.findById(userId);
      if (!supervisor) {
        return res.status(404).json({ message: 'Supervisor not found' });
      }
- 
-     // Assuming you have a method to get parkings by supervisor ID
-     // This is a placeholder for your actual logic to fetch parkings
+
      const parkings = await Parking.find({ supervisor: userId });
  
      res.status(200).json(parkings);
@@ -83,7 +78,6 @@ exports.getParkings = async (req, res) => {
      res.status(500).json({ message: 'Internal server error' });
   }
  };
- 
 
 exports.deleteParking = async (req, res) => {
   try {
@@ -111,7 +105,7 @@ exports.getParkingById = async (req, res) => {
 };
 
 exports.updateParking = async (req, res) => {
-  const { name, longitude, latitude, admin, price, floors, description, selectedPlacesCount } = req.body;
+  const { name, longitude, latitude, admin, pricing, floors, description, selectedPlacesCount } = req.body;
   try {
     let parking = await Parking.findById(req.params.id);
     if (!parking) {
@@ -122,10 +116,10 @@ exports.updateParking = async (req, res) => {
     parking.longitude = longitude;
     parking.latitude = latitude;
     parking.admin = admin;
-    parking.price = price;
-    parking.floors = floors; // Mettez à jour les détails des étages de parking
+    parking.pricing = pricing;
+    parking.floors = floors;
     parking.description = description;
-    parking.selectedPlacesCount = selectedPlacesCount; // Mettez à jour le nombre de places sélectionnées
+    parking.selectedPlacesCount = selectedPlacesCount;
 
     if (req.file) {
       parking.imageUrl = req.file.path;
@@ -137,8 +131,7 @@ exports.updateParking = async (req, res) => {
   } catch (error) {
      res.status(500).json({ error: error.message });
   }
- };
- 
+};
 
 function calculateDistance(lat1, lon1, lat2, lon2) {
   const R = 6371;
@@ -157,18 +150,13 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
 
 exports.getParkingsNearby = async (req, res) => {
   try {
-    const { lat, lng } = req.query; // User's location
+    const { lat, lng } = req.query;
     if (!lat || !lng) {
       return res.status(400).json({ error: 'Latitude and longitude are required' });
     }
 
-    console.log('Received lat:', lat, 'lng:', lng);
+    const parkings = await Parking.find({}, 'id name longitude latitude distance pricing imageUrl selectedPlacesCount');
 
-    const parkings = await Parking.find({}, 'id name longitude latitude distance price imageURL selectedPlacesCount');
-
-    console.log('Parkings before distance calculation:', parkings);
-
-    // Calculate distance between user's location and each parking location
     const parkingsWithDistance = parkings.map(parking => {
       const distance = calculateDistance(
         parseFloat(lat),
@@ -179,15 +167,9 @@ exports.getParkingsNearby = async (req, res) => {
       return { ...parking._doc, distance };
     });
 
-    console.log('Parkings after distance calculation:', parkingsWithDistance);
-
-    // Sort parkings by distance
     parkingsWithDistance.sort((a, b) => a.distance - b.distance);
 
-    // Limit the result to a certain number of nearest parks (e.g., 10)
-    const nearestParkings = parkingsWithDistance.slice(0, 4);
-
-    console.log('Nearest parkings:', nearestParkings);
+    const nearestParkings = parkingsWithDistance.slice(0, 5);
 
     res.status(200).json(nearestParkings);
   } catch (error) {
@@ -219,6 +201,22 @@ exports.getParkingFloors = async (req, res) => {
     }
 
     res.status(200).json({ floors: parking.floors });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+exports.getParkingByName = async (req, res) => {
+  try {
+    const { name } = req.query;
+    if (!name) {
+      return res.status(400).json({ error: 'Parking name is required' });
+    }
+
+    // Perform a case-insensitive search for parking by name
+    const parkings = await Parking.find({ name: { $regex: new RegExp(name, 'i') } });
+    res.status(200).json(parkings);
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Internal server error' });

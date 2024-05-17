@@ -9,7 +9,7 @@ const parkingPlaceSchema = new Schema({
   name: String,
   status: Boolean,
   code: String,
-  battery:Number
+  battery: Number,
 });
 
 const parkingFloorSchema = new Schema({
@@ -17,26 +17,33 @@ const parkingFloorSchema = new Schema({
   rows: Number,
   columns: Number,
   parkingData: [[Boolean]],
-  places: [parkingPlaceSchema]
+  places: [parkingPlaceSchema],
+});
+
+const parkingPricingSchema = new Schema({
+  perHour: Number,
+  perDay: Number,
+  perMonth: Number,
+  perSixMonths: Number,
 });
 
 const parkingSchema = new Schema({
   name: {
     type: String,
     required: true,
-    unique:true,
+    unique: true,
   },
   longitude: {
     type: String,
-    required: true
+    required: true,
   },
   latitude: {
     type: String,
-    required: true
+    required: true,
   },
   admin: {
     type: String,
-    unique:true,
+    unique: true,
     lowercase: true,
     required: true,
   },
@@ -45,15 +52,14 @@ const parkingSchema = new Schema({
     ref: 'Supervisor',
     required: true,
   },
-  price: {
-    type: Number,
+  pricing: {
+    type: parkingPricingSchema,
     required: true,
-    min: 0
   },
   description: String,
   imageUrl: String,
   floors: [parkingFloorSchema],
-  selectedPlacesCount:Number
+  selectedPlacesCount: Number,
 });
 
 const Parking = db.model('Parking', parkingSchema);

@@ -5,17 +5,19 @@ import 'package:flutter/material.dart';
 class SearchField extends StatelessWidget {
   final String hintText;
   final bool obscureText;
+  
 
   const SearchField({
     Key? key,
     required this.hintText,
     required this.obscureText,
+
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width *0.01),
+      padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.01),
       child: Stack(
         children: [
           TextFormField(
@@ -36,6 +38,7 @@ class SearchField extends StatelessWidget {
               hintText: hintText,
               hintStyle: TextStyle(color: Colors.grey[500]),
             ),
+        
           ),
           Positioned(
             right: MediaQuery.of(context).size.width * 0.02,

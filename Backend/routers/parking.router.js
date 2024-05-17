@@ -31,5 +31,6 @@ router.get('/getparkings', (req, res) => {
 parkingController.getParkings(req, res, userId);
 });
 router.get('/floors/:parkingId', parkingController.getParkingFloors);
+router.get('/parking/getParkingByName', parkingController.getParkingByName);
 
 module.exports = router;

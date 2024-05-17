@@ -1,5 +1,3 @@
-// ignore_for_file: use_build_context_synchronously, avoid_print
-
 import 'dart:convert';
 import 'dart:io';
 import 'package:admiin/components/mytextfield_page.dart';
@@ -24,7 +22,10 @@ class _AddNewParkState extends State<AddNewPark> {
   TextEditingController longitudeController = TextEditingController();
   TextEditingController latitudeController = TextEditingController();
   TextEditingController adminEmailController = TextEditingController();
-  TextEditingController pricesController = TextEditingController();
+  TextEditingController pricePerHourController = TextEditingController();
+  TextEditingController pricePerDayController = TextEditingController();
+  TextEditingController pricePerMonthController = TextEditingController();
+  TextEditingController pricePerSixMonthsController = TextEditingController();
   TextEditingController columnController = TextEditingController();
   TextEditingController rowController = TextEditingController();
   TextEditingController floorController = TextEditingController();
@@ -142,54 +143,60 @@ class _AddNewParkState extends State<AddNewPark> {
         return;
       }
     }
-    print('${tokenP}');
+
     if (_formKey.currentState!.validate()) {
+      final pricing = {
+        'perHour': double.parse(pricePerHourController.text),
+        'perDay': double.parse(pricePerDayController.text),
+        'perMonth': double.parse(pricePerMonthController.text),
+        'perSixMonths': double.parse(pricePerSixMonthsController.text),
+      };
+
       final data = {
-        'userId': userId, // Assuming userId is accessible in this scope
+        'userId': userId,
         'name': nameController.text,
         'longitude': longitudeController.text,
         'latitude': latitudeController.text,
         'admin': adminEmailController.text,
-        'price': double.parse(pricesController.text),
+        'pricing': pricing,
         'description': descriptionController.text,
         'imageUrl': imageUrl,
         'columns':int.parse(columnController.text),
         'rows':int.parse(rowController.text),
       };
-
+      print(pricing);
       final jsonData = jsonEncode(data);
+      print(data);
       try {
         final response = await http.post(
-          Uri.parse('${localhost}parking/addParking'), // Adjusted endpoint
+          Uri.parse('${localhost}parking/addParking'),
           headers: <String, String>{
             'Content-Type': 'application/json; charset=UTF-8',
             'Authorization': 'Bearer $tokenP',
           },
           body: jsonData,
         );
-        print('token Parking: ${tokenP}');
+        print(tokenP);
+        print('${response.body}');
         if (response.statusCode == 201) {
-          print('Response body: ${response.body}');
-
           final responseData = jsonDecode(response.body);
-          print('responseData Parking : ${responseData}');
-       final parkingId = responseData['parkingId'];
-          print('parking id : ${parkingId}');
+          final parkingId = responseData['parkingId'];
+
           if (responseData.containsKey('parkingId')) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Parking added successfully')),
             );
-            // Navigate to the ParkingDesign page
             Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => ParkingDesign(
-                        floors: int.parse(floorController.text),
-                        columns: int.parse(columnController.text),
-                        rows: int.parse(rowController.text),
-                        parkingId: parkingId,
-                        token: widget.token,
-                      )),
+                builder: (context) => ParkingDesign(
+                  floors: int.parse(floorController.text),
+                  columns: int.parse(columnController.text),
+                  rows: int.parse(rowController.text),
+                  parkingId: parkingId,
+                  token: widget.token,
+                ),
+              ),
             );
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -218,26 +225,26 @@ class _AddNewParkState extends State<AddNewPark> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
-        appBar: AppBar(
-          centerTitle: true,
-          backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
-          title: const Text(
-            'Add New Parking',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          iconTheme: const IconThemeData(color: Colors.white),
-          toolbarHeight: 70,
-          shape: const UnderlineInputBorder(
-            borderRadius: BorderRadius.vertical(bottom: Radius.circular(10.0)),
+      backgroundColor: const Color.fromRGBO(30, 53, 47, 1),
+      appBar: AppBar(
+        centerTitle: true,
+        backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
+        title: const Text(
+          'Add New Parking',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
           ),
         ),
-        body: SafeArea(
-            child: SingleChildScrollView(
+        iconTheme: const IconThemeData(color: Colors.white),
+        toolbarHeight: 70,
+        shape: const UnderlineInputBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(10.0)),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
           child: Form(
             key: _formKey,
             child: Column(
@@ -340,7 +347,7 @@ class _AddNewParkState extends State<AddNewPark> {
                           width: 30,
                         ),
                         Text(
-                          'Floor Number',
+                          'Price/H',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 15,
@@ -350,10 +357,10 @@ class _AddNewParkState extends State<AddNewPark> {
                       ],
                     ),
                     SizedBox(
-                      width: 100,
+                      width: 130,
                     ),
                     Text(
-                      'Price/H',
+                      'Price/Day',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 15,
@@ -370,21 +377,7 @@ class _AddNewParkState extends State<AddNewPark> {
                     MyTextField(
                       height: 20,
                       width: 160,
-                      controller: floorController,
-                      hintText: 'Floor Number',
-                      obscureText: false,
-                      keyboardType: TextInputType.number,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter Floor number';
-                        }
-                        return null;
-                      },
-                    ),
-                    MyTextField(
-                      height: 20,
-                      width: 160,
-                      controller: pricesController,
+                      controller: pricePerHourController,
                       hintText: 'Price/H',
                       keyboardType: TextInputType.number,
                       obscureText: false,
@@ -395,10 +388,24 @@ class _AddNewParkState extends State<AddNewPark> {
                         return null;
                       },
                     ),
+                    MyTextField(
+                      height: 20,
+                      width: 160,
+                      controller: pricePerDayController,
+                      hintText: 'Price/Day',
+                      keyboardType: TextInputType.number,
+                      obscureText: false,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter Price/Day';
+                        }
+                        return null;
+                      },
+                    ),
                   ],
                 ),
                 const SizedBox(
-                  height: 20,
+                  height: 10,
                 ),
                 const Row(
                   children: [
@@ -408,7 +415,7 @@ class _AddNewParkState extends State<AddNewPark> {
                           width: 30,
                         ),
                         Text(
-                          'Column',
+                          'Price/Month',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 15,
@@ -416,6 +423,102 @@ class _AddNewParkState extends State<AddNewPark> {
                           ),
                         ),
                       ],
+                    ),
+                    SizedBox(
+                      width: 100,
+                    ),
+                    Text(
+                      'Price/6 Months',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                Row(
+                  children: [
+                    MyTextField(
+                      height: 20,
+                      width: 160,
+                      controller: pricePerMonthController,
+                      hintText: 'Price/Month',
+                      keyboardType: TextInputType.number,
+                      obscureText: false,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter Price/Month';
+                        }
+                        return null;
+                      },
+                    ),
+                    MyTextField(
+                      height: 20,
+                      width: 160,
+                      controller: pricePerSixMonthsController,
+                      hintText: 'Price/6 Months',
+                      keyboardType: TextInputType.number,
+                      obscureText: false,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter Price/6 Months';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+                SizedBox(
+                  height: 10,
+                ),
+                Column(children: [
+                  Center(
+                    child: Text(
+                      'Floor Number',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  MyTextField(
+                    height: 20,
+                    width: 160,
+                    controller: floorController,
+                    hintText: 'Floor Number',
+                    keyboardType: TextInputType.number,
+                    obscureText: false,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter Floor number';
+                      }
+                      return null;
+                    },
+                  ),
+                ]),
+                const SizedBox(
+                  height: 20,
+                ),
+                const Row(
+                  children: [
+                    SizedBox(
+                      width: 30,
+                    ),
+                    Text(
+                      'Column',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     SizedBox(
                       width: 150,
@@ -599,6 +702,8 @@ class _AddNewParkState extends State<AddNewPark> {
               ],
             ),
           ),
-        )));
+        ),
+      ),
+    );
   }
 }

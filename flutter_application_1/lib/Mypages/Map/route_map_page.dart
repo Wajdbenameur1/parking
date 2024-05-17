@@ -1,8 +1,10 @@
-// ignore_for_file: library_private_types_in_public_api, prefer_final_fields, avoid_print, curly_braces_in_flow_control_structures, constant_identifier_names
+// ignore_for_file: constant_identifier_names, avoid_print, library_private_types_in_public_api
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/Mypages/Park/home_page.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:location/location.dart';
@@ -12,6 +14,7 @@ class RouteMapPage extends StatefulWidget {
   final double userLongitude;
   final double parkingLatitude;
   final double parkingLongitude;
+  final dynamic token;
 
   const RouteMapPage({
     Key? key,
@@ -19,6 +22,7 @@ class RouteMapPage extends StatefulWidget {
     required this.userLongitude,
     required this.parkingLatitude,
     required this.parkingLongitude,
+    required this.token,
   }) : super(key: key);
 
   @override
@@ -30,6 +34,8 @@ class _RouteMapPageState extends State<RouteMapPage> {
   List<LatLng> _routePoints = [];
   GoogleMapController? _controller;
   LocationData? _currentLocation;
+  bool _reachedDestination = false;
+  late StreamSubscription<LocationData> _locationSubscription;
 
   @override
   void initState() {
@@ -38,15 +44,20 @@ class _RouteMapPageState extends State<RouteMapPage> {
         LatLng(widget.userLatitude, widget.userLongitude), 'User Location');
     _addMarker(LatLng(widget.parkingLatitude, widget.parkingLongitude),
         'Parking Location');
-    _fetchRoute();
+    _fetchRoute(widget.userLatitude, widget.userLongitude);
     _listenForLocationUpdates();
+  }
+
+  @override
+  void dispose() {
+    _locationSubscription.cancel(); // Cancel subscription when disposing the widget
+    super.dispose();
   }
 
   void _addMarker(LatLng position, String markerId,
       {Color color = Colors.red}) {
-    final markerColor = markerId == 'Parking Location'
-        ? BitmapDescriptor.hueBlue
-        : BitmapDescriptor.hueRed;
+    final markerColor =
+        markerId == 'Parking Location' ? BitmapDescriptor.hueBlue : BitmapDescriptor.hueRed;
     _markers.add(
       Marker(
         markerId: MarkerId(markerId),
@@ -56,9 +67,9 @@ class _RouteMapPageState extends State<RouteMapPage> {
     );
   }
 
-  Future<void> _fetchRoute() async {
+  Future<void> _fetchRoute(double userLatitude, double userLongitude) async {
     final String apiUrl =
-        'https://router.project-osrm.org/route/v1/driving/${widget.userLongitude},${widget.userLatitude};${widget.parkingLongitude},${widget.parkingLatitude}?geometries=geojson';
+        'https://router.project-osrm.org/route/v1/driving/$userLongitude,$userLatitude;${widget.parkingLongitude},${widget.parkingLatitude}?geometries=geojson';
     final response = await http.get(Uri.parse(apiUrl));
 
     if (response.statusCode == 200) {
@@ -78,43 +89,76 @@ class _RouteMapPageState extends State<RouteMapPage> {
 
   void _listenForLocationUpdates() async {
     Location location = Location();
-    location.onLocationChanged.listen((LocationData currentLocation) {
-      setState(() {
-        _currentLocation = currentLocation;
+    _locationSubscription = location.onLocationChanged.listen((LocationData? currentLocation) {
+      if (currentLocation != null) {
+        setState(() {
+          _currentLocation = currentLocation;
 
-        // Update user marker position
-        _markers
-            .removeWhere((marker) => marker.markerId.value == 'User Location');
-        _addMarker(
-            LatLng(currentLocation.latitude!, currentLocation.longitude!),
-            'User Location');
+          // Update user marker position
+          _markers.removeWhere((marker) => marker.markerId.value == 'User Location');
+          _addMarker(
+              LatLng(currentLocation.latitude!, currentLocation.longitude!),
+              'User Location');
 
-        // Animate camera to new user position
-        if (_controller != null) {
-          _controller!.animateCamera(CameraUpdate.newLatLng(
-              LatLng(currentLocation.latitude!, currentLocation.longitude!)));
-        }
+          // Animate camera to new user position
+          if (_controller != null) {
+            _controller!.animateCamera(CameraUpdate.newLatLng(
+                LatLng(currentLocation.latitude!, currentLocation.longitude!)));
+          }
 
-        // Change destination marker color to blue
-        _markers.removeWhere(
-            (marker) => marker.markerId.value == 'Parking Location');
-        _addMarker(LatLng(widget.parkingLatitude, widget.parkingLongitude),
-            'Parking Location',
-            color: Colors.blue);
-      });
+          // Check if user reached destination
+          if (!_reachedDestination) {
+            double distanceToDestination = _distanceBetween(
+                LatLng(currentLocation.latitude!, currentLocation.longitude!),
+                LatLng(widget.parkingLatitude, widget.parkingLongitude));
+            if (distanceToDestination < 0.1) {
+              _reachedDestination = true;
+              _showDestinationReachedDialog();
+            }
+          }
+
+          // Fetch route again with updated user location
+          _fetchRoute(currentLocation.latitude!, currentLocation.longitude!);
+        });
+      }
     });
   }
+
+void _showDestinationReachedDialog() {
+  showDialog(
+    context: context,
+    builder: (context) => Theme(
+      data: ThemeData(
+        dialogBackgroundColor: const Color.fromRGBO(30, 53, 47, 1), // Change dialog background color here
+        colorScheme: const ColorScheme.light(primary: Color.fromRGBO(255, 205, 41, 1)), // Change primary color here
+      ),
+      child: AlertDialog(
+        title: const Text('Destination Reached', style: TextStyle(color: Colors.white,),),
+        content: const Text('You have reached your destination.',style: TextStyle(color: Colors.white,)),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () {
+              Navigator.push(context, MaterialPageRoute(builder: (context) => HomePage(token: widget.token)));
+            },
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
-          title: const Text(
-            'Navigation Page',
-            style: TextStyle(color: Colors.white),
-          ),
-          iconTheme: const IconThemeData(color: Colors.white)),
+        backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
+        title: const Text(
+          'Destination',
+          style: TextStyle(color: Colors.white),
+        ),
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
       body: Stack(
         children: [
           GoogleMap(
@@ -153,7 +197,6 @@ class _RouteMapPageState extends State<RouteMapPage> {
                       blurRadius: 6,
                       offset: const Offset(0, 3),
                     ),
-                    
                   ],
                 ),
                 child: Column(
@@ -173,7 +216,7 @@ class _RouteMapPageState extends State<RouteMapPage> {
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16.0,
-                        color: Color.fromRGBO(51, 81, 69, 1)
+                        color: Color.fromRGBO(51, 81, 69, 1),
                       ),
                     ),
                   ],

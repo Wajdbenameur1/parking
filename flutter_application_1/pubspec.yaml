@@ -27,7 +27,8 @@ dependencies:
  socket_io_client: ^2.0.3+1
  geocoding: ^3.0.0
  webview_flutter: ^2.0.13
-
+ intl: ^0.18.1
+ 
   
 
 
@@ -36,7 +37,6 @@ dev_dependencies:
     sdk: flutter
  flutter_localizations:
     sdk: flutter
- intl: ^0.18.1
  flutter_lints: ^3.0.2
 
 flutter:
@@ -69,4 +69,4 @@ flutter:
     - lib/images/userlocation.png
     - lib/images/parkinglocation.png
     - lib/images/park.png
-    
+    - lib/images/carr.png

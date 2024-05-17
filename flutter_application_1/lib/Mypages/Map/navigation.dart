@@ -9,7 +9,9 @@ import 'package:location/location.dart' as location;
 
 class NavigationPage extends StatefulWidget {
   final String userId;
-  const NavigationPage({Key? key, required this.userId}) : super(key: key);
+  final dynamic token;
+  const NavigationPage({Key? key, required this.userId, required this.token})
+      : super(key: key);
 
   @override
   State<NavigationPage> createState() => _NavigationPageState();
@@ -19,6 +21,8 @@ class _NavigationPageState extends State<NavigationPage> {
   final location.Location _locationController = location.Location();
   LatLng? _currentP;
   Completer<GoogleMapController>? _mapControllerCompleter;
+  late double userlongitude = 0.0;
+  late double userlatitude = 0.0;
 
   @override
   void initState() {
@@ -107,8 +111,11 @@ class _NavigationPageState extends State<NavigationPage> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                        builder: (context) => const MapScreen(
-                                              userId: 'userId',
+                                        builder: (context) => MapScreen(
+                                              userId: widget.userId,
+                                              userlongitude: userlongitude,
+                                              userlatitude: userlatitude,
+                                              token: widget.token,
                                             )),
                                   );
                                 },
@@ -152,9 +159,9 @@ class _NavigationPageState extends State<NavigationPage> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) =>
-                                           NearbyParksPage(
-                                              userId: widget.userId),
+                                      builder: (context) => NearbyParksPage(
+                                          userId: widget.userId,
+                                          token: widget.token),
                                     ),
                                   );
                                 },
@@ -200,6 +207,7 @@ class _NavigationPageState extends State<NavigationPage> {
         return;
       }
     }
+
     _locationController.onLocationChanged
         .listen((location.LocationData currentLocation) {
       if (currentLocation.latitude != null &&
@@ -209,6 +217,8 @@ class _NavigationPageState extends State<NavigationPage> {
               LatLng(currentLocation.latitude!, currentLocation.longitude!);
           _cameraToPosition(_currentP!);
         });
+        userlongitude = currentLocation.longitude ?? 0;
+        userlatitude = currentLocation.latitude ?? 0;
       }
     });
   }

@@ -13,9 +13,16 @@ import 'package:jwt_decoder/jwt_decoder.dart';
 
 class ConfigurationPage extends StatefulWidget {
   final dynamic token;
-  const ConfigurationPage({
+  final double userlongitude;
+  final double userlatitude;
+String? parkingId;
+
+ ConfigurationPage({
     Key? key,
     required this.token,
+    required this.userlongitude,
+    required this.userlatitude,
+this.parkingId,
   }) : super(key: key);
 
   @override
@@ -28,8 +35,6 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
   @override
   void initState() {
     super.initState();
-    
-
   }
 
   @override
@@ -68,6 +73,7 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                       const SearchField(
                         hintText: 'Search..',
                         obscureText: false,
+                        
                       ),
                       const SizedBox(height: 20),
                       Container(
@@ -106,7 +112,9 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => LanguagePage(token: widget.token,)),
+                                builder: (context) => LanguagePage(
+                                      token: widget.token,
+                                    )),
                           );
                         },
                       ),
@@ -129,7 +137,9 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => ChatPage(token: widget.token,)),
+                                builder: (context) => ChatPage(
+                                      token: widget.token,
+                                    )),
                           );
                         },
                       ),
@@ -238,11 +248,11 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
   }
 
   Widget buildBottomNavigationBar(BuildContext context, dynamic token) {
-          Map<String, dynamic>? jwtDecodedToken = JwtDecoder.decode(widget.token);
-  String userId = '';
-  if (jwtDecodedToken != null && jwtDecodedToken.containsKey('email')) {
-    userId = jwtDecodedToken['_id'] ?? '';
-  }
+    Map<String, dynamic>? jwtDecodedToken = JwtDecoder.decode(widget.token);
+    String userId = '';
+    if (jwtDecodedToken != null && jwtDecodedToken.containsKey('email')) {
+      userId = jwtDecodedToken['_id'] ?? '';
+    }
     // Get the screen width
     double screenWidth = MediaQuery.of(context).size.width;
 
@@ -263,7 +273,9 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => HomePage(token: token,),
+                      builder: (context) => HomePage(
+                        token: token,
+                      ),
                     ),
                   );
                 },
@@ -276,8 +288,8 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => NavigationPage(userId: userId,)),
-                    
+                        builder: (context) => NavigationPage(
+                            userId: userId, token: widget.token)),
                   );
                 },
                 child: Image.asset('lib/images/location.png', height: 33),
@@ -289,7 +301,12 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => MyTicketPage(token: token),
+                      builder: (context) => MyTicketPage(
+                        token: token,
+                        userlatitude: widget.userlatitude,
+                        userlongitude: widget.userlongitude,
+                    
+                      ),
                     ),
                   );
                 },
@@ -300,11 +317,14 @@ class _ConfigurationPageState extends State<ConfigurationPage> {
               child: GestureDetector(
                 onTap: () {
                   Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ConfigurationPage(token: token),
-                    ),
-                  );
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ConfigurationPage(
+                          token: token,
+                          userlatitude: widget.userlatitude,
+                          userlongitude: widget.userlongitude, parkingId: widget.parkingId,
+                        ),
+                      ));
                 },
                 child: Image.asset('lib/images/configuration.png', height: 33),
               ),

@@ -1,9 +1,9 @@
-// ignore_for_file: use_build_context_synchronously, unnecessary_null_comparison, avoid_print, unnecessary_string_interpolations, sized_box_for_whitespace, library_private_types_in_public_api
+// ignore_for_file: use_build_context_synchronously, unnecessary_null_comparison, avoid_print, unnecessary_string_interpolations, sized_box_for_whitespace, library_private_types_in_public_api, must_be_immutable
 
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/Mypages/Park/booking.dart';
 import 'package:flutter_application_1/Mypages/App%20config/config.dart';
+import 'package:flutter_application_1/Mypages/Park/booking.dart';
 import 'package:flutter_application_1/Mypages/Payment/flouci_payment.dart';
 import 'package:flutter_application_1/Mypages/Tickets/ticketdesign.dart';
 import 'package:flutter_application_1/components/my_button.dart';
@@ -15,15 +15,25 @@ class PerDayPage extends StatefulWidget {
   final double longitude;
   final String parkingId;
   final String userId;
-  
+  final double userlatitude;
+  final double userlongitude;
+  List<List<List<bool>>> parkingData;
+  final dynamic token;
+  final String? parkingName;
+  final ParkingPlace? selectedPlace;
 
-   PerDayPage(
+  PerDayPage(
       {Key? key,
       required this.latitude,
       required this.longitude,
+      required this.userlatitude,
+      required this.userlongitude,
       required this.parkingId,
+      required this.parkingName,
       required this.userId,
-      })
+      required this.parkingData,
+      required this.token,
+      this.selectedPlace})
       : super(key: key);
 
   @override
@@ -35,24 +45,34 @@ class _PerDayPageState extends State<PerDayPage> {
   String? _address;
   String? _imageURL;
   double? _pricePerHour;
-  int _selectedIndex = 0;
   DateTime? _arrivalDateTime;
   DateTime? _departureDateTime;
   String? _selectedVehiclePlate;
   double? _totalPayment = 0;
-  bool _creditCardSelected = false;
+  String? selectedPaymentMethod;
   int? _hours = 0;
 
   @override
   void initState() {
     super.initState();
+    print(
+        'this is the 6 month payment the parking name is ${widget.parkingName}');
     _fetchParkingInfo();
+    _setDefaultDateTime();
+    _calculateTotalPayment();
   }
 
-  void _onIndexChanged(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+  void _setDefaultDateTime() {
+    _arrivalDateTime = DateTime.now();
+    if (_arrivalDateTime != null) {
+      _departureDateTime = DateTime(
+        _arrivalDateTime!.year,
+        _arrivalDateTime!.month,
+        _arrivalDateTime!.day,
+        _arrivalDateTime!.hour,
+        _arrivalDateTime!.minute,
+      ).add(const Duration(hours: 1));
+    }
   }
 
   Future<void> _fetchParkingInfo() async {
@@ -64,12 +84,21 @@ class _PerDayPageState extends State<PerDayPage> {
         final parkingInfo = json.decode(response.body);
         const defaultImageUrl = 'https://via.placeholder.com/200';
         await _fetchAddress(widget.latitude, widget.longitude);
+        double? pricePerHour;
+        // Get price per hour
+        if (parkingInfo['pricing'] != null) {
+          final pricing = parkingInfo['pricing'];
+          if (pricing is Map && pricing['perHour'] != null) {
+            pricePerHour = double.tryParse(pricing['perHour'].toString());
+          }
+        }
 
         setState(() {
           _name = parkingInfo['name'];
           _imageURL = parkingInfo['imageUrl'] ?? defaultImageUrl;
-          _pricePerHour = parkingInfo['price']?.toDouble();
+          _pricePerHour = pricePerHour;
         });
+        _totalPayment = _pricePerHour;
       } else {
         print(
             'Failed to load parking information. Status code: ${response.statusCode}');
@@ -104,144 +133,96 @@ class _PerDayPageState extends State<PerDayPage> {
     }
   }
 
+Future<void> _selectDateTime(BuildContext context, bool isArrival) async {
+  final pickedDate = await showDatePicker(
+    context: context,
+    initialDate: isArrival ? _arrivalDateTime : _departureDateTime,
+    firstDate: DateTime.now(),
+    lastDate: DateTime(2101),
+    builder: (BuildContext context, Widget? child) {
+      return Theme(
+        data: ThemeData.light().copyWith(
+          colorScheme: const ColorScheme.light(
+            primary: Colors.green, // Header background color
+            onPrimary: Colors.white, // Header text color
+            onSurface: Colors.black, // Body text color
+          ),
+        ),
+        child: child!,
+      );
+    },
+  );
+
+  if (pickedDate != null) {
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: isArrival
+          ? TimeOfDay.fromDateTime(_arrivalDateTime!)
+          : TimeOfDay.fromDateTime(_departureDateTime!),
+    );
+
+    if (pickedTime != null) {
+      DateTime selectedDateTime = DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        pickedDate.day,
+        pickedTime.hour,
+        pickedTime.minute,
+      );
+
+      if (!isArrival && selectedDateTime.isBefore(_arrivalDateTime!)) {
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Invalid Departure Time'),
+            content: const Text(
+              'Departure time cannot be before arrival time',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('OK'),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+
+      setState(() {
+        if (isArrival) {
+          _arrivalDateTime = selectedDateTime;
+        } else {
+          // Set the departure time to the same day as arrival but with changed hour
+          _departureDateTime = DateTime(
+            _arrivalDateTime!.year,
+            _arrivalDateTime!.month,
+            _arrivalDateTime!.day,
+            pickedTime.hour,
+            pickedTime.minute,
+          );
+        }
+      });
+
+      _calculateTotalPayment();
+    }
+  }
+}
+
   void _calculateTotalPayment() {
     if (_arrivalDateTime != null &&
         _departureDateTime != null &&
         _pricePerHour != null) {
       final duration = _departureDateTime!.difference(_arrivalDateTime!);
       final double hoursWithMinutes = duration.inMinutes / 60;
-      final hours = hoursWithMinutes.ceil();
-      _hours = hours;
-      final totalPayment = hours * _pricePerHour!;
+      setState(() {
+        _hours = hoursWithMinutes.ceil();
+      });
+      final totalPayment = hoursWithMinutes.ceil() * _pricePerHour!;
       setState(() {
         _totalPayment = totalPayment;
       });
     }
-  }
-
-  Future<void> _selectDateTime(BuildContext context, bool isArrival) async {
-    final pickedDateTime = await showDialog<DateTime>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(isArrival ? 'Select Arrival' : 'Select Departure'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: TextButton(
-                    onPressed: () async {
-                      final pickedDate = await showDatePicker(
-                        context: context,
-                        initialDate: DateTime.now(),
-                        firstDate: DateTime.now(),
-                        lastDate: DateTime(2101),
-                      );
-
-                      if (pickedDate != null) {
-                        final pickedTime = await showTimePicker(
-                          context: context,
-                          initialTime: TimeOfDay.now(),
-                        );
-
-                        if (pickedTime != null) {
-                          DateTime selectedDateTime = DateTime(
-                            pickedDate.year,
-                            pickedDate.month,
-                            pickedDate.day,
-                            pickedTime.hour,
-                            pickedTime.minute,
-                          );
-
-                          if (!isArrival &&
-                              selectedDateTime.isBefore(_arrivalDateTime!)) {
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text('Invalid Departure Time'),
-                                content: const Text(
-                                  'Departure time cannot be before arrival time',
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    child: const Text('OK'),
-                                  ),
-                                ],
-                              ),
-                            );
-                          } else if (!isArrival &&
-                              pickedDate.day != _arrivalDateTime!.day) {
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text('Invalid Departure Time'),
-                                content: const Text(
-                                  'In this payment option you are only able to park for a day. If you are going to reserve the parking space for more than a day, please check the other options.',
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    child: const Text('OK'),
-                                  ),
-                                ],
-                              ),
-                            );
-                          } else if (selectedDateTime.hour >= 0 &&
-                              selectedDateTime.hour < 6) {
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text('Invalid Time'),
-                                content: const Text(
-                                  'Time should be between 6:00 AM and 11:59 PM.',
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    child: const Text('OK'),
-                                  ),
-                                ],
-                              ),
-                            );
-                          } else {
-                            Navigator.of(context).pop(selectedDateTime);
-                          }
-                        }
-                      }
-                    },
-                    child: const Text('Pick Date & Time'),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (pickedDateTime == null) {
-      setState(() {
-        if (isArrival) {
-          _arrivalDateTime = DateTime.now();
-          // Adjust departure time based on the selected arrival time
-          _departureDateTime = _arrivalDateTime!.add(const Duration(hours: 1));
-        }
-      });
-    } else if (pickedDateTime != null) {
-      setState(() {
-        if (isArrival) {
-          _arrivalDateTime = pickedDateTime;
-          // Adjust departure time based on the selected arrival time
-          _departureDateTime = _arrivalDateTime!.add(const Duration(hours: 1));
-        } else {
-          _departureDateTime = pickedDateTime;
-        }
-      });
-    }
-
-    _calculateTotalPayment();
   }
 
   String _formatDateTime(DateTime? dateTime) {
@@ -305,78 +286,19 @@ class _PerDayPageState extends State<PerDayPage> {
     }
   }
 
-  Future<String?> _fetchCreditCardNumber(BuildContext context) async {
-    try {
-      final response = await http
-          .get(Uri.parse('${localhost}getCard?userId=${widget.userId}'));
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        final card = data['payment'];
-
-        if (card.isEmpty) {
-          showDialog(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('No Cards Available'),
-              content: const Text('You have no Cards registered.'),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('OK'),
-                ),
-              ],
-            ),
-          );
-          return null; // Return null if no card available
-        } else {
-          final selectedCard = await showDialog<String>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('Select Credit Card'),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var cards in card)
-                    ListTile(
-                      title: Text(cards['cardNumber']),
-                      onTap: () =>
-                          Navigator.of(context).pop(cards['cardNumber']),
-                    ),
-                ],
-              ),
-            ),
-          );
-
-          return selectedCard; // Return selected card number
-        }
-      } else {
-        print('Failed to load user cards: ${response.statusCode}');
-        return null;
-      }
-    } catch (e) {
-      print('Error fetching user cards: $e');
-      return null;
-    }
-  }
-
-  Future<void> _showPaymentMethodWidget(BuildContext context) async {
-    final creditCardNumber =
-        await _fetchCreditCardNumber(context); // Fetch credit card number
-    return showModalBottomSheet(
+// Function to show payment method widget
+  void _showPaymentMethodWidget() {
+    showModalBottomSheet(
       context: context,
-      builder: (context) {
+      builder: (BuildContext context) {
         return PaymentMethodWidget(
-          onOKPressed: () {
-            Navigator.pop(context);
-        
-          },
-          onCreditCardSelected: () {
+          onMethodSelected: (method) {
             setState(() {
-              _creditCardSelected = true;
+              selectedPaymentMethod = method;
             });
+            Navigator.pop(context); // Close the bottom sheet
           },
-          creditCardNumber: creditCardNumber, // Pass credit card number
+          selectedMethod: selectedPaymentMethod, // Pass the selected method
         );
       },
     );
@@ -390,7 +312,7 @@ class _PerDayPageState extends State<PerDayPage> {
         backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
         centerTitle: true,
         title: const Text(
-          'Daily Payment',
+          'Per Day Payment',
           style: TextStyle(
             color: Colors.white,
             fontSize: 24,
@@ -456,201 +378,119 @@ class _PerDayPageState extends State<PerDayPage> {
                             height: 10,
                           ),
                         ),
-                        const SizedBox(height: 7),
-                        const Text(
-                          'Parking options explained',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.normal,
-                            color: Color.fromRGBO(255, 205, 41, 1.0),
-                          ),
-                        ),
-                        const SizedBox(height: 7),
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Container(
-                                width: double.infinity,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: const Color.fromRGBO(51, 81, 69, 1),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                              ),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceAround,
-                                children: [
-                                  GestureDetector(
-                                    onTap: () => _onIndexChanged(0),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 20,
-                                        vertical: 8,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20),
-                                        color: _selectedIndex == 0
-                                            ? const Color.fromRGBO(
-                                                255, 205, 41, 1.0)
-                                            : Colors.transparent,
-                                      ),
-                                      child: Text(
-                                        'Online',
-                                        style: TextStyle(
-                                          color: _selectedIndex == 0
-                                              ? Colors.black
-                                              : Colors.white,
-                                          fontWeight: _selectedIndex == 0
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () => _onIndexChanged(1),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 20,
-                                        vertical: 8,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20),
-                                        color: _selectedIndex == 1
-                                            ? const Color.fromRGBO(
-                                                255, 205, 41, 1.0)
-                                            : Colors.transparent,
-                                      ),
-                                      child: Text(
-                                        'On-exit',
-                                        style: TextStyle(
-                                          color: _selectedIndex == 1
-                                              ? Colors.black
-                                              : Colors.white,
-                                          fontWeight: _selectedIndex == 1
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        const Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Arriving',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                            ),
-                            Text(
-                              'Departing',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                            ),
-                          ],
-                        ),
                         const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            GestureDetector(
-                              onTap: () => _selectDateTime(context, true),
-                              child: Container(
-                                width: 180,
-                                height: 70,
-                                decoration: BoxDecoration(
-                                  color: const Color.fromRGBO(51, 81, 69, 1),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    _formatDateTime(_arrivalDateTime),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () => _selectDateTime(context, false),
-                              child: Container(
-                                width: 180,
-                                height: 70,
-                                decoration: BoxDecoration(
-                                  color: const Color.fromRGBO(51, 81, 69, 1),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    _formatDateTime(_departureDateTime),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                const Color.fromRGBO(51, 81, 69, 1),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          onPressed: () => _selectVehiclePlate(
-                              context), // Call _selectVehiclePlate function
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
+                        const Padding(
+                          padding: EdgeInsets.only(right: 10, left: 10),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Select Vehicle',
+                                'Arriving',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
+                                  fontSize: 18,
                                 ),
                               ),
-                              SizedBox(width: 10),
-                              Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                color: Colors.white,
-                                size: 30,
+                              Text(
+                                'Departing',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                ),
                               ),
                             ],
                           ),
                         ),
-                        if (_selectedVehiclePlate != null) ...[
-                          const SizedBox(height: 20),
-                          Text(
-                            'Selected Vehicle Plate: $_selectedVehiclePlate',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18,
-                            ),
-                            textAlign: TextAlign.center,
+                        const SizedBox(height: 10),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8.0, right: 8.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              GestureDetector(
+                                onTap: () => _selectDateTime(context, true),
+                                child: Container(
+                                  width: 180,
+                                  height: 70,
+                                  decoration: BoxDecoration(
+                                    color: const Color.fromRGBO(51, 81, 69, 1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      _formatDateTime(_arrivalDateTime),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () => _selectDateTime(context, false),
+                                child: Container(
+                                  width: 180,
+                                  height: 70,
+                                  decoration: BoxDecoration(
+                                    color: const Color.fromRGBO(51, 81, 69, 1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      _formatDateTime(_departureDateTime),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Text(
+                            'Select Vehicle',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8.0, left: 8.0),
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor:
+                                  const Color.fromRGBO(51, 81, 69, 1),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            onPressed: () => _selectVehiclePlate(
+                                context), // Call _selectVehiclePlate function
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  _selectedVehiclePlate ??
+                                      'Select Vehicule plate',
+                                  style: const TextStyle(color: Colors.white),
+                                ),
+                                const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  color: Colors.white,
+                                  size: 35,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                         const SizedBox(
                           height: 4,
                         ),
@@ -664,9 +504,8 @@ class _PerDayPageState extends State<PerDayPage> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (_totalPayment != null) ...[
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
                                   const SizedBox(height: 20),
                                   const Padding(
                                     padding: EdgeInsets.only(left: 8.0),
@@ -684,94 +523,99 @@ class _PerDayPageState extends State<PerDayPage> {
                                     height: 8,
                                   ),
                                   Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      const Padding(
-                                        padding: EdgeInsets.all(8.0),
-                                        child: Text(
-                                          'Price per hour:',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.normal,
-                                            fontSize: 16,
-                                          ),
-                                          textAlign: TextAlign.start,
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: Text(
-                                          '$_pricePerHour',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.normal,
-                                            fontSize: 16,
-                                          ),
-                                          textAlign: TextAlign.end,
-                                        ),
-                                      ),
-                                    ],
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.all(8.0),
+                                child: Text(
+                                  'Price per Hour :',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.normal,
+                                    fontSize: 16,
                                   ),
-                                  const SizedBox(
-                                    height: 8,
+                                  textAlign: TextAlign.start,
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Text(
+                                  '$_pricePerHour',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.normal,
+                                    fontSize: 16,
                                   ),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      const Padding(
-                                        padding: EdgeInsets.all(8.0),
-                                        child: Text(
-                                          'Period of reservation:',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.normal,
-                                            fontSize: 16,
-                                          ),
-                                          textAlign: TextAlign.start,
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: Text(
-                                          '$_hours',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.normal,
-                                            fontSize: 16,
-                                          ),
-                                          textAlign: TextAlign.end,
-                                        ),
-                                      ),
-                                    ],
+                                  textAlign: TextAlign.end,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(
+                            height: 8,
+                          ),
+                         Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.all(8.0),
+                                child: Text(
+                                  'Hours of reservation:',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.normal,
+                                    fontSize: 16,
                                   ),
-                                  const Padding(
-                                    padding: EdgeInsets.all(8.0),
-                                    child: Divider(
-                                      color: Color.fromRGBO(30, 53, 47, 1),
-                                      thickness: 2,
-                                    ),
+                                  textAlign: TextAlign.start,
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Text(
+                                  '$_hours',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.normal,
+                                    fontSize: 16,
                                   ),
-                                  Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: Text(
-                                      '$_totalPayment',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.normal,
-                                        fontSize: 16,
-                                      ),
-                                      textAlign: TextAlign.end,
-                                    ),
-                                  ),
-                                ]
-                              ],
+                                  textAlign: TextAlign.end,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.all(8.0),
+                            child: Divider(
+                              color: Color.fromRGBO(30, 53, 47, 1),
+                              thickness: 2,
                             ),
                           ),
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              '$_totalPayment ',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.normal,
+                                fontSize: 16,
+                              ),
+                              textAlign: TextAlign.end,
+                            ),
+                          ),
+                        ]),
+                          ),
                         ),
-                        if (_selectedIndex == 0) ...[
-                          ElevatedButton(
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Text('Select Payment method',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold)),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8.0, left: 8.0),
+                          child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               backgroundColor:
                                   const Color.fromRGBO(51, 81, 69, 1),
@@ -779,88 +623,123 @@ class _PerDayPageState extends State<PerDayPage> {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            onPressed: () => _showPaymentMethodWidget(
-                                context), // Call _showPaymentMethodWidget function
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
+                            onPressed: () {
+                              _showPaymentMethodWidget();
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Select Payment Method',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  selectedPaymentMethod ??
+                                      'Select Payment Method',
+                                  style: const TextStyle(color: Colors.white),
                                 ),
-                                SizedBox(width: 10),
-                                Icon(
+                                const Icon(
                                   Icons.keyboard_arrow_down_rounded,
                                   color: Colors.white,
-                                  size: 30,
+                                  size: 35,
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 30),
-                        ],
-                        if (_selectedIndex == 1) ...[
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Container(
-                              height: 80,
-                              color: const Color.fromRGBO(30, 53, 47, 1),
-                              child: MyButton(
-                                text: 'Book Now',
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => BookingPage( longitude: widget.longitude, latitude: widget.latitude, userId: widget.userId, parkingId: widget.parkingId,),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
+                        const SizedBox(
+                          height: 10,
+                        ),
                       ],
                     ),
                   ),
                 ),
-                MyButton(
-                  text: 'Confirm & Pay',
-                  onPressed: () async {
-                    final Map<String, dynamic> amount = {
-                      "amount": _totalPayment.toString(),
-                    };
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: MyButton(
+                      text: 'Confirm & Pay',
+                      onPressed: () async {
+                        final Map<String, dynamic> amount = {
+                          "amount": _totalPayment.toString(),
+                        };
 
-                    final response = await http.post(
-                      Uri.parse('${localhost}api/payment'),
-                      headers: {"Content-Type": "application/json"},
-                      body: jsonEncode(amount),
-                    );
-
-                    print('${response.body}');
-
-                    if (response.statusCode == 200) {
-                      final Map<String, dynamic> responseBody =
-                          jsonDecode(response.body);
-                      final paymentUrl = responseBody['paymentUrl'];
-                      final paymentStatus = responseBody['paymentStatus'];
-
-                      print('paymentUrl: $paymentUrl');
-
-                      if (paymentUrl != null && paymentUrl.isNotEmpty) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => FlouciPage(
-                                paymentUrl: paymentUrl,
-                                paymentStatus: paymentStatus),
-                          ),
+                        final response = await http.post(
+                          Uri.parse('${localhost}api/payment'),
+                          headers: {"Content-Type": "application/json"},
+                          body: jsonEncode(amount),
                         );
-                      }
-                    }
-                  },
+
+                        print('${response.body}');
+
+                        if (response.statusCode == 200) {
+                          final Map<String, dynamic> responseBody =
+                              jsonDecode(response.body);
+                          final paymentUrl = responseBody['paymentUrl'];
+                          final paymentStatus = responseBody['paymentStatus'];
+
+                          print('paymentUrl: $paymentUrl');
+
+                          if (selectedPaymentMethod == 'Credit Card') {
+                            if (paymentUrl != null && paymentUrl.isNotEmpty) {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => FlouciPage(
+                                    paymentUrl: paymentUrl,
+                                    paymentStatus: paymentStatus,
+                                    longitude: widget.longitude,
+                                    latitude: widget.latitude,
+                                    userId: widget.userId,
+                                    parkingId: widget.parkingId,
+                                    parkingData: widget.parkingData,
+                                    selectedMethod: selectedPaymentMethod ?? '',
+                                    selectedPlate: _selectedVehiclePlate ?? '',
+                                    money: _totalPayment,
+                                    arrivalDate: _arrivalDateTime,
+                                    departureDate: _departureDateTime,
+                                    userlongitude: widget.userlongitude,
+                                    userlatitude: widget.userlatitude,
+                                    token: widget.token,
+                                    parkingName: _name,
+                                    selectedPlace: widget.selectedPlace,
+                                  ),
+                                ),
+                              );
+                            }
+                          } else if (selectedPaymentMethod == 'Cash') {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => TicketDesignPage(
+                                        selectedMethod: selectedPaymentMethod!,
+                                        selectedPlate: _selectedVehiclePlate!,
+                                        money: _totalPayment,
+                                        arrivalDate: _arrivalDateTime,
+                                        departureDate: _departureDateTime,
+                                        latitude: widget.latitude,
+                                        longitude: widget.longitude,
+                                        userlatitude: widget.userlatitude,
+                                        userlongitude: widget.userlongitude,
+                                        token: widget.token,
+                                        selectedPlace: widget.selectedPlace, parkingId: widget.parkingId,
+                                       
+                                      )),
+                            );
+                          } else {
+                            // Handle case where no payment method is selected
+                            showDialog(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: const Text('No Payment Method Selected'),
+                                content: const Text(
+                                    'Please select a payment method to proceed.'),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(context),
+                                    child: const Text('OK'),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                        }
+                      }),
                 ),
               ],
             ),
@@ -868,58 +747,131 @@ class _PerDayPageState extends State<PerDayPage> {
   }
 }
 
-class PaymentMethodWidget extends StatefulWidget {
-  final VoidCallback onOKPressed;
-  final VoidCallback onCreditCardSelected;
-  final String? creditCardNumber;
+class PaymentMethodWidget extends StatelessWidget {
+  final void Function(String) onMethodSelected;
+  final String? selectedMethod;
 
   const PaymentMethodWidget({
     Key? key,
-    required this.onOKPressed,
-    required this.onCreditCardSelected,
-    this.creditCardNumber,
+    required this.onMethodSelected,
+    required this.selectedMethod,
   }) : super(key: key);
 
-  @override
-  _PaymentMethodWidgetState createState() => _PaymentMethodWidgetState();
-}
-
-class _PaymentMethodWidgetState extends State<PaymentMethodWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.grey[200],
+        color: const Color.fromRGBO(30, 53, 47, 1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          const SizedBox(height: 10),
           const Text(
             'Payment Method',
             style: TextStyle(
+              color: Colors.white,
               fontWeight: FontWeight.bold,
               fontSize: 18,
             ),
           ),
-          const SizedBox(height: 10),
-          GestureDetector(
-            onTap: widget.onCreditCardSelected,
-            child: const Row(
+          const SizedBox(height: 15),
+          InkWell(
+            onTap: () {
+              onMethodSelected('Credit Card');
+            },
+            child: Row(
               children: [
-                Icon(Icons.credit_card),
-                SizedBox(width: 10),
-                Text('Credit Card'),
+                const Padding(
+                  padding: EdgeInsets.only(right: 8.0),
+                  child: Icon(
+                    Icons.credit_card,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'Credit Card',
+                  style: TextStyle(
+                    color: selectedMethod == 'Credit Card'
+                        ? Colors.yellow
+                        : Colors.white,
+                    fontSize: 16,
+                    shadows: [
+                      BoxShadow(
+                        color: selectedMethod == 'Credit Card'
+                            ? Colors.black
+                            : Colors.transparent,
+                        blurRadius: 5,
+                        spreadRadius: 1,
+                        offset:
+                            const Offset(0, 0), // changes position of shadow
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 10),
-          if (widget.creditCardNumber != null)
-            Text('Credit Card Number: ${widget.creditCardNumber}'),
+          InkWell(
+            onTap: () {
+              onMethodSelected('Cash');
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(right: 8.0),
+                    child: Icon(
+                      Icons.attach_money,
+                      color: Colors.white,
+                      size: 25,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    'Cash',
+                    style: TextStyle(
+                      color: selectedMethod == 'Cash'
+                          ? Colors.yellow
+                          : Colors.white,
+                      fontSize: 16,
+                      shadows: [
+                        BoxShadow(
+                          color: selectedMethod == 'Cash'
+                              ? Colors.black
+                              : Colors.transparent,
+                          blurRadius: 5,
+                          spreadRadius: 1,
+                          offset:
+                              const Offset(0, 0), // changes position of shadow
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           ElevatedButton(
-            onPressed: widget.onOKPressed,
-            child: const Text('OK'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
+            ),
+            onPressed: () {
+              Navigator.pop(context); // Close the bottom sheet
+            },
+            child: const Text(
+              'Cancel',
+              style: TextStyle(
+                color: Color.fromRGBO(51, 81, 69, 1),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),

@@ -10,7 +10,16 @@ import 'dart:convert';
 
 class MapScreen extends StatefulWidget {
   final String userId;
-  const MapScreen({Key? key, required this.userId}) : super(key: key);
+  final double userlatitude;
+  final double userlongitude;
+  final dynamic token;
+  const MapScreen(
+      {Key? key,
+      required this.userId,
+      required this.userlongitude,
+      required this.userlatitude,
+      required this.token})
+      : super(key: key);
 
   @override
   _MapScreenState createState() => _MapScreenState();
@@ -150,7 +159,6 @@ class _MapScreenState extends State<MapScreen> {
                                 color: Colors.white,
                               ),
                             ),
-                            
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -176,6 +184,9 @@ class _MapScreenState extends State<MapScreen> {
                                     latitude: latitude,
                                     longitude: longitude,
                                     userId: widget.userId,
+                                    userlongitude: widget.userlongitude,
+                                    userlatitude: widget.userlatitude,
+                                    token: widget.token,
                                   ),
                                 ),
                               );
@@ -183,18 +194,18 @@ class _MapScreenState extends State<MapScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                     content: Text('Parking ID is missing')),
-                              ); 
+                              );
                             }
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
-                            side: const BorderSide(color: Color.fromRGBO(255, 205, 41, 1))
-                          ),
-                          child: const Text(
-                            'View Details',
-                            style:
-                                TextStyle(color: Color.fromRGBO(255, 205, 41, 1),)
-                          ),
+                              backgroundColor:
+                                  const Color.fromRGBO(51, 81, 69, 1),
+                              side: const BorderSide(
+                                  color: Color.fromRGBO(255, 205, 41, 1))),
+                          child: const Text('View Details',
+                              style: TextStyle(
+                                color: Color.fromRGBO(255, 205, 41, 1),
+                              )),
                         ),
                       ],
                     ),
@@ -208,13 +219,16 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
- @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
-        title: const Text('Search destination',style: TextStyle(color: Colors.white),),
-        iconTheme: const IconThemeData(color:Colors.white ),
+        backgroundColor: const Color.fromRGBO(51, 81, 69, 1),
+        title: const Text(
+          'Search destination',
+          style: TextStyle(color: Colors.white),
+        ),
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: Stack(
         children: [
@@ -226,7 +240,8 @@ class _MapScreenState extends State<MapScreen> {
             ),
             markers: {..._searchedPlaceMarker, ..._parkingMarkers}.toSet(),
             onTap: (_) {
-              FocusScope.of(context).unfocus(); // Dismiss keyboard when tapping on map
+              FocusScope.of(context)
+                  .unfocus(); // Dismiss keyboard when tapping on map
             },
           ),
           Positioned(
@@ -258,7 +273,10 @@ class _MapScreenState extends State<MapScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.search,color: Color.fromRGBO(51, 81, 69, 1),),
+                    icon: const Icon(
+                      Icons.search,
+                      color: Color.fromRGBO(51, 81, 69, 1),
+                    ),
                     onPressed: _searchPlace,
                   ),
                 ],

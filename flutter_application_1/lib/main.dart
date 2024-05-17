@@ -25,7 +25,6 @@ class MyApp extends StatelessWidget {
     return const MaterialApp(
         debugShowCheckedModeBanner: false,
         home: WelcomePage(),
-        //(token != null && JwtDecoder.isExpired(token) == false )?HomePage(token: token):const WelcomePage()
     );
   }
 } 

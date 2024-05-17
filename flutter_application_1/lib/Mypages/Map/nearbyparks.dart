@@ -12,9 +12,11 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class NearbyParksPage extends StatefulWidget {
   final String userId;
+  final dynamic token;
   const NearbyParksPage({
     Key? key,
     required this.userId,
+    required this.token,
   }) : super(key: key);
 
   @override
@@ -29,7 +31,7 @@ class _NearbyParksPageState extends State<NearbyParksPage> {
   @override
   void initState() {
     super.initState();
-      print('user id is: ${widget.userId}');
+    print('user id is: ${widget.userId}');
     _getUserLocation();
   }
 
@@ -148,6 +150,7 @@ class _NearbyParksPageState extends State<NearbyParksPage> {
                                               currentPosition!.longitude,
                                           parkingLatitude: latitude,
                                           parkingLongitude: longitude,
+                                          token: widget.token,
                                         ),
                                       ),
                                     );
@@ -159,13 +162,14 @@ class _NearbyParksPageState extends State<NearbyParksPage> {
                                     );
                                   }
                                 },
-                              
                                 style: ElevatedButton.styleFrom(
-                                  foregroundColor: const Color.fromRGBO(51, 81, 69, 1),
-                                  backgroundColor: const Color.fromRGBO(255, 205, 41, 1),
+                                  foregroundColor:
+                                      const Color.fromRGBO(51, 81, 69, 1),
+                                  backgroundColor:
+                                      const Color.fromRGBO(255, 205, 41, 1),
                                   shape: const CircleBorder(),
                                 ),
-                                child:  Container(
+                                child: Container(
                                   width:
                                       48, // Adjust the width of the container
                                   height:
@@ -187,10 +191,9 @@ class _NearbyParksPageState extends State<NearbyParksPage> {
                           ),
                           const SizedBox(height: 16),
                           // Wrap the buttons in a Row widget to place them next to each other
-                        
+
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          
                             children: [
                               ElevatedButton(
                                 onPressed: () {
@@ -203,12 +206,15 @@ class _NearbyParksPageState extends State<NearbyParksPage> {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        
                                         builder: (context) => DescriptionPage(
                                           parkingId: parkingId,
                                           latitude: latitude,
                                           longitude: longitude,
                                           userId: widget.userId,
+                                          userlatitude:
+                                              currentPosition!.latitude,
+                                          userlongitude:
+                                              currentPosition!.longitude, token: widget.token,
                                         ),
                                       ),
                                     );
