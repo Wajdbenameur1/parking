@@ -2,6 +2,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const Supervisor = require('../model/supervisor');
 const config = require('../config/config');
+const supervisorModel = require('../model/supervisor');
 const ObjectId = require('mongoose').Types.ObjectId;
 
 // Supervisor Login
@@ -136,4 +137,12 @@ exports.updateSupervisor = async (req, res) => {
     res.status(500).send('Internal Server Error');
   }
 };
-
+exports.getSupervisorCount = async (req, res) => {
+  try {
+    const supervisorCount = await Supervisor.countDocuments();
+    res.status(200).json({ supervisorCount });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};

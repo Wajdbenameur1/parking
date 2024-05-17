@@ -219,6 +219,14 @@ exports.getParkingByName = async (req, res) => {
     res.status(200).json(parkings);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: 'Internal server error' });
+    res.status(500).json({ error: 'Internal server error' });}};
+
+exports.getParkingCount = async (req, res) => {
+  try {
+    const parkingCount = await Parking.countDocuments();
+    res.status(200).json({ parkingCount });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Internal server error' });
   }
 };

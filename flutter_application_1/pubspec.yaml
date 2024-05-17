@@ -29,6 +29,8 @@ dependencies:
  webview_flutter: ^2.0.13
  intl: ^0.18.1
  
+ google_sign_in: ^6.2.1
+
   
 
 
@@ -70,3 +72,6 @@ flutter:
     - lib/images/parkinglocation.png
     - lib/images/park.png
     - lib/images/carr.png
+    - lib/images/vrf.png
+    
+    

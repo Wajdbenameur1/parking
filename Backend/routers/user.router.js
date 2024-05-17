@@ -4,6 +4,7 @@ const UserController = require("../controller/user.controller");
 
 
 router.post('/registration', UserController.register);
+router.get('/verify-email', UserController.verifyEmail);
 router.post('/login', UserController.login);
 router.post('/reset-password', UserController.resetPassword);
 router.put('/update', UserController.updateUser);
@@ -31,6 +32,7 @@ router.delete('/deleteCard', (req, res) => {
   const { userId, cardNumber } = req.query; // Récupérer userId et num des paramètres de l'URL
   UserController.deleteCreditCard(req, res, userId, cardNumber); // Appeler la fonction de contrôleur avec les paramètres
 });
+router.get('/user/count', UserController.getUserCount);
 
 
 

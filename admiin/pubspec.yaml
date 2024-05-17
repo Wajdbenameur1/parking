@@ -94,7 +94,12 @@ flutter:
   - lib/images/chaticon.png
   - lib/images/user.png
   - lib/images/userman.png
-   
+  - lib/images/usern.png
+  - lib/images/manager.png
+  - lib/images/parkingn.png
+  - lib/images/business.png
+  - lib/images/adminn.png
+  
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 

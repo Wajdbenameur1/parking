@@ -138,8 +138,8 @@ class _AddParkingState extends State<AddParking> {
                     ),
                     filled: true,
                     fillColor: const Color.fromRGBO(51, 81, 69, 1),
-                    contentPadding:
-                        const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                        vertical: 12, horizontal: 16),
                     isCollapsed: true,
                   ),
                 ),
@@ -194,16 +194,14 @@ class _AddParkingState extends State<AddParking> {
                       label: Text(
                         '',
                         style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold),
+                            color: Colors.white, fontWeight: FontWeight.bold),
                       ),
                     ),
                     DataColumn(
                       label: Text(
                         '',
                         style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold),
+                            color: Colors.white, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -220,8 +218,14 @@ class _AddParkingState extends State<AddParking> {
                                 parking.selectedPlacesCount.toString(),
                                 style: const TextStyle(
                                     color: Colors.white, fontSize: 11))),
-                            const DataCell(Text('')),
-                            const DataCell(Text('')),
+                            DataCell(Text(
+                                parking.occupiedPlacesCount.toString(),
+                                style: const TextStyle(
+                                    color: Colors.white, fontSize: 11))),
+                            DataCell(Text(
+                                parking.reservedPlacesCount.toString(),
+                                style: const TextStyle(
+                                    color: Colors.white, fontSize: 11))),
                             DataCell(
                               GestureDetector(
                                 onTap: () {
@@ -363,7 +367,10 @@ class _AddParkingState extends State<AddParking> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AddAdminPage(token: widget.token,)),
+                  MaterialPageRoute(
+                      builder: (context) => AddAdminPage(
+                            token: widget.token,
+                          )),
                 );
               },
             ),
@@ -498,10 +505,14 @@ class _AddParkingState extends State<AddParking> {
 class Parking {
   final String name;
   final int selectedPlacesCount;
+  final int occupiedPlacesCount;
+  final int reservedPlacesCount;
   final String id;
   final String supervisorID;
 
   Parking({
+    required this.reservedPlacesCount,
+    required this.occupiedPlacesCount,
     required this.id,
     required this.name,
     required this.selectedPlacesCount,
@@ -514,8 +525,17 @@ class Parking {
     return Parking(
       id: id != null ? id as String : '', // Assign ID to Parking object
       name: json['name'] != null ? json['name'] as String : '',
-      selectedPlacesCount:json['selectedPlacesCount'] != null ? json['selectedPlacesCount'] as int : 0,
-      supervisorID: json['supervisor'] != null ? json['supervisor'] as String : '',
+      selectedPlacesCount: json['selectedPlacesCount'] != null
+          ? json['selectedPlacesCount'] as int
+          : 0,
+          occupiedPlacesCount: json['occupiedPlacesCount'] != null
+          ? json['occupiedPlacesCount'] as int
+          : 0,
+          reservedPlacesCount: json['reservedPlacesCount'] != null
+          ? json['reservedPlacesCount'] as int
+          : 0,
+      supervisorID:
+          json['supervisor'] != null ? json['supervisor'] as String : '',
     );
   }
 }

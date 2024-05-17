@@ -178,9 +178,9 @@ class _HomePageState extends State<HomePage> {
                         ),
                         Positioned(
                           top: 40,
-                          left: 10,
+                          left: 20,
                           child: Image.asset(
-                            'lib/images/update.png',
+                            'lib/images/Dashboard.png',
                             width: 130, // Nouvelle largeur de l'image
                             height: 130, // Nouvelle hauteur de l'image
                             fit: BoxFit.cover,
@@ -188,14 +188,13 @@ class _HomePageState extends State<HomePage> {
                         ),
                         const Positioned(
                           top: 220,
-                          left:
-                              30, // Adjust this value to position the text horizontally
+                          left:30, // Adjust this value to position the text horizontally
                           child: SizedBox(
                             width:
                                 120, // Adjust this value according to your container width
                             child: Center(
                               child: Text(
-                                'Add Update',
+                                'Dashboard',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 19,

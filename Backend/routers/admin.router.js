@@ -33,6 +33,7 @@ router.delete('/supervisor/delete/:id', supervisorController.deleteSupervisorByI
 router.post('/supervisor/add', supervisorController.addSupervisor);
 router.post('/:supervisorId', supervisorController.updateSupervisor);
 router.post('/update/:adminId', adminController.updateAdmin);
-
+router.get('/count',supervisorController.getSupervisorCount);
+router.get('/admin/count',adminController.getAdminCount);
 
 module.exports = router;

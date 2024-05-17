@@ -147,3 +147,12 @@ exports.getadmin = async (req, res) => {
     res.status(500).json({ error: 'Internal server error' });
   }
 };
+exports.getAdminCount = async (req, res) => {
+  try {
+    const AdminCount = await Admin.countDocuments();
+    res.status(200).json({ AdminCount });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
