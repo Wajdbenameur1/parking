@@ -1,62 +1,48 @@
 const mongoose = require('mongoose');
-const bcrypt = require("bcrypt");
-const db = require('../config/db');
+const bcrypt = require('bcrypt');
+
 const { Schema } = mongoose;
 
 const vehicleSchema = new Schema({
-  type: {
-    type: String,
-    
-  },
-  num: {
-    type: String,
-    
-  }
+  type: String,
+  num: String
 });
 
 const paymentSchema = new Schema({
-  cardHolder: {
-    type: String,  
-  },
-  cardNumber: {
-    type: String,  
-  },
-  cardExpiry : {
-    type:String
-  },
-  cardCVC : {
-    type:String
-  },
+  cardHolder: String,
+  cardNumber: String,
+  cardExpiry: String,
+  cardCVC: String
 });
 
 const userSchema = new Schema({
-  username:{
-    type:String,
-    required:true,
+  username: {
+    type: String,
+    required: true
   },
   email: {
     type: String,
-    unique:true,
+    unique: true,
     lowercase: true,
-    required: true,
+    required: true
   },
   password: {
     type: String,
-    required: true,
+    required: true
   },
-  numtel:{
-    type:Number,
-    default:""  
+  numtel: {
+    type: Number,
+    default: ""
   },
-  profilePhoto:{
-    type:String,
-    default:""
+  profilePhoto: {
+    type: String,
+    default: ""
   },
-  vehicles:[vehicleSchema],
-  payment:[paymentSchema],
-},{timestamps:true});
+  vehicles: [vehicleSchema],
+  payment: [paymentSchema],
+}, { timestamps: true });
 
-userSchema.pre('save', async function(next) {
+userSchema.pre('save', async function (next) {
   try {
     const user = this;
     if (!user.isModified('password')) return next();
@@ -70,34 +56,15 @@ userSchema.pre('save', async function(next) {
   }
 });
 
-userSchema.methods.comparePassword = async function(userPassword) {
+userSchema.methods.comparePassword = async function (userPassword) {
   try {
     const isMatch = await bcrypt.compare(userPassword, this.password);
     return isMatch;
   } catch (error) {
     return false;
   }
-}
+};
 
-userSchema.methods.updateUser = async function(newData) {
-  try {
-    // Mettre à jour les champs modifiables uniquement
-    if (newData.username) this.username = newData.username;
-    if (newData.email) this.email = newData.email;
-    if (newData.password) {
-      const salt = await bcrypt.genSalt(10);
-      const hashpass = await bcrypt.hash(newData.password, salt);
-      this.password = hashpass;
-    }
-    if (newData.numtel) this.numtel = newData.numtel;
+const UserModel = mongoose.model('User', userSchema);
 
-    // Enregistrer les modifications dans la base de données
-    await this.save();
-    return true;
-  } catch (error) {
-    return false;
-  }
-}
-
-const UserModel = db.model('user', userSchema);
 module.exports = UserModel;

@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.meedu.flutter_facebook_auth_app">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example.flutter_application_1">
 <uses-permission android:name="android.permission.INTERNET" />
 <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -43,6 +43,8 @@
             <meta-data android:name="com.facebook.sdk.ClientToken" android:value="@string/facebook_client_token"/>
               <meta-data android:name="com.google.android.geo.API_KEY"
                android:value="AIzaSyCx3fykJ4z9iFMe2ToOy0WSnEBVCqQrlss"/>
-            
+            <meta-data
+        android:name="com.google.android.gms.auth.api.signin.client.CLIENT_ID"
+        android:value="290770224361-hlo5bsptp63ot2l76a1u146th97vfpcp.apps.googleusercontent.com"/>
     </application>
 </manifest>

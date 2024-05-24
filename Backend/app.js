@@ -8,6 +8,7 @@ const parkingVisitedRoutes = require('./routers/parkingVisted.router');
 const licenseRouter = require('./routers/license.router');
 const paymentRouter = require('./routers/payment.router');
 const ticketRouter = require('./routers/ticket.router');
+//const gmailRouter = require('./routers/gmail.router');
 
 const app = express();
 app.use(bodyParser.json());
@@ -18,6 +19,7 @@ app.use('/parkingV', parkingVisitedRoutes);
 app.use('/license', licenseRouter);
 app.use('/api',paymentRouter);
 app.use('/ticket',ticketRouter);
+//app.use('/gmail',gmailRouter);
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Route pour afficher la page de connexion

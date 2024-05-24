@@ -5,7 +5,7 @@ const kafka = require('kafka-node');
 const nodemailer = require('nodemailer');
 const { initializeProducer } = require('./Kafka/producerController');
 const consumerController = require('./Kafka/consumerController'); // Importez le module du consommateur Kafka
-
+require('dotenv').config();
 
 
 const io = require('socket.io')(http, {
@@ -109,7 +109,7 @@ http.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
 
-consumerController(io);
+//consumerController(io);
 
 const port =3000;
 app.get("/",(req,res)=>{

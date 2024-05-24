@@ -1,4 +1,4 @@
-const kafka = require('kafka-node');
+/*const kafka = require('kafka-node');
 const Parking = require('../model/parking.model');
 
 const consumerController = (io) => {
@@ -106,11 +106,23 @@ const consumerController = (io) => {
           }
         }
       }
+      
+      // Ensure pricing field is set before saving
+      if (!parking.pricing) {
+        parking.pricing = {
+          perHour: 0,
+          perDay: 0,
+          perMonth: 0,
+          perSixMonths: 0,
+        }; // Set default or appropriate pricing value here
+      }
+      
       await parking.save();
     } else {
       console.log("Data is not valid:", data)
     }
   }
-};
+};  
 
 module.exports = consumerController;
+*/

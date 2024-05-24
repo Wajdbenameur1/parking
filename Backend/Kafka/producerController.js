@@ -1,4 +1,4 @@
-var Kafka = require('no-kafka');
+/*var Kafka = require('no-kafka');
 const express = require('express');
 var router = express.Router();
 var kafka = require('kafka-node');
@@ -43,4 +43,4 @@ try {
 
 
 
-module.exports = router;
+module.exports = router;*/

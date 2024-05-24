@@ -20,6 +20,8 @@
     "express-validator": "^7.0.1",
     "faker": "^6.6.6",
     "formidable": "^3.5.1",
+    "google-auth-library": "^9.10.0",
+    "googleapis": "^137.1.0",
     "jsonwebtoken": "^9.0.2",
     "kafka-node": "^5.0.0",
     "kafkajs": "^2.2.4",
